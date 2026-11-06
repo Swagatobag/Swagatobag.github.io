@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Swagato Bag | Medical Laboratory Technologist</title>
+  <title>Swagato Bag | Laboratory Incharge & Medical Technologist</title>
   
   <!-- Fonts & Icons -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -249,7 +249,7 @@
       font-size: 1.3rem;
     }
 
-    /* Interactive 3D Glow Cards */
+    /* Cards */
     .card {
       background: var(--card-bg);
       border: 1px solid var(--card-border);
@@ -275,7 +275,7 @@
     .timeline {
       display: flex;
       flex-direction: column;
-      gap: 1.2rem;
+      gap: 1.4rem;
     }
     .timeline-card {
       position: relative;
@@ -297,31 +297,74 @@
       align-items: center;
       flex-wrap: wrap;
       gap: 0.5rem;
-      margin-bottom: 0.6rem;
+      margin-bottom: 0.8rem;
     }
     .card-title {
-      font-size: 1.2rem;
+      font-size: 1.25rem;
       font-weight: 700;
       color: #fff;
     }
     .card-subtitle {
       color: var(--accent-cyan);
-      font-size: 0.95rem;
-      font-weight: 500;
+      font-size: 1rem;
+      font-weight: 600;
     }
     .card-date {
       font-size: 0.8rem;
       background: rgba(255, 255, 255, 0.05);
       border: 1px solid var(--card-border);
-      padding: 0.2rem 0.6rem;
+      padding: 0.25rem 0.7rem;
       border-radius: 6px;
       color: var(--text-muted);
+    }
+    .card-date.active {
+      background: rgba(16, 185, 129, 0.15);
+      border-color: rgba(16, 185, 129, 0.4);
+      color: var(--accent-emerald);
+      font-weight: 600;
     }
     .timeline-card ul {
       margin-top: 0.8rem;
       list-style-position: inside;
       color: var(--text-muted);
-      line-height: 1.7;
+      line-height: 1.75;
+    }
+
+    /* Analyzers Grid */
+    .analyzer-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 1rem;
+    }
+    .analyzer-pill {
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid var(--card-border);
+      border-radius: 14px;
+      padding: 1.1rem;
+      display: flex;
+      align-items: center;
+      gap: 0.9rem;
+      transition: all 0.3s ease;
+    }
+    .analyzer-pill:hover {
+      background: rgba(0, 242, 254, 0.08);
+      border-color: rgba(0, 242, 254, 0.3);
+      transform: translateY(-2px);
+    }
+    .analyzer-pill i {
+      font-size: 1.4rem;
+      color: var(--accent-cyan);
+    }
+    .analyzer-text h4 {
+      font-size: 0.95rem;
+      color: #fff;
+      margin-bottom: 0.2rem;
+    }
+    .analyzer-text span {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
     }
 
     /* Skills Grid */
@@ -405,7 +448,7 @@
       </div>
       <div class="hero-info">
         <div class="badge">
-          <span class="badge-dot"></span> Available for Roles
+          <span class="badge-dot"></span> Laboratory Incharge @ MDPL
         </div>
         <h1>Swagato Bag</h1>
         <p class="role">Diploma in Medical Laboratory Technology (DMLT)</p>
@@ -419,16 +462,16 @@
     <!-- Key Metrics / Numbers -->
     <div class="stats-row">
       <div class="stat-card">
-        <div class="stat-number" data-target="66">0</div>
-        <div class="stat-label">Academic Score (%)</div>
+        <div class="stat-number" data-target="6">0</div>
+        <div class="stat-label">Core Automated Analyzers</div>
       </div>
       <div class="stat-card">
-        <div class="stat-number" data-target="3">0</div>
-        <div class="stat-label">Core Clinical Analyzers</div>
+        <div class="stat-number" data-target="66">0</div>
+        <div class="stat-label">Academic Distinction (%)</div>
       </div>
       <div class="stat-card">
         <div class="stat-number" data-target="100">0</div>
-        <div class="stat-label">% Safety & QC Compliance</div>
+        <div class="stat-label">% QC & Safety Adherence</div>
       </div>
     </div>
 
@@ -436,29 +479,47 @@
     <section>
       <h2 class="section-title"><i class="fa-solid fa-user-doctor"></i> Professional Summary</h2>
       <div class="card tilt-card">
-        <p>Dedicated and detail-oriented Medical Laboratory Technology diploma holder with hands-on experience in clinical laboratory procedures, diagnostics, and quality control. Skilled in operating advanced automated analyzers and committed to rigorous safety protocols. Focused on delivering accuracy and high throughput diagnostics in fast-paced healthcare settings.</p>
+        <p>Results-driven Medical Laboratory Technology professional currently serving as <strong>Laboratory Incharge at MDPL</strong>. Proficient in managing high-volume clinical laboratory operations, calibration, quality assurance (QC), and diagnostic reporting. Hands-on expertise across modern fully automated biochemistry, immunoassay, HPLC, and hematology analyzers, committed to delivering precise diagnostics and maintaining stringent biosafety standards.</p>
       </div>
     </section>
 
     <!-- Work Experience -->
     <section>
-      <h2 class="section-title"><i class="fa-solid fa-briefcase"></i> Experience & Internship</h2>
+      <h2 class="section-title"><i class="fa-solid fa-briefcase"></i> Work Experience</h2>
       <div class="timeline">
+        <!-- MDPL (Current) -->
+        <div class="card timeline-card tilt-card">
+          <div class="card-meta">
+            <div>
+              <div class="card-title">Laboratory Incharge</div>
+              <div class="card-subtitle">MDPL</div>
+            </div>
+            <span class="card-date active">Present Role</span>
+          </div>
+          <ul>
+            <li>Overseeing daily diagnostic workflows, quality control protocols, and turnaround times.</li>
+            <li>Directing routine operations and calibrations across biochemistry, hematology, and specialized immunoassay platforms.</li>
+            <li>Supervising staff, upholding biosafety standards, and ensuring verification of clinical reports.</li>
+          </ul>
+        </div>
+
+        <!-- Apollo Clinic Barasat (Previous) -->
         <div class="card timeline-card tilt-card">
           <div class="card-meta">
             <div>
               <div class="card-title">Laboratory Technician</div>
-              <div class="card-subtitle">APOLLO CLINIC BARASAT</div>
+              <div class="card-subtitle">Apollo Clinic Barasat</div>
             </div>
-            <span class="card-date">Recent Role</span>
+            <span class="card-date">Previous Role</span>
           </div>
           <ul>
             <li>Operated Erba H360 Hematology Analyzer, Erba EM200 Biochemistry Analyzer, and Maglumi 800.</li>
-            <li>Executed precise sample collection, processing, and electronic data logging.</li>
-            <li>Ensured adherence to clinical hygiene, biohazard disposal, and calibration routines.</li>
+            <li>Executed sample collection, accessioning, barcode scanning, and electronic data logging.</li>
+            <li>Assisted in preventive maintenance, reagent inventory management, and test validation.</li>
           </ul>
         </div>
 
+        <!-- BMRC Hospital (Internship) -->
         <div class="card timeline-card tilt-card">
           <div class="card-meta">
             <div>
@@ -468,43 +529,92 @@
             <span class="card-date">Internship</span>
           </div>
           <ul>
-            <li>Hands-on exposure to routine diagnostic procedures, reagent prep, and equipment calibration.</li>
-            <li>Assisted senior pathologists across Hematology, Biochemistry, and Microbiology departments.</li>
+            <li>Gained hands-on bench exposure across Hematology, Biochemistry, and Microbiology departments.</li>
+            <li>Assisted senior technicians in sample preparation, manual microscopy, and test execution.</li>
           </ul>
         </div>
       </div>
     </section>
 
-    <!-- Technical Skills -->
+    <!-- Specific Analyzers Handled -->
     <section>
-      <h2 class="section-title"><i class="fa-solid fa-flask-vial"></i> Technical Expertise</h2>
+      <h2 class="section-title"><i class="fa-solid fa-microscope"></i> Diagnostic Analyzers & Instrumentation</h2>
+      <div class="analyzer-grid">
+        <div class="analyzer-pill">
+          <i class="fa-solid fa-flask-vial"></i>
+          <div class="analyzer-text">
+            <h4>Mindray BS240E</h4>
+            <span>Biochemistry Analyzer</span>
+          </div>
+        </div>
+        <div class="analyzer-pill">
+          <i class="fa-solid fa-dna"></i>
+          <div class="analyzer-text">
+            <h4>Mindray CL900i</h4>
+            <span>Chemiluminescence (CLIA)</span>
+          </div>
+        </div>
+        <div class="analyzer-pill">
+          <i class="fa-solid fa-vials"></i>
+          <div class="analyzer-text">
+            <h4>Bio-Rad D-10</h4>
+            <span>HbA1c / HPLC Assay</span>
+          </div>
+        </div>
+        <div class="analyzer-pill">
+          <i class="fa-solid fa-droplet"></i>
+          <div class="analyzer-text">
+            <h4>Bensphera H33s</h4>
+            <span>Cell Counter / Hematology</span>
+          </div>
+        </div>
+        <div class="analyzer-pill">
+          <i class="fa-solid fa-gear"></i>
+          <div class="analyzer-text">
+            <h4>Erba EM200</h4>
+            <span>Fully Automated Biochemistry</span>
+          </div>
+        </div>
+        <div class="analyzer-pill">
+          <i class="fa-solid fa-square-poll-vertical"></i>
+          <div class="analyzer-text">
+            <h4>Erba H360 & Maglumi 800</h4>
+            <span>Hematology & CLIA Platform</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Technical & Clinical Competencies -->
+    <section>
+      <h2 class="section-title"><i class="fa-solid fa-sliders"></i> Core Competencies</h2>
       <div class="skills-grid">
         <div class="card skill-card tilt-card">
-          <div class="skill-icon"><i class="fa-solid fa-microscope"></i></div>
+          <div class="skill-icon"><i class="fa-solid fa-clipboard-check"></i></div>
           <div class="skill-info">
-            <h4>Analyzers</h4>
-            <p>Erba H360, Erba EM200 (Full Auto), Maglumi 800</p>
+            <h4>Lab Operations & QC</h4>
+            <p>Day-to-day lab supervision, Westgard rules, standard calibrations, and audit compliance.</p>
           </div>
         </div>
         <div class="card skill-card tilt-card">
-          <div class="skill-icon"><i class="fa-solid fa-vial"></i></div>
+          <div class="skill-icon"><i class="fa-solid fa-vial-circle-check"></i></div>
           <div class="skill-info">
-            <h4>Diagnostics</h4>
-            <p>Hematology, Biochemistry, and Microbiology testing</p>
+            <h4>Diagnostic Testing</h4>
+            <p>Advanced HPLC assays, routine biochemistry, immunology profiles, and 3-part/5-part CBCs.</p>
           </div>
         </div>
         <div class="card skill-card tilt-card">
           <div class="skill-icon"><i class="fa-solid fa-shield-virus"></i></div>
           <div class="skill-info">
-            <h4>Safety & Protocol</h4>
-            <p>Biohazard control, sterile handling, and quality control</p>
+            <h4>Biosafety & Sterilization</h4>
+            <p>Strict biomedical waste segregation, PPE compliance, and contamination control.</p>
           </div>
         </div>
         <div class="card skill-card tilt-card">
           <div class="skill-icon"><i class="fa-solid fa-desktop"></i></div>
           <div class="skill-info">
-            <h4>Laboratory Systems</h4>
-            <p>Data management, digital report entry, and sample tracking</p>
+            <h4>LIMS & Documentation</h4>
+            <p>Laboratory information management software, sample barcoding, and digital report sign-offs.</p>
           </div>
         </div>
       </div>
@@ -521,7 +631,7 @@
         </div>
         <div class="card tilt-card">
           <div class="card-title">Languages</div>
-          <div class="card-subtitle" style="margin-top: 0.3rem;">Proficiency</div>
+          <div class="card-subtitle" style="margin-top: 0.3rem;">Communication</div>
           <p style="margin-top: 0.6rem; font-size: 0.95rem;">• English (Fluent)<br>• Bengali (Native)</p>
         </div>
       </div>
@@ -529,7 +639,7 @@
 
     <!-- Footer -->
     <footer>
-      &copy; 2025 Swagato Bag. Crafted with interactive web animations.
+      &copy; Swagato Bag. Laboratory Incharge & Medical Laboratory Technologist.
     </footer>
   </div>
 
