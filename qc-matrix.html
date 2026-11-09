@@ -1,0 +1,782 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Lab QC Matrix & Westgard Rules | Swagato Bag</title>
+
+  <!-- Fonts & Icons -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+  <!-- Chart.js CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <!-- Chart.js Annotation Plugin for SD boundary lines -->
+  <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-annotation@3.0.1/dist/chartjs-plugin-annotation.min.js"></script>
+
+  <style>
+    :root {
+      --bg-dark: #070b14;
+      --card-bg: rgba(15, 23, 42, 0.7);
+      --card-border: rgba(255, 255, 255, 0.08);
+      --accent-cyan: #00f2fe;
+      --accent-emerald: #10b981;
+      --accent-amber: #f59e0b;
+      --accent-rose: #f43f5e;
+      --accent-gradient: linear-gradient(135deg, #00f2fe 0%, #4facfe 100%);
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background-color: var(--bg-dark);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Top Navigation */
+    header {
+      background: rgba(15, 23, 42, 0.85);
+      border-bottom: 1px solid var(--card-border);
+      backdrop-filter: blur(12px);
+      padding: 1rem 2rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 1.2rem;
+      font-weight: 700;
+      color: #fff;
+    }
+    .brand i {
+      color: var(--accent-cyan);
+    }
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 0.8rem;
+    }
+    .nav-btn {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--card-border);
+      color: var(--text-main);
+      padding: 0.45rem 0.95rem;
+      border-radius: 10px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      transition: all 0.2s;
+    }
+    .nav-btn:hover {
+      background: rgba(0, 242, 254, 0.15);
+      border-color: rgba(0, 242, 254, 0.4);
+      color: var(--accent-cyan);
+    }
+    .btn-logout {
+      background: rgba(244, 63, 94, 0.1);
+      border-color: rgba(244, 63, 94, 0.3);
+      color: #fda4af;
+    }
+    .btn-logout:hover {
+      background: rgba(244, 63, 94, 0.25);
+    }
+
+    /* Container */
+    .qc-container {
+      max-width: 1200px;
+      width: 100%;
+      margin: 2rem auto;
+      padding: 0 1.5rem;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 2rem;
+    }
+
+    /* Control Panel */
+    .qc-panel {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 20px;
+      padding: 1.8rem;
+      backdrop-filter: blur(12px);
+    }
+    .panel-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+      border-bottom: 1px solid var(--card-border);
+      padding-bottom: 1rem;
+    }
+    .panel-header h2 {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 1.4rem;
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      color: #fff;
+    }
+    .preset-pills {
+      display: flex;
+      gap: 0.6rem;
+      flex-wrap: wrap;
+    }
+    .preset-btn {
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--card-border);
+      color: var(--text-muted);
+      padding: 0.4rem 0.8rem;
+      border-radius: 8px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .preset-btn:hover {
+      background: rgba(0, 242, 254, 0.1);
+      border-color: rgba(0, 242, 254, 0.3);
+      color: var(--accent-cyan);
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 1rem;
+    }
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+    }
+    .form-group label {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+    .form-group input, .form-group select {
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid var(--card-border);
+      border-radius: 10px;
+      padding: 0.65rem 0.85rem;
+      color: #fff;
+      font-size: 0.9rem;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+    .form-group select option {
+      background: #0d1527;
+      color: #fff;
+    }
+    .form-group input:focus, .form-group select:focus {
+      border-color: var(--accent-cyan);
+    }
+    .action-btn {
+      background: var(--accent-gradient);
+      border: none;
+      padding: 0.65rem 1.2rem;
+      border-radius: 10px;
+      color: #070b14;
+      font-weight: 700;
+      font-size: 0.9rem;
+      cursor: pointer;
+      align-self: flex-end;
+      width: 100%;
+      transition: opacity 0.2s;
+    }
+    .action-btn:hover { opacity: 0.9; }
+
+    /* Chart Card */
+    .chart-card {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 20px;
+      padding: 1.8rem;
+      backdrop-filter: blur(12px);
+      position: relative;
+    }
+    .chart-wrapper {
+      position: relative;
+      height: 380px;
+      width: 100%;
+    }
+
+    /* Westgard Rules Evaluator Summary */
+    .rule-status-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 1rem;
+    }
+    .rule-card {
+      background: rgba(255, 255, 255, 0.02);
+      border: 1px solid var(--card-border);
+      border-radius: 14px;
+      padding: 1.1rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.4rem;
+      transition: all 0.2s ease;
+    }
+    .rule-card.warning-flag {
+      border-color: rgba(245, 158, 11, 0.4);
+      background: rgba(245, 158, 11, 0.05);
+    }
+    .rule-card.reject-flag {
+      border-color: rgba(244, 63, 94, 0.5);
+      background: rgba(244, 63, 94, 0.08);
+    }
+    .rule-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .rule-name {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 1rem;
+      font-weight: 700;
+      color: #fff;
+    }
+    .rule-badge {
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 0.2rem 0.5rem;
+      border-radius: 6px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    .badge-pass { background: rgba(16, 185, 129, 0.15); color: #34d399; }
+    .badge-warn { background: rgba(245, 158, 11, 0.15); color: #fbbf24; }
+    .badge-reject { background: rgba(244, 63, 94, 0.15); color: #f87171; }
+    .rule-desc {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      line-height: 1.4;
+    }
+
+    /* Audit Log Table */
+    .log-card {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 20px;
+      padding: 1.8rem;
+      overflow-x: auto;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+      text-align: left;
+    }
+    th {
+      color: var(--text-muted);
+      font-weight: 600;
+      padding: 0.75rem 1rem;
+      border-bottom: 1px solid var(--card-border);
+      text-transform: uppercase;
+      font-size: 0.75rem;
+      letter-spacing: 0.05em;
+    }
+    td {
+      padding: 0.8rem 1rem;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+      color: #fff;
+    }
+    tr:last-child td { border-bottom: none; }
+
+    /* Auth Guard Spinner */
+    #authCheckOverlay {
+      position: fixed;
+      inset: 0;
+      background: #070b14;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      z-index: 999999;
+      gap: 1rem;
+    }
+    .spinner {
+      width: 44px;
+      height: 44px;
+      border: 3px solid rgba(0, 242, 254, 0.2);
+      border-top-color: var(--accent-cyan);
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+  </style>
+</head>
+<body>
+
+  <!-- Route Guard Overlay -->
+  <div id="authCheckOverlay">
+    <div class="spinner"></div>
+    <p style="color: var(--text-muted); font-size: 0.9rem;">Verifying lab portal credentials...</p>
+  </div>
+
+  <!-- Header -->
+  <header>
+    <div class="brand">
+      <i class="fa-solid fa-chart-line"></i>
+      <span>MDPL QC Matrix & Levey-Jennings</span>
+    </div>
+    <div class="nav-actions">
+      <a href="dashboard.html" class="nav-btn"><i class="fa-solid fa-calculator"></i> Calculators</a>
+      <a href="index.html" class="nav-btn"><i class="fa-solid fa-arrow-left"></i> Portfolio</a>
+      <button id="logoutBtn" class="nav-btn btn-logout"><i class="fa-solid fa-power-off"></i></button>
+    </div>
+  </header>
+
+  <main class="qc-container">
+    <!-- Parameters & Presets -->
+    <div class="qc-panel">
+      <div class="panel-header">
+        <h2><i class="fa-solid fa-sliders"></i> QC Target & Daily Run Setup</h2>
+        <div class="preset-pills">
+          <button class="preset-btn" onclick="loadPreset('clean')">Clean Run (In-Control)</button>
+          <button class="preset-btn" onclick="loadPreset('random')">1-3s Random Outlier</button>
+          <button class="preset-btn" onclick="loadPreset('shift')">10-X Shift / Drift</button>
+        </div>
+      </div>
+
+      <div class="form-grid">
+        <div class="form-group">
+          <label>Target Analyzer</label>
+          <select id="qcAnalyzer" onchange="onAnalyzerChange()">
+            <option value="BS240E_Glucose">Mindray BS240E - Serum Glucose</option>
+            <option value="D10_HbA1c">Bio-Rad D-10 - HbA1c Level 1</option>
+            <option value="H33s_Platelets">Bensphera H33s - Platelet Count</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Target Mean (x̄)</label>
+          <input type="number" id="targetMean" step="0.1" value="100.0" />
+        </div>
+        <div class="form-group">
+          <label>Target Standard Dev (1 SD)</label>
+          <input type="number" id="targetSD" step="0.01" value="4.0" />
+        </div>
+        <div class="form-group">
+          <label>Add Today's Run Value</label>
+          <input type="number" id="newRunValue" step="0.1" placeholder="e.g. 102.5" />
+        </div>
+        <div class="form-group">
+          <button class="action-btn" onclick="addManualRun()"><i class="fa-solid fa-plus"></i> Log Run</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Levey-Jennings Chart Display -->
+    <div class="chart-card">
+      <div class="panel-header" style="border:none; margin-bottom: 0.5rem; padding-bottom: 0;">
+        <h2><i class="fa-solid fa-wave-square"></i> Levey-Jennings Control Chart (20 Runs)</h2>
+        <span id="cvDisplay" style="font-size: 0.85rem; color: var(--accent-cyan); font-weight: 600;">CV%: 4.0%</span>
+      </div>
+      <div class="chart-wrapper">
+        <canvas id="ljChart"></canvas>
+      </div>
+    </div>
+
+    <!-- Westgard Multi-Rule Evaluation Results -->
+    <div>
+      <h2 style="font-family: 'Space Grotesk', sans-serif; font-size: 1.3rem; margin-bottom: 1rem; color: #fff;">
+        <i class="fa-solid fa-shield-halved" style="color: var(--accent-cyan);"></i> Westgard Multi-Rule Evaluation
+      </h2>
+      <div class="rule-status-grid">
+        <!-- 1_2s Rule -->
+        <div class="rule-card" id="ruleCard_1_2s">
+          <div class="rule-top">
+            <span class="rule-name">1₂ₛ Warning Rule</span>
+            <span class="rule-badge badge-pass" id="badge_1_2s">Pass</span>
+          </div>
+          <p class="rule-desc">One control observation exceeding ±2SD. Initiates systematic inspection of other rules (Warning flag, do not reject immediately).</p>
+        </div>
+
+        <!-- 1_3s Rule -->
+        <div class="rule-card" id="ruleCard_1_3s">
+          <div class="rule-top">
+            <span class="rule-name">1₃ₛ Random Rejection</span>
+            <span class="rule-badge badge-pass" id="badge_1_3s">Pass</span>
+          </div>
+          <p class="rule-desc">One control observation exceeding ±3SD. Flags unacceptable random error; run must be rejected and recalibrated.</p>
+        </div>
+
+        <!-- 2_2s Rule -->
+        <div class="rule-card" id="ruleCard_2_2s">
+          <div class="rule-top">
+            <span class="rule-name">2₂ₛ Systematic Rejection</span>
+            <span class="rule-badge badge-pass" id="badge_2_2s">Pass</span>
+          </div>
+          <p class="rule-desc">Two consecutive control values exceeding +2SD or -2SD. Indicates systematic bias or reagent deterioration.</p>
+        </div>
+
+        <!-- R_4s Rule -->
+        <div class="rule-card" id="ruleCard_R_4s">
+          <div class="rule-top">
+            <span class="rule-name">R₄ₛ Range Rejection</span>
+            <span class="rule-badge badge-pass" id="badge_R_4s">Pass</span>
+          </div>
+          <p class="rule-desc">One control exceeds +2SD and another exceeds -2SD in the same or consecutive runs (total span >= 4SD). Severe random error.</p>
+        </div>
+
+        <!-- 4_1s Rule -->
+        <div class="rule-card" id="ruleCard_4_1s">
+          <div class="rule-top">
+            <span class="rule-name">4₁ₛ Systematic Trend</span>
+            <span class="rule-badge badge-pass" id="badge_4_1s">Pass</span>
+          </div>
+          <p class="rule-desc">Four consecutive runs falling on the same side of ±1SD. Indicates emerging calibration slope drift.</p>
+        </div>
+
+        <!-- 10_x Rule -->
+        <div class="rule-card" id="ruleCard_10_x">
+          <div class="rule-top">
+            <span class="rule-name">10ₓ Mean Shift</span>
+            <span class="rule-badge badge-pass" id="badge_10_x">Pass</span>
+          </div>
+          <p class="rule-desc">Ten consecutive control values falling strictly on one side of the target Mean (x̄). Confirms persistent systematic displacement.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Run History Table -->
+    <div class="log-card">
+      <h3 style="font-family: 'Space Grotesk', sans-serif; font-size: 1.15rem; margin-bottom: 1rem; color: #fff;">
+        <i class="fa-solid fa-list-check" style="color: var(--accent-cyan);"></i> Consecutive Run Log & Z-Scores
+      </h3>
+      <table>
+        <thead>
+          <tr>
+            <th>Run #</th>
+            <th>Measured Value</th>
+            <th>Z-Score (SD)</th>
+            <th>Deviation (Val - Mean)</th>
+            <th>Run Status</th>
+          </tr>
+        </thead>
+        <tbody id="logTableBody"></tbody>
+      </table>
+    </div>
+  </main>
+
+  <!-- QC MATRIX & CHART LOGIC -->
+  <script>
+    let mean = 100.0;
+    let sd = 4.0;
+    let runData = [98.5, 101.2, 99.8, 102.1, 99.0, 103.4, 98.2, 100.5, 101.8, 99.4, 100.2, 102.7, 98.9, 101.5, 99.7, 100.8, 102.0, 99.2, 101.1, 100.6];
+    let ljChart = null;
+
+    const analyzerProfiles = {
+      BS240E_Glucose: { mean: 100.0, sd: 4.0 },
+      D10_HbA1c: { mean: 5.6, sd: 0.15 },
+      H33s_Platelets: { mean: 220.0, sd: 9.0 }
+    };
+
+    function onAnalyzerChange() {
+      const selected = document.getElementById('qcAnalyzer').value;
+      const profile = analyzerProfiles[selected];
+      document.getElementById('targetMean').value = profile.mean;
+      document.getElementById('targetSD').value = profile.sd;
+      loadPreset('clean');
+    }
+
+    function initChart() {
+      const ctx = document.getElementById('ljChart').getContext('2d');
+      const labels = runData.map((_, i) => `Run ${i + 1}`);
+
+      ljChart = new Chart(ctx, {
+        type: 'line',
+        data: {
+          labels: labels,
+          datasets: [{
+            label: 'Observed Control Value',
+            data: runData,
+            borderColor: '#00f2fe',
+            backgroundColor: 'rgba(0, 242, 254, 0.15)',
+            borderWidth: 2.5,
+            pointBackgroundColor: runData.map(v => getPointColor(v)),
+            pointBorderColor: '#fff',
+            pointRadius: 5.5,
+            pointHoverRadius: 8,
+            tension: 0.15
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          scales: {
+            y: {
+              min: mean - (3.8 * sd),
+              max: mean + (3.8 * sd),
+              grid: { color: 'rgba(255, 255, 255, 0.05)' },
+              ticks: { color: '#94a3b8' }
+            },
+            x: {
+              grid: { color: 'rgba(255, 255, 255, 0.03)' },
+              ticks: { color: '#94a3b8' }
+            }
+          },
+          plugins: {
+            legend: { display: false },
+            annotation: {
+              annotations: {
+                plus3SD: { type: 'line', yMin: mean + 3*sd, yMax: mean + 3*sd, borderColor: '#f43f5e', borderWidth: 1.5, borderDash: [6, 4], label: { display: true, content: '+3 SD', color: '#f43f5e', position: 'end' } },
+                plus2SD: { type: 'line', yMin: mean + 2*sd, yMax: mean + 2*sd, borderColor: '#f59e0b', borderWidth: 1.5, borderDash: [4, 4], label: { display: true, content: '+2 SD', color: '#f59e0b', position: 'end' } },
+                plus1SD: { type: 'line', yMin: mean + 1*sd, yMax: mean + 1*sd, borderColor: 'rgba(16, 185, 129, 0.5)', borderWidth: 1, borderDash: [2, 2] },
+                targetMean: { type: 'line', yMin: mean, yMax: mean, borderColor: '#10b981', borderWidth: 2, label: { display: true, content: 'Mean (x̄)', color: '#10b981', position: 'start' } },
+                minus1SD: { type: 'line', yMin: mean - 1*sd, yMax: mean - 1*sd, borderColor: 'rgba(16, 185, 129, 0.5)', borderWidth: 1, borderDash: [2, 2] },
+                minus2SD: { type: 'line', yMin: mean - 2*sd, yMax: mean - 2*sd, borderColor: '#f59e0b', borderWidth: 1.5, borderDash: [4, 4], label: { display: true, content: '-2 SD', color: '#f59e0b', position: 'end' } },
+                minus3SD: { type: 'line', yMin: mean - 3*sd, yMax: mean - 3*sd, borderColor: '#f43f5e', borderWidth: 1.5, borderDash: [6, 4], label: { display: true, content: '-3 SD', color: '#f43f5e', position: 'end' } }
+              }
+            }
+          }
+        }
+      });
+    }
+
+    function getPointColor(val) {
+      const z = (val - mean) / sd;
+      if (Math.abs(z) > 3) return '#f43f5e';
+      if (Math.abs(z) > 2) return '#f59e0b';
+      return '#00f2fe';
+    }
+
+    function refreshQC() {
+      mean = parseFloat(document.getElementById('targetMean').value);
+      sd = parseFloat(document.getElementById('targetSD').value);
+      const cv = ((sd / mean) * 100).toFixed(2);
+      document.getElementById('cvDisplay').textContent = `CV%: ${cv}%`;
+
+      ljChart.data.labels = runData.map((_, i) => `Run ${i + 1}`);
+      ljChart.data.datasets[0].data = runData;
+      ljChart.data.datasets[0].pointBackgroundColor = runData.map(v => getPointColor(v));
+      ljChart.options.scales.y.min = mean - (3.8 * sd);
+      ljChart.options.scales.y.max = mean + (3.8 * sd);
+
+      const a = ljChart.options.plugins.annotation.annotations;
+      a.plus3SD.yMin = a.plus3SD.yMax = mean + 3*sd;
+      a.plus2SD.yMin = a.plus2SD.yMax = mean + 2*sd;
+      a.plus1SD.yMin = a.plus1SD.yMax = mean + 1*sd;
+      a.targetMean.yMin = a.targetMean.yMax = mean;
+      a.minus1SD.yMin = a.minus1SD.yMax = mean - 1*sd;
+      a.minus2SD.yMin = a.minus2SD.yMax = mean - 2*sd;
+      a.minus3SD.yMin = a.minus3SD.yMax = mean - 3*sd;
+
+      ljChart.update();
+      evaluateWestgard();
+      renderLogTable();
+    }
+
+    function evaluateWestgard() {
+      const n = runData.length;
+      const last = runData[n - 1];
+      const zLast = (last - mean) / sd;
+
+      // 1_2s Rule (Warning)
+      const is1_2s = Math.abs(zLast) > 2.0;
+      setRuleCard('1_2s', is1_2s, false, is1_2s ? "WARNING" : "Pass");
+
+      // 1_3s Rule (Random Rejection)
+      const is1_3s = Math.abs(zLast) > 3.0;
+      setRuleCard('1_3s', is1_3s, true, is1_3s ? "REJECT" : "Pass");
+
+      // 2_2s Rule (Systematic Rejection)
+      let is2_2s = false;
+      if (n >= 2) {
+        const prev = runData[n - 2];
+        const zPrev = (prev - mean) / sd;
+        if ((zLast > 2 && zPrev > 2) || (zLast < -2 && zPrev < -2)) is2_2s = true;
+      }
+      setRuleCard('2_2s', is2_2s, true, is2_2s ? "REJECT" : "Pass");
+
+      // R_4s Rule (Range Rejection within last 2 runs)
+      let isR_4s = false;
+      if (n >= 2) {
+        const prev = runData[n - 2];
+        const zPrev = (prev - mean) / sd;
+        if (Math.abs(zLast - zPrev) >= 4.0) isR_4s = true;
+      }
+      setRuleCard('R_4s', isR_4s, true, isR_4s ? "REJECT" : "Pass");
+
+      // 4_1s Rule (Four consecutive runs > 1 SD on same side)
+      let is4_1s = false;
+      if (n >= 4) {
+        const last4 = runData.slice(-4).map(v => (v - mean) / sd);
+        const allPos = last4.every(z => z > 1.0);
+        const allNeg = last4.every(z => z < -1.0);
+        if (allPos || allNeg) is4_1s = true;
+      }
+      setRuleCard('4_1s', is4_1s, true, is4_1s ? "SYSTEMATIC REJECT" : "Pass");
+
+      // 10_x Rule (Ten consecutive runs on same side of mean)
+      let is10_x = false;
+      if (n >= 10) {
+        const last10 = runData.slice(-10).map(v => v - mean);
+        const allAbove = last10.every(d => d > 0);
+        const allBelow = last10.every(d => d < 0);
+        if (allAbove || allBelow) is10_x = true;
+      }
+      setRuleCard('10_x', is10_x, true, is10_x ? "SHIFT DETECTED" : "Pass");
+    }
+
+    function setRuleCard(id, triggered, isReject, badgeText) {
+      const card = document.getElementById(`ruleCard_${id}`);
+      const badge = document.getElementById(`badge_${id}`);
+
+      card.classList.remove('warning-flag', 'reject-flag');
+      badge.classList.remove('badge-pass', 'badge-warn', 'badge-reject');
+
+      if (!triggered) {
+        badge.className = 'rule-badge badge-pass';
+        badge.textContent = 'Pass';
+      } else if (isReject) {
+        card.classList.add('reject-flag');
+        badge.className = 'rule-badge badge-reject';
+        badge.textContent = badgeText;
+      } else {
+        card.classList.add('warning-flag');
+        badge.className = 'rule-badge badge-warn';
+        badge.textContent = badgeText;
+      }
+    }
+
+    function renderLogTable() {
+      const tbody = document.getElementById('logTableBody');
+      tbody.innerHTML = '';
+
+      runData.slice().reverse().forEach((val, revIdx) => {
+        const runNum = runData.length - revIdx;
+        const diff = val - mean;
+        const z = diff / sd;
+
+        let statusText = "In Control";
+        let statusColor = "#34d399";
+
+        if (Math.abs(z) > 3) {
+          statusText = "Action: Reject (1₃ₛ Outlier)";
+          statusColor = "#f43f5e";
+        } else if (Math.abs(z) > 2) {
+          statusText = "Warning (±2 SD)";
+          statusColor = "#f59e0b";
+        }
+
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td><strong>#${runNum}</strong></td>
+          <td>${val.toFixed(2)}</td>
+          <td style="color:${statusColor}; font-weight:700;">${z > 0 ? '+' : ''}${z.toFixed(2)} SD</td>
+          <td>${diff > 0 ? '+' : ''}${diff.toFixed(2)}</td>
+          <td style="color:${statusColor}; font-weight:600;">${statusText}</td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    function addManualRun() {
+      const input = document.getElementById('newRunValue');
+      const val = parseFloat(input.value);
+      if (isNaN(val)) {
+        alert("Please enter a valid numeric control run value.");
+        return;
+      }
+      runData.push(val);
+      if (runData.length > 25) runData.shift(); // Keep last 25 points
+      input.value = '';
+      refreshQC();
+    }
+
+    function loadPreset(type) {
+      mean = parseFloat(document.getElementById('targetMean').value);
+      sd = parseFloat(document.getElementById('targetSD').value);
+
+      if (type === 'clean') {
+        runData = [
+          mean - 0.3*sd, mean + 0.5*sd, mean - 0.1*sd, mean + 0.7*sd,
+          mean - 0.4*sd, mean + 0.2*sd, mean - 0.6*sd, mean + 0.4*sd,
+          mean + 0.1*sd, mean - 0.2*sd, mean + 0.3*sd, mean - 0.5*sd,
+          mean + 0.6*sd, mean - 0.1*sd, mean + 0.2*sd, mean - 0.3*sd
+        ];
+      } else if (type === 'random') {
+        runData = [
+          mean - 0.2*sd, mean + 0.4*sd, mean - 0.1*sd, mean + 0.3*sd,
+          mean + 0.5*sd, mean - 0.4*sd, mean + 0.2*sd, mean - 0.1*sd,
+          mean + 0.3*sd, mean - 0.2*sd, mean + 0.1*sd, mean + 3.4*sd // Outlier > 3SD
+        ];
+      } else if (type === 'shift') {
+        runData = [
+          mean - 0.5*sd, mean + 0.2*sd, mean - 0.1*sd,
+          mean + 1.2*sd, mean + 1.4*sd, mean + 1.3*sd, mean + 1.5*sd, // 4_1s systematic
+          mean + 0.8*sd, mean + 0.9*sd, mean + 1.1*sd, mean + 0.7*sd,
+          mean + 1.0*sd, mean + 0.9*sd, mean + 1.2*sd // 10 consecutive above mean
+        ];
+      }
+      refreshQC();
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      initChart();
+      refreshQC();
+    });
+  </script>
+
+  <!-- FIREBASE AUTH ROUTE GUARD -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+    import { getAuth, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyClEMnh9xleXCjp3l9r931xgL1M9S7xMR8",
+      authDomain: "swagatobag-auth.firebaseapp.com",
+      projectId: "swagatobag-auth",
+      storageBucket: "swagatobag-auth.firebasestorage.app",
+      messagingSenderId: "80662153597",
+      appId: "1:80662153597:web:b410f9f5cb7063db272414",
+      measurementId: "G-G38EMB2FR4"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+
+    const overlay = document.getElementById("authCheckOverlay");
+    const logoutBtn = document.getElementById("logoutBtn");
+
+    onAuthStateChanged(auth, (user) => {
+      if (user) {
+        overlay.style.display = "none";
+      } else {
+        window.location.replace("index.html");
+      }
+    });
+
+    logoutBtn.addEventListener("click", async () => {
+      await signOut(auth);
+      window.location.replace("index.html");
+    });
+  </script>
+</body>
+</html>
