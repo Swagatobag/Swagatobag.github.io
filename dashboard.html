@@ -1,0 +1,615 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Lab Clinical Workspace | Swagato Bag</title>
+
+  <!-- Fonts & Icons -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+  <style>
+    :root {
+      --bg-dark: #070b14;
+      --card-bg: rgba(15, 23, 42, 0.7);
+      --card-border: rgba(255, 255, 255, 0.08);
+      --accent-cyan: #00f2fe;
+      --accent-emerald: #10b981;
+      --accent-amber: #f59e0b;
+      --accent-rose: #f43f5e;
+      --accent-gradient: linear-gradient(135deg, #00f2fe 0%, #4facfe 100%);
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background-color: var(--bg-dark);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Top Navigation */
+    header {
+      background: rgba(15, 23, 42, 0.85);
+      border-bottom: 1px solid var(--card-border);
+      backdrop-filter: blur(12px);
+      padding: 1rem 2rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 1.2rem;
+      font-weight: 700;
+      color: #fff;
+    }
+    .brand i {
+      color: var(--accent-cyan);
+    }
+    .user-actions {
+      display: flex;
+      align-items: center;
+      gap: 1.2rem;
+    }
+    .user-tag {
+      font-size: 0.85rem;
+      color: var(--accent-cyan);
+      background: rgba(0, 242, 254, 0.08);
+      border: 1px solid rgba(0, 242, 254, 0.25);
+      padding: 0.35rem 0.8rem;
+      border-radius: 999px;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .btn-return, .btn-logout {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--card-border);
+      color: var(--text-main);
+      padding: 0.45rem 1rem;
+      border-radius: 10px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      transition: all 0.2s;
+    }
+    .btn-logout {
+      background: rgba(244, 63, 94, 0.1);
+      border-color: rgba(244, 63, 94, 0.3);
+      color: #fda4af;
+    }
+    .btn-logout:hover {
+      background: rgba(244, 63, 94, 0.25);
+    }
+    .btn-return:hover {
+      background: rgba(0, 242, 254, 0.15);
+      border-color: rgba(0, 242, 254, 0.4);
+      color: var(--accent-cyan);
+    }
+
+    /* Workspace Layout */
+    .dashboard-container {
+      max-width: 1100px;
+      width: 100%;
+      margin: 2.5rem auto;
+      padding: 0 1.5rem;
+      flex: 1;
+    }
+
+    .welcome-banner {
+      background: linear-gradient(135deg, rgba(0, 242, 254, 0.1) 0%, rgba(79, 172, 254, 0.05) 100%);
+      border: 1px solid rgba(0, 242, 254, 0.25);
+      border-radius: 20px;
+      padding: 1.8rem;
+      margin-bottom: 2.5rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+    .welcome-text h2 {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 1.6rem;
+      color: #fff;
+      margin-bottom: 0.3rem;
+    }
+    .welcome-text p {
+      color: var(--text-muted);
+      font-size: 0.92rem;
+    }
+
+    /* Calculator Cards Grid */
+    .calculators-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 1.8rem;
+    }
+
+    .calc-card {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 22px;
+      padding: 1.8rem;
+      backdrop-filter: blur(12px);
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      transition: border-color 0.3s ease, box-shadow 0.3s ease;
+    }
+    .calc-card:hover {
+      border-color: rgba(0, 242, 254, 0.3);
+      box-shadow: 0 12px 30px -10px rgba(0, 242, 254, 0.15);
+    }
+    .calc-header {
+      display: flex;
+      align-items: center;
+      gap: 0.8rem;
+      margin-bottom: 1.3rem;
+      border-bottom: 1px solid var(--card-border);
+      padding-bottom: 0.8rem;
+    }
+    .calc-icon {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      background: rgba(0, 242, 254, 0.1);
+      color: var(--accent-cyan);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.2rem;
+    }
+    .calc-header h3 {
+      font-size: 1.15rem;
+      color: #fff;
+      font-family: 'Space Grotesk', sans-serif;
+    }
+
+    .form-group {
+      margin-bottom: 1rem;
+    }
+    .form-group label {
+      display: block;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      margin-bottom: 0.35rem;
+      font-weight: 500;
+    }
+    .form-group input {
+      width: 100%;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid var(--card-border);
+      border-radius: 10px;
+      padding: 0.75rem 0.9rem;
+      color: #fff;
+      font-size: 0.95rem;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+    .form-group input:focus {
+      border-color: var(--accent-cyan);
+    }
+
+    .calc-btn {
+      width: 100%;
+      background: var(--accent-gradient);
+      border: none;
+      padding: 0.75rem;
+      border-radius: 10px;
+      color: #070b14;
+      font-weight: 700;
+      font-size: 0.9rem;
+      cursor: pointer;
+      margin-top: 0.5rem;
+      transition: opacity 0.2s;
+    }
+    .calc-btn:hover {
+      opacity: 0.9;
+    }
+
+    .result-box {
+      margin-top: 1.2rem;
+      padding: 1rem;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid var(--card-border);
+      display: none;
+    }
+    .result-value {
+      font-size: 1.3rem;
+      font-weight: 700;
+      color: var(--accent-cyan);
+      font-family: 'Space Grotesk', sans-serif;
+      margin-bottom: 0.2rem;
+    }
+    .result-note {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      line-height: 1.4;
+    }
+
+    /* Status Badges in Results */
+    .status-pill {
+      display: inline-block;
+      padding: 0.2rem 0.6rem;
+      border-radius: 6px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      margin-top: 0.4rem;
+    }
+    .status-normal { background: rgba(16, 185, 129, 0.15); color: #34d399; }
+    .status-warning { background: rgba(245, 158, 11, 0.15); color: #fbbf24; }
+    .status-critical { background: rgba(244, 63, 94, 0.15); color: #f87171; }
+
+    /* Loading Screen Guard */
+    #authCheckOverlay {
+      position: fixed;
+      inset: 0;
+      background: #070b14;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      z-index: 999999;
+      gap: 1rem;
+    }
+    .spinner {
+      width: 44px;
+      height: 44px;
+      border: 3px solid rgba(0, 242, 254, 0.2);
+      border-top-color: var(--accent-cyan);
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+    }
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Route Guard Overlay (Removed once user verified) -->
+  <div id="authCheckOverlay">
+    <div class="spinner"></div>
+    <p style="color: var(--text-muted); font-size: 0.9rem;">Verifying lab portal credentials...</p>
+  </div>
+
+  <!-- Header -->
+  <header>
+    <div class="brand">
+      <i class="fa-solid fa-flask-vial"></i>
+      <span>MDPL Diagnostic Tools</span>
+    </div>
+    <div class="user-actions">
+      <div id="userBadge" class="user-tag">
+        <i class="fa-solid fa-circle-user"></i>
+        <span id="userEmailTag">Loading...</span>
+      </div>
+      <a href="index.html" class="btn-return"><i class="fa-solid fa-arrow-left"></i> Portfolio</a>
+      <button id="logoutBtn" class="btn-logout"><i class="fa-solid fa-power-off"></i> Sign Out</button>
+    </div>
+  </header>
+
+  <!-- Workspace Container -->
+  <main class="dashboard-container">
+    <div class="welcome-banner">
+      <div class="welcome-text">
+        <h2>Clinical Decision & Lab Calculator Suite</h2>
+        <p>Operational formulas for Coagulation (PT/INR), Renal Function (BUN/Cr), and Blood Gas Interpretation.</p>
+      </div>
+    </div>
+
+    <div class="calculators-grid">
+
+      <!-- 1. INR CALCULATOR -->
+      <div class="calc-card">
+        <div class="calc-header">
+          <div class="calc-icon"><i class="fa-solid fa-stopwatch-20"></i></div>
+          <h3>Prothrombin Time & INR</h3>
+        </div>
+        <div class="form-group">
+          <label>Patient PT (seconds)</label>
+          <input type="number" id="patientPT" step="0.1" placeholder="e.g. 18.5" />
+        </div>
+        <div class="form-group">
+          <label>Mean Normal Control PT (MNPT) (sec)</label>
+          <input type="number" id="controlPT" step="0.1" placeholder="e.g. 12.0" value="12.0" />
+        </div>
+        <div class="form-group">
+          <label>Reagent ISI Value</label>
+          <input type="number" id="reagentISI" step="0.01" placeholder="e.g. 1.05" value="1.0" />
+        </div>
+        <button class="calc-btn" onclick="calculateINR()">Compute INR</button>
+
+        <div id="inrResult" class="result-box">
+          <div class="result-value" id="inrVal">--</div>
+          <div class="result-note" id="inrInterpretation"></div>
+          <span class="status-pill" id="inrBadge"></span>
+        </div>
+      </div>
+
+      <!-- 2. BUN & BUN/CREATININE RATIO -->
+      <div class="calc-card">
+        <div class="calc-header">
+          <div class="calc-icon"><i class="fa-solid fa-vial"></i></div>
+          <h3>BUN & Azotemia Ratio</h3>
+        </div>
+        <div class="form-group">
+          <label>Serum Urea (mg/dL)</label>
+          <input type="number" id="ureaInput" step="0.1" placeholder="e.g. 45" />
+        </div>
+        <div class="form-group">
+          <label>Serum Creatinine (mg/dL)</label>
+          <input type="number" id="creatInput" step="0.01" placeholder="e.g. 1.2" />
+        </div>
+        <button class="calc-btn" onclick="calculateBUN()">Compute BUN & Ratio</button>
+
+        <div id="bunResult" class="result-box">
+          <div class="result-value" id="bunVal">--</div>
+          <div class="result-note" id="bunNote"></div>
+          <span class="status-pill" id="bunBadge"></span>
+        </div>
+      </div>
+
+      <!-- 3. BLOOD GAS pH & ACID-BASE -->
+      <div class="calc-card">
+        <div class="calc-header">
+          <div class="calc-icon"><i class="fa-solid fa-heart-pulse"></i></div>
+          <h3>Blood Gas pH Analysis</h3>
+        </div>
+        <div class="form-group">
+          <label>Blood pH (Normal: 7.35 - 7.45)</label>
+          <input type="number" id="phInput" step="0.01" placeholder="e.g. 7.28" />
+        </div>
+        <div class="form-group">
+          <label>pCO₂ (mmHg) (Normal: 35 - 45)</label>
+          <input type="number" id="pco2Input" step="0.1" placeholder="e.g. 52.0" />
+        </div>
+        <div class="form-group">
+          <label>HCO₃⁻ (mEq/L) (Normal: 22 - 26)</label>
+          <input type="number" id="hco3Input" step="0.1" placeholder="e.g. 24.0" />
+        </div>
+        <button class="calc-btn" onclick="calculateABG()">Interpret Acid-Base</button>
+
+        <div id="abgResult" class="result-box">
+          <div class="result-value" id="abgVal" style="font-size: 1.1rem;">--</div>
+          <div class="result-note" id="abgNote"></div>
+          <span class="status-pill" id="abgBadge"></span>
+        </div>
+      </div>
+
+    </div>
+  </main>
+
+  <!-- CALCULATOR LOGIC -->
+  <script>
+    // 1. Calculate INR: (Patient PT / Control PT) ^ ISI
+    function calculateINR() {
+      const pPT = parseFloat(document.getElementById('patientPT').value);
+      const cPT = parseFloat(document.getElementById('controlPT').value);
+      const isi = parseFloat(document.getElementById('reagentISI').value);
+      const resultBox = document.getElementById('inrResult');
+      const valEl = document.getElementById('inrVal');
+      const noteEl = document.getElementById('inrInterpretation');
+      const badge = document.getElementById('inrBadge');
+
+      if (!pPT || !cPT || !isi) {
+        alert("Please enter valid positive numbers for PT, Control PT, and ISI.");
+        return;
+      }
+
+      const inr = Math.pow(pPT / cPT, isi);
+      valEl.textContent = `INR: ${inr.toFixed(2)}`;
+      resultBox.style.display = "block";
+
+      if (inr < 0.8) {
+        badge.className = "status-pill status-warning";
+        badge.textContent = "Low INR";
+        noteEl.textContent = "Increased risk of thromboembolism.";
+      } else if (inr >= 0.8 && inr <= 1.2) {
+        badge.className = "status-pill status-normal";
+        badge.textContent = "Normal (No Warfarin)";
+        noteEl.textContent = "Normal baseline coagulation profile.";
+      } else if (inr > 1.2 && inr <= 3.0) {
+        badge.className = "status-pill status-normal";
+        badge.textContent = "Therapeutic Range";
+        noteEl.textContent = "Standard target for DVT/PE prophylaxis or atrial fibrillation.";
+      } else if (inr > 3.0 && inr <= 4.5) {
+        badge.className = "status-pill status-warning";
+        badge.textContent = "High Therapeutic / Elevated";
+        noteEl.textContent = "Target for mechanical prosthetic heart valves; monitor for bleeding.";
+      } else {
+        badge.className = "status-pill status-critical";
+        badge.textContent = "Critical Bleeding Risk";
+        noteEl.textContent = "INR > 4.5: Urgent clinical correlation and reversal review needed.";
+      }
+    }
+
+    // 2. Calculate BUN & BUN/Creatinine Ratio
+    function calculateBUN() {
+      const urea = parseFloat(document.getElementById('ureaInput').value);
+      const creat = parseFloat(document.getElementById('creatInput').value);
+      const resultBox = document.getElementById('bunResult');
+      const valEl = document.getElementById('bunVal');
+      const noteEl = document.getElementById('bunNote');
+      const badge = document.getElementById('bunBadge');
+
+      if (!urea) {
+        alert("Please enter Serum Urea value.");
+        return;
+      }
+
+      // Formula: BUN = Urea / 2.14
+      const bun = urea / 2.14;
+      let ratioText = "";
+
+      if (creat && creat > 0) {
+        const ratio = bun / creat;
+        valEl.textContent = `BUN: ${bun.toFixed(1)} mg/dL`;
+        ratioText = ` | BUN/Cr Ratio: ${ratio.toFixed(1)}:1`;
+
+        if (ratio > 20) {
+          badge.className = "status-pill status-warning";
+          badge.textContent = "Pre-Renal Azotemia";
+          noteEl.textContent = `Ratio > 20:1${ratioText}. Suggests dehydration, hypoperfusion, GI bleeding, or high catabolic state.`;
+        } else if (ratio >= 10 && ratio <= 20) {
+          badge.className = "status-pill status-normal";
+          badge.textContent = "Normal / Post-Renal";
+          noteEl.textContent = `Ratio 10-20:1${ratioText}. Normal baseline or post-renal obstruction with proportional elevation.`;
+        } else {
+          badge.className = "status-pill status-critical";
+          badge.textContent = "Intrinsic Renal Disease";
+          noteEl.textContent = `Ratio < 10:1${ratioText}. Suggests acute tubular necrosis (ATN) or intrinsic parenchymal kidney injury.`;
+        }
+      } else {
+        valEl.textContent = `BUN: ${bun.toFixed(1)} mg/dL`;
+        badge.className = "status-pill status-normal";
+        badge.textContent = "BUN Derived";
+        noteEl.textContent = "Enter Serum Creatinine to calculate the diagnostic BUN/Creatinine ratio.";
+      }
+      resultBox.style.display = "block";
+    }
+
+    // 3. Interpret Arterial Blood Gas pH
+    function calculateABG() {
+      const ph = parseFloat(document.getElementById('phInput').value);
+      const pco2 = parseFloat(document.getElementById('pco2Input').value);
+      const hco3 = parseFloat(document.getElementById('hco3Input').value);
+      const resultBox = document.getElementById('abgResult');
+      const valEl = document.getElementById('abgVal');
+      const noteEl = document.getElementById('abgNote');
+      const badge = document.getElementById('abgBadge');
+
+      if (!ph || !pco2 || !hco3) {
+        alert("Please enter pH, pCO2, and HCO3 values.");
+        return;
+      }
+
+      resultBox.style.display = "block";
+
+      let status = "";
+      let primary = "";
+      let compensation = "";
+
+      // Step A: Primary Acid-Base Status
+      if (ph < 7.35) {
+        status = "Acidemia (Acidosis)";
+        badge.className = "status-pill status-critical";
+      } else if (ph > 7.45) {
+        status = "Alkalemia (Alkalosis)";
+        badge.className = "status-pill status-warning";
+      } else {
+        status = "Normal pH";
+        badge.className = "status-pill status-normal";
+      }
+
+      // Step B: Determine Primary Component
+      if (ph < 7.35) {
+        if (pco2 > 45 && hco3 < 22) {
+          primary = "Mixed Respiratory & Metabolic Acidosis";
+        } else if (pco2 > 45) {
+          primary = "Respiratory Acidosis";
+          compensation = hco3 > 26 ? "with renal compensation (elevated HCO3⁻)" : "uncompensated (acute)";
+        } else if (hco3 < 22) {
+          primary = "Metabolic Acidosis";
+          compensation = pco2 < 35 ? "with respiratory compensation (hyperventilation)" : "uncompensated";
+        } else {
+          primary = "Borderline Acidosis";
+        }
+      } else if (ph > 7.45) {
+        if (pco2 < 35 && hco3 > 26) {
+          primary = "Mixed Respiratory & Metabolic Alkalosis";
+        } else if (pco2 < 35) {
+          primary = "Respiratory Alkalosis";
+          compensation = hco3 < 22 ? "with renal compensation (decreased HCO3⁻)" : "uncompensated (acute)";
+        } else if (hco3 > 26) {
+          primary = "Metabolic Alkalosis";
+          compensation = pco2 > 45 ? "with respiratory compensation (hypoventilation)" : "uncompensated";
+        } else {
+          primary = "Borderline Alkalosis";
+        }
+      } else {
+        // pH in normal range (7.35 - 7.45)
+        if (pco2 !== 40 && hco3 !== 24) {
+          primary = "Fully Compensated Acid-Base Disturbance or Mixed Disorder";
+          compensation = "Both pCO2 and HCO3 are outside baseline reference while pH remains balanced.";
+        } else {
+          primary = "Normal Acid-Base Profile";
+          compensation = "All parameters within normal physiological limits.";
+        }
+      }
+
+      valEl.textContent = primary;
+      badge.textContent = status;
+      noteEl.textContent = `${compensation} (pH: ${ph}, pCO₂: ${pco2} mmHg, HCO₃⁻: ${hco3} mEq/L)`;
+    }
+  </script>
+
+  <!-- FIREBASE AUTH ROUTE GUARD -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+    import { getAuth, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
+
+    // Same configuration as your index.html
+    const firebaseConfig = {
+      apiKey: "AIzaSyClEMnh9xleXCjp3l9r931xgL1M9S7xMR8",
+      authDomain: "swagatobag-auth.firebaseapp.com",
+      projectId: "swagatobag-auth",
+      storageBucket: "swagatobag-auth.firebasestorage.app",
+      messagingSenderId: "80662153597",
+      appId: "1:80662153597:web:b410f9f5cb7063db272414",
+      measurementId: "G-G38EMB2FR4"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+
+    const overlay = document.getElementById("authCheckOverlay");
+    const userEmailTag = document.getElementById("userEmailTag");
+    const logoutBtn = document.getElementById("logoutBtn");
+
+    // Route Guard: Monitor auth state
+    onAuthStateChanged(auth, (user) => {
+      if (user) {
+        // User is authenticated
+        userEmailTag.textContent = user.email;
+        overlay.style.display = "none";
+      } else {
+        // Not authenticated -> Kick back to home login
+        window.location.replace("index.html");
+      }
+    });
+
+    // Logout button handler
+    logoutBtn.addEventListener("click", async () => {
+      await signOut(auth);
+      window.location.replace("index.html");
+    });
+  </script>
+</body>
+</html>
