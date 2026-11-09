@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Biomedical Waste & Laboratory Biosafety SOP | Swagato Bag</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+  <style>
+    :root {
+      --bg-dark: #070b14;
+      --card-bg: rgba(15, 23, 42, 0.7);
+      --card-border: rgba(255, 255, 255, 0.08);
+      --accent-cyan: #00f2fe;
+      --accent-emerald: #10b981;
+      --accent-amber: #f59e0b;
+      --accent-rose: #f43f5e;
+      --accent-gradient: linear-gradient(135deg, #00f2fe 0%, #4facfe 100%);
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background-color: var(--bg-dark);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+    header {
+      background: rgba(15, 23, 42, 0.85);
+      border-bottom: 1px solid var(--card-border);
+      backdrop-filter: blur(12px);
+      padding: 1rem 2rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 1.2rem;
+      font-weight: 700;
+      color: #fff;
+    }
+    .brand i { color: var(--accent-cyan); }
+    .nav-actions { display: flex; align-items: center; gap: 0.8rem; }
+    .nav-btn {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--card-border);
+      color: var(--text-main);
+      padding: 0.45rem 0.95rem;
+      border-radius: 10px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      transition: all 0.2s;
+    }
+    .nav-btn:hover {
+      background: rgba(0, 242, 254, 0.15);
+      border-color: rgba(0, 242, 254, 0.4);
+      color: var(--accent-cyan);
+    }
+    .container {
+      max-width: 1200px;
+      width: 100%;
+      margin: 2.5rem auto;
+      padding: 0 1.5rem;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 2.5rem;
+    }
+    .hero-banner {
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.1) 0%, rgba(0, 242, 254, 0.05) 100%);
+      border: 1px solid rgba(16, 185, 129, 0.3);
+      border-radius: 20px;
+      padding: 2rem;
+    }
+    .hero-banner h1 {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 1.8rem;
+      color: #fff;
+      margin-bottom: 0.5rem;
+    }
+    .hero-banner p { color: var(--text-muted); font-size: 0.95rem; }
+    .section-title {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 1.4rem;
+      color: #fff;
+      margin-bottom: 1.2rem;
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+    }
+    .section-title i { color: var(--accent-cyan); }
+    .bmw-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 1.5rem;
+    }
+    .bmw-card {
+      border-radius: 18px;
+      padding: 1.6rem;
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      position: relative;
+      overflow: hidden;
+    }
+    .bmw-card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 4px;
+    }
+    .bmw-yellow::before { background: #fbbf24; }
+    .bmw-red::before { background: #f87171; }
+    .bmw-white::before { background: #e2e8f0; }
+    .bmw-blue::before { background: #60a5fa; }
+    .bmw-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 0.8rem;
+    }
+    .bmw-title {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 1.2rem;
+      font-weight: 700;
+    }
+    .bmw-yellow .bmw-title { color: #fbbf24; }
+    .bmw-red .bmw-title { color: #f87171; }
+    .bmw-white .bmw-title { color: #e2e8f0; }
+    .bmw-blue .bmw-title { color: #60a5fa; }
+    .bmw-card p {
+      font-size: 0.88rem;
+      color: var(--text-muted);
+      line-height: 1.55;
+    }
+    .bmw-treatment {
+      margin-top: 1rem;
+      padding-top: 0.8rem;
+      border-top: 1px solid var(--card-border);
+      font-size: 0.78rem;
+      color: var(--accent-cyan);
+      font-weight: 600;
+    }
+    .panic-table-card {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 20px;
+      padding: 1.8rem;
+      overflow-x: auto;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9rem;
+      text-align: left;
+    }
+    th {
+      color: var(--text-muted);
+      font-weight: 600;
+      padding: 0.8rem 1rem;
+      border-bottom: 1px solid var(--card-border);
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+    td {
+      padding: 0.85rem 1rem;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+      color: #fff;
+    }
+    .critical-flag {
+      color: #f87171;
+      font-weight: 700;
+    }
+    footer {
+      text-align: center;
+      padding: 2rem 0;
+      color: var(--text-muted);
+      font-size: 0.85rem;
+      border-top: 1px solid var(--card-border);
+      margin-top: 3rem;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <i class="fa-solid fa-shield-virus"></i>
+      <span>Biosafety & Statutory Compliance</span>
+    </div>
+    <div class="nav-actions">
+      <a href="analyzers.html" class="nav-btn"><i class="fa-solid fa-microscope"></i> Analyzers</a>
+      <a href="dashboard.html" class="nav-btn"><i class="fa-solid fa-calculator"></i> Calculators</a>
+      <a href="index.html" class="nav-btn"><i class="fa-solid fa-arrow-left"></i> Portfolio</a>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="hero-banner">
+      <h1>Statutory BMW Guidelines & Safety SOP</h1>
+      <p>Institutional protocols implementing Bio-Medical Waste Management Rules, spill containment, and emergency panic value communication workflows.</p>
+    </div>
+
+    <!-- BMW Categories -->
+    <section>
+      <h2 class="section-title"><i class="fa-solid fa-recycle"></i> Color-Coded Bio-Medical Waste Segregation</h2>
+      <div class="bmw-grid">
+        <div class="bmw-card bmw-yellow">
+          <div class="bmw-header">
+            <span class="bmw-title">Yellow Bin</span>
+            <i class="fa-solid fa-biohazard" style="color:#fbbf24; font-size: 1.4rem;"></i>
+          </div>
+          <p>Human anatomical waste, soiled dressings, cotton swabs, blood bags, expired reagents, and microbiological culture swabs.</p>
+          <div class="bmw-treatment">TREATMENT: Incineration / Plasma Pyrolysis</div>
+        </div>
+
+        <div class="bmw-card bmw-red">
+          <div class="bmw-header">
+            <span class="bmw-title">Red Bin</span>
+            <i class="fa-solid fa-syringe" style="color:#f87171; font-size: 1.4rem;"></i>
+          </div>
+          <p>Contaminated recyclable plastics: vacutainer tubes without needles, EDTA tubes, pipette tips, urine containers, and IV tubing.</p>
+          <div class="bmw-treatment">TREATMENT: Autoclaving / Shredding</div>
+        </div>
+
+        <div class="bmw-card bmw-white">
+          <div class="bmw-header">
+            <span class="bmw-title">White (Translucent)</span>
+            <i class="fa-solid fa-shield" style="color:#e2e8f0; font-size: 1.4rem;"></i>
+          </div>
+          <p>Sharps puncture-proof container: scalpels, hypodermic needles, lancets, and contaminated broken glass capillary tubes.</p>
+          <div class="bmw-treatment">TREATMENT: Autoclaving & Encapsulation</div>
+        </div>
+
+        <div class="bmw-card bmw-blue">
+          <div class="bmw-header">
+            <span class="bmw-title">Blue Cardboard</span>
+            <i class="fa-solid fa-vial" style="color:#60a5fa; font-size: 1.4rem;"></i>
+          </div>
+          <p>Glassware waste: broken or unbroken medicine vials, ampoules, glass slides, and metallic orthopedic implants.</p>
+          <div class="bmw-treatment">TREATMENT: Disinfection with 1% NaOCl & Recycling</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Panic Values Flowchart -->
+    <section>
+      <h2 class="section-title"><i class="fa-solid fa-triangle-exclamation"></i> Panic / Critical Values Escalation Matrix</h2>
+      <div class="panic-table-card">
+        <table>
+          <thead>
+            <tr>
+              <th>Investigation</th>
+              <th>Normal Reference</th>
+              <th>Critical Low Alert</th>
+              <th>Critical High Alert</th>
+              <th>Immediate Action Protocol</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Serum Potassium (K⁺)</strong></td>
+              <td>3.5 - 5.1 mEq/L</td>
+              <td class="critical-flag">&lt; 2.8 mEq/L</td>
+              <td class="critical-flag">&gt; 6.2 mEq/L</td>
+              <td>Rule out hemolysis (check serum color), re-run sample, phone attending doctor within 15 min.</td>
+            </tr>
+            <tr>
+              <td><strong>Platelet Count (CBC)</strong></td>
+              <td>150,000 - 450,000 /µL</td>
+              <td class="critical-flag">&lt; 20,000 /µL</td>
+              <td class="critical-flag">&gt; 1,000,000 /µL</td>
+              <td>Check tube for microclots, perform manual peripheral blood smear review to exclude EDTA clumping.</td>
+            </tr>
+            <tr>
+              <td><strong>Plasma Glucose</strong></td>
+              <td>70 - 140 mg/dL</td>
+              <td class="critical-flag">&lt; 45 mg/dL</td>
+              <td class="critical-flag">&gt; 450 mg/dL</td>
+              <td>Alert nursing station for immediate hypoglycemia/DKA protocol implementation.</td>
+            </tr>
+            <tr>
+              <td><strong>Hemoglobin (Hb)</strong></td>
+              <td>12.0 - 16.0 g/dL</td>
+              <td class="critical-flag">&lt; 6.5 g/dL</td>
+              <td class="critical-flag">&gt; 20.0 g/dL</td>
+              <td>Cross-check with clinical history of active bleeding; prepare sample for cross-matching if requested.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    &copy; Swagato Bag. Laboratory Incharge & Medical Technologist.
+  </footer>
+</body>
+</html>
