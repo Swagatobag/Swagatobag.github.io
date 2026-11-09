@@ -39,7 +39,6 @@
       position: relative;
     }
 
-    /* Background Canvas */
     #bg-canvas {
       position: fixed;
       top: 0;
@@ -50,7 +49,6 @@
       pointer-events: none;
     }
 
-    /* Custom Cursor */
     .cursor-dot, .cursor-outline {
       pointer-events: none;
       position: fixed;
@@ -74,9 +72,8 @@
       transition: all 0.08s ease-out;
     }
 
-    /* Container */
     .container {
-      max-width: 1000px;
+      max-width: 1050px;
       margin: 0 auto;
       padding: 3rem 1.5rem;
       display: flex;
@@ -84,7 +81,7 @@
       gap: 3.5rem;
     }
 
-    /* Header / Hero Section */
+    /* Hero */
     .hero {
       position: relative;
       background: var(--card-bg);
@@ -176,7 +173,7 @@
     .contact-links {
       display: flex;
       flex-wrap: wrap;
-      gap: 1rem;
+      gap: 0.8rem;
     }
     .contact-btn {
       display: inline-flex;
@@ -205,7 +202,46 @@
       color: var(--accent-cyan);
     }
 
-    /* Stats Grid */
+    /* Portal Navigation Grid */
+    .portal-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 1.2rem;
+    }
+    .portal-tile {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 18px;
+      padding: 1.5rem;
+      backdrop-filter: blur(12px);
+      text-decoration: none;
+      color: inherit;
+      display: flex;
+      flex-direction: column;
+      gap: 0.6rem;
+      transition: all 0.25s ease;
+    }
+    .portal-tile:hover {
+      border-color: rgba(0, 242, 254, 0.4);
+      transform: translateY(-3px);
+      box-shadow: 0 10px 25px -8px rgba(0, 242, 254, 0.2);
+    }
+    .portal-tile-icon {
+      font-size: 1.5rem;
+      color: var(--accent-cyan);
+    }
+    .portal-tile h3 {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 1.1rem;
+      color: #fff;
+    }
+    .portal-tile p {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      line-height: 1.4;
+    }
+
+    /* Stats */
     .stats-row {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
@@ -264,11 +300,10 @@
       backdrop-filter: blur(12px);
       position: relative;
       overflow: hidden;
-      transition: transform 0.2s ease, border-color 0.3s ease, box-shadow 0.3s ease;
+      transition: transform 0.2s ease, border-color 0.3s ease;
     }
     .card:hover {
       border-color: rgba(0, 242, 254, 0.3);
-      box-shadow: 0 10px 30px -10px rgba(0, 242, 254, 0.15);
     }
     .card p {
       color: var(--text-muted);
@@ -276,7 +311,7 @@
       font-size: 1rem;
     }
 
-    /* Timeline / Experience */
+    /* Timeline */
     .timeline {
       display: flex;
       flex-direction: column;
@@ -289,9 +324,7 @@
     .timeline-card::before {
       content: '';
       position: absolute;
-      left: 0;
-      top: 0;
-      bottom: 0;
+      left: 0; top: 0; bottom: 0;
       width: 3px;
       background: linear-gradient(180deg, var(--accent-cyan) 0%, transparent 100%);
       border-radius: 2px;
@@ -349,6 +382,7 @@
       display: flex;
       align-items: center;
       gap: 0.9rem;
+      text-decoration: none;
       transition: all 0.3s ease;
     }
     .analyzer-pill:hover {
@@ -372,58 +406,12 @@
       letter-spacing: 0.04em;
     }
 
-    /* Skills Grid */
-    .skills-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
-      gap: 1.2rem;
-    }
-    .skill-card {
-      display: flex;
-      align-items: flex-start;
-      gap: 1rem;
-      padding: 1.4rem;
-    }
-    .skill-icon {
-      font-size: 1.3rem;
-      color: var(--accent-cyan);
-      background: rgba(0, 242, 254, 0.1);
-      padding: 0.75rem;
-      border-radius: 12px;
-    }
-    .skill-info h4 {
-      font-size: 1rem;
-      margin-bottom: 0.3rem;
-      color: #fff;
-    }
-    .skill-info p {
-      font-size: 0.85rem;
-      color: var(--text-muted);
-      line-height: 1.5;
-    }
-
-    /* Footer */
-    footer {
-      text-align: center;
-      padding: 2rem 0;
-      color: var(--text-muted);
-      font-size: 0.9rem;
-      border-top: 1px solid var(--card-border);
-    }
-    footer a {
-      color: var(--accent-cyan);
-      text-decoration: none;
-    }
-
-    /* ========================================================
-       ANIMATED GLASSMORPHISM AUTH MODAL
-       ======================================================== */
+    /* Auth Modal */
     .auth-overlay {
       position: fixed;
       inset: 0;
       background: rgba(3, 7, 18, 0.75);
       backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
       z-index: 10000;
       display: flex;
       align-items: center;
@@ -431,7 +419,7 @@
       padding: 1.5rem;
       opacity: 0;
       visibility: hidden;
-      transition: all 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+      transition: all 0.35s ease;
     }
     .auth-overlay.active {
       opacity: 1;
@@ -442,13 +430,11 @@
       max-width: 440px;
       background: linear-gradient(135deg, rgba(22, 30, 49, 0.85) 0%, rgba(13, 20, 36, 0.95) 100%);
       border: 1px solid rgba(0, 242, 254, 0.2);
-      box-shadow: 0 25px 60px -15px rgba(0, 0, 0, 0.8), 0 0 40px rgba(0, 242, 254, 0.1);
       border-radius: 28px;
       padding: 2.5rem;
       position: relative;
       transform: scale(0.9) translateY(20px);
-      transition: all 0.35s cubic-bezier(0.16, 1, 0.3, 1);
-      overflow: hidden;
+      transition: all 0.35s ease;
     }
     .auth-overlay.active .auth-box {
       transform: scale(1) translateY(0);
@@ -467,204 +453,78 @@
       align-items: center;
       justify-content: center;
       cursor: pointer;
-      transition: all 0.2s;
-    }
-    .auth-close:hover {
-      background: rgba(239, 68, 68, 0.2);
-      color: #ef4444;
-      border-color: rgba(239, 68, 68, 0.3);
-      transform: rotate(90deg);
     }
     .auth-header {
       text-align: center;
-      margin-bottom: 2rem;
+      margin-bottom: 1.8rem;
     }
     .auth-icon-badge {
-      width: 58px;
-      height: 58px;
+      width: 54px;
+      height: 54px;
       border-radius: 16px;
-      background: linear-gradient(135deg, rgba(0, 242, 254, 0.15) 0%, rgba(79, 172, 254, 0.15) 100%);
+      background: rgba(0, 242, 254, 0.1);
       border: 1px solid rgba(0, 242, 254, 0.3);
       display: inline-flex;
       align-items: center;
       justify-content: center;
       color: var(--accent-cyan);
-      font-size: 1.6rem;
-      margin-bottom: 1rem;
-      box-shadow: 0 0 20px rgba(0, 242, 254, 0.25);
+      font-size: 1.5rem;
+      margin-bottom: 0.8rem;
     }
-    .auth-header h3 {
-      font-family: 'Space Grotesk', sans-serif;
-      font-size: 1.7rem;
-      color: #fff;
-      margin-bottom: 0.3rem;
-    }
-    .auth-header p {
-      font-size: 0.9rem;
-      color: var(--text-muted);
-    }
-
-    /* Switch Tabs */
     .tab-switcher {
       display: flex;
-      position: relative;
       background: rgba(255, 255, 255, 0.04);
       border: 1px solid var(--card-border);
-      border-radius: 14px;
-      padding: 0.35rem;
-      margin-bottom: 1.8rem;
+      border-radius: 12px;
+      padding: 0.3rem;
+      margin-bottom: 1.5rem;
+      position: relative;
     }
     .tab-btn {
       flex: 1;
       text-align: center;
-      padding: 0.65rem 0;
+      padding: 0.6rem 0;
       background: transparent;
       border: none;
       color: var(--text-muted);
       font-weight: 600;
-      font-size: 0.92rem;
       cursor: pointer;
-      position: relative;
       z-index: 2;
-      transition: color 0.3s ease;
     }
-    .tab-btn.active {
-      color: #070b14;
-    }
+    .tab-btn.active { color: #070b14; }
     .tab-glider {
       position: absolute;
-      top: 0.35rem;
-      left: 0.35rem;
-      width: calc(50% - 0.35rem);
-      height: calc(100% - 0.7rem);
+      top: 0.3rem; left: 0.3rem;
+      width: calc(50% - 0.3rem);
+      height: calc(100% - 0.6rem);
       background: var(--accent-gradient);
-      border-radius: 10px;
-      transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+      border-radius: 9px;
+      transition: transform 0.3s ease;
       z-index: 1;
-      box-shadow: 0 4px 15px rgba(0, 242, 254, 0.4);
     }
     .tab-switcher.register-mode .tab-glider {
       transform: translateX(100%);
     }
-
-    /* Form Fields */
-    .form-pane {
-      display: none;
-      animation: fadeInForm 0.35s ease forwards;
-    }
-    .form-pane.active {
-      display: block;
-    }
     .input-field {
       position: relative;
-      margin-bottom: 1.2rem;
-    }
-    .input-field i.field-icon {
-      position: absolute;
-      left: 1.1rem;
-      top: 50%;
-      transform: translateY(-50%);
-      color: var(--text-muted);
-      font-size: 1rem;
-      transition: color 0.2s;
+      margin-bottom: 1.1rem;
     }
     .input-field input {
       width: 100%;
       background: rgba(255, 255, 255, 0.03);
       border: 1px solid var(--card-border);
-      border-radius: 14px;
-      padding: 0.95rem 1.1rem 0.95rem 2.8rem;
-      color: #fff;
-      font-size: 0.95rem;
-      outline: none;
-      transition: all 0.25s ease;
-    }
-    .input-field input:focus {
-      border-color: var(--accent-cyan);
-      background: rgba(0, 242, 254, 0.04);
-      box-shadow: 0 0 15px rgba(0, 242, 254, 0.15);
-    }
-    .input-field input:focus + i.field-icon {
-      color: var(--accent-cyan);
-    }
-    .pwd-toggle {
-      position: absolute;
-      right: 1.1rem;
-      top: 50%;
-      transform: translateY(-50%);
-      color: var(--text-muted);
-      cursor: pointer;
-      font-size: 0.9rem;
-    }
-    .pwd-toggle:hover {
-      color: #fff;
-    }
-
-    /* Submit Button */
-    .submit-btn {
-      width: 100%;
-      background: var(--accent-gradient);
-      border: none;
-      padding: 0.95rem;
-      border-radius: 14px;
-      color: #070b14;
-      font-weight: 700;
-      font-size: 1rem;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 0.6rem;
-      transition: all 0.3s ease;
-      box-shadow: 0 6px 20px rgba(0, 242, 254, 0.3);
-      margin-top: 0.6rem;
-    }
-    .submit-btn:hover {
-      transform: translateY(-2px);
-      box-shadow: 0 10px 25px rgba(0, 242, 254, 0.45);
-    }
-
-    /* Alert Message */
-    .auth-alert {
-      padding: 0.8rem 1rem;
       border-radius: 12px;
-      font-size: 0.88rem;
-      margin-bottom: 1.2rem;
-      display: none;
-      animation: fadeInForm 0.3s ease;
+      padding: 0.85rem 1rem 0.85rem 2.6rem;
+      color: #fff;
+      font-size: 0.92rem;
+      outline: none;
     }
-    .auth-alert.error {
-      background: rgba(239, 68, 68, 0.12);
-      border: 1px solid rgba(239, 68, 68, 0.3);
-      color: #fca5a5;
+    .input-field input:focus { border-color: var(--accent-cyan); }
+    .input-field i.field-icon {
+      position: absolute; left: 1rem; top: 50%; transform: translateY(-50%);
+      color: var(--text-muted);
     }
-    .auth-alert.success {
-      background: rgba(16, 185, 129, 0.12);
-      border: 1px solid rgba(16, 185, 129, 0.3);
-      color: #6ee7b7;
-    }
-
-    /* Authenticated User State */
-    .user-profile-box {
-      text-align: center;
-      display: none;
-      padding: 1rem 0;
-    }
-    .user-avatar-glow {
-      width: 80px;
-      height: 80px;
-      border-radius: 50%;
-      background: rgba(16, 185, 129, 0.15);
-      border: 2px solid var(--accent-emerald);
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 2.2rem;
-      color: var(--accent-emerald);
-      box-shadow: 0 0 25px rgba(16, 185, 129, 0.3);
-      margin-bottom: 1.2rem;
-    }
-    .dashboard-link-btn {
+    .submit-btn {
       width: 100%;
       background: var(--accent-gradient);
       border: none;
@@ -672,79 +532,77 @@
       border-radius: 12px;
       color: #070b14;
       font-weight: 700;
-      font-size: 0.95rem;
       cursor: pointer;
+      margin-top: 0.5rem;
+    }
+    .auth-alert {
+      padding: 0.75rem;
+      border-radius: 10px;
+      font-size: 0.85rem;
+      margin-bottom: 1rem;
+      display: none;
+    }
+    .auth-alert.error { background: rgba(239, 68, 68, 0.15); color: #fca5a5; }
+    .auth-alert.success { background: rgba(16, 185, 129, 0.15); color: #6ee7b7; }
+    .user-profile-box { text-align: center; display: none; }
+    .dashboard-link-btn {
+      width: 100%;
+      background: var(--accent-gradient);
+      color: #070b14;
+      font-weight: 700;
+      padding: 0.85rem;
+      border-radius: 12px;
       display: flex;
       align-items: center;
       justify-content: center;
-      gap: 0.6rem;
+      gap: 0.5rem;
       text-decoration: none;
       margin-top: 1rem;
-      box-shadow: 0 6px 20px rgba(0, 242, 254, 0.3);
-      transition: all 0.2s ease;
-    }
-    .dashboard-link-btn:hover {
-      transform: translateY(-2px);
     }
     .signout-btn {
       background: rgba(239, 68, 68, 0.15);
       border: 1px solid rgba(239, 68, 68, 0.3);
       color: #f87171;
-      padding: 0.8rem 1.5rem;
+      padding: 0.8rem;
       border-radius: 12px;
-      font-weight: 600;
-      cursor: pointer;
-      margin-top: 0.8rem;
       width: 100%;
-      transition: all 0.2s ease;
-    }
-    .signout-btn:hover {
-      background: rgba(239, 68, 68, 0.25);
+      margin-top: 0.6rem;
+      cursor: pointer;
+      font-weight: 600;
     }
 
-    @keyframes fadeInForm {
-      from { opacity: 0; transform: translateY(8px); }
-      to { opacity: 1; transform: translateY(0); }
+    footer {
+      text-align: center;
+      padding: 2rem 0;
+      color: var(--text-muted);
+      font-size: 0.9rem;
+      border-top: 1px solid var(--card-border);
     }
+
     @keyframes pulseGlow {
       0% { transform: scale(0.98); opacity: 0.4; }
       100% { transform: scale(1.04); opacity: 0.8; }
     }
-
     @media (max-width: 768px) {
-      .hero {
-        padding: 2rem;
-        flex-direction: column;
-        text-align: center;
-      }
-      .contact-links {
-        justify-content: center;
-      }
-      .cursor-dot, .cursor-outline {
-        display: none;
-      }
+      .hero { padding: 2rem; flex-direction: column; text-align: center; }
+      .contact-links { justify-content: center; }
+      .cursor-dot, .cursor-outline { display: none; }
     }
   </style>
 </head>
 <body>
-
-  <!-- Particle Background Canvas -->
   <canvas id="bg-canvas"></canvas>
-
-  <!-- Interactive Cursor -->
   <div class="cursor-dot"></div>
   <div class="cursor-outline"></div>
 
   <div class="container">
-    <!-- Hero / Profile -->
+    <!-- Hero Profile -->
     <header class="hero">
       <div class="avatar-wrapper">
         <img src="https://user-gen-media-assets.s3.amazonaws.com/gemini_images/b81be427-8820-4357-9b61-f88ea87c753c.png" alt="Swagato Bag" class="avatar" />
       </div>
       <div class="hero-info">
-        <div class="badge">
-          <span class="badge-dot"></span> Laboratory Incharge @ MDPL
-        </div>
+        <div class="badge"><span class="badge-dot"></span> Laboratory Incharge @ MDPL</div>
         <h1>Swagato Bag</h1>
         <p class="role">Diploma in Medical Laboratory Technology (DMLT)</p>
         <div class="contact-links">
@@ -757,7 +615,39 @@
       </div>
     </header>
 
-    <!-- Key Metrics / Numbers -->
+    <!-- Portal Quick Access Directory -->
+    <section class="visible">
+      <h2 class="section-title"><i class="fa-solid fa-compass"></i> Clinical Workspace Modules</h2>
+      <div class="portal-grid">
+        <a href="dashboard.html" class="portal-tile">
+          <i class="fa-solid fa-calculator portal-tile-icon"></i>
+          <h3>Clinical Calculators</h3>
+          <p>8 diagnostic formulas (INR, BUN/Cr, ABG pH, eGFR 2021, Lipids, Osmolality, Ca, RBC indices).</p>
+        </a>
+        <a href="qc-matrix.html" class="portal-tile">
+          <i class="fa-solid fa-chart-line portal-tile-icon"></i>
+          <h3>QC Matrix (Westgard)</h3>
+          <p>Interactive Levey-Jennings visualizer with 6 multi-rule error checks for Mindray & Bio-Rad.</p>
+        </a>
+        <a href="analyzers.html" class="portal-tile">
+          <i class="fa-solid fa-microscope portal-tile-icon"></i>
+          <h3>Analyzer Protocols</h3>
+          <p>Operating principles, throughput metrics, and daily maintenance SOP checklists.</p>
+        </a>
+        <a href="safety-sop.html" class="portal-tile">
+          <i class="fa-solid fa-shield-virus portal-tile-icon"></i>
+          <h3>Safety & BMW SOP</h3>
+          <p>Statutory color-coded bio-waste segregation and panic value escalation matrices.</p>
+        </a>
+        <a href="credentials.html" class="portal-tile">
+          <i class="fa-solid fa-certificate portal-tile-icon"></i>
+          <h3>Verified Credentials</h3>
+          <p>DMLT academic distinction record, state faculty qualifications, and reference contact.</p>
+        </a>
+      </div>
+    </section>
+
+    <!-- Stats -->
     <div class="stats-row">
       <div class="stat-card">
         <div class="stat-number" data-target="6">0</div>
@@ -776,7 +666,7 @@
     <!-- Professional Summary -->
     <section>
       <h2 class="section-title"><i class="fa-solid fa-user-doctor"></i> Professional Summary</h2>
-      <div class="card tilt-card">
+      <div class="card">
         <p>Results-driven Medical Laboratory Technology professional currently serving as <strong>Laboratory Incharge at MDPL</strong>. Proficient in managing high-volume clinical laboratory operations, calibration, quality assurance (QC), and diagnostic reporting. Hands-on expertise across modern fully automated biochemistry, immunoassay, HPLC, and hematology analyzers, committed to delivering precise diagnostics and maintaining stringent biosafety standards.</p>
       </div>
     </section>
@@ -785,7 +675,7 @@
     <section>
       <h2 class="section-title"><i class="fa-solid fa-briefcase"></i> Work Experience</h2>
       <div class="timeline">
-        <div class="card timeline-card tilt-card">
+        <div class="card timeline-card">
           <div class="card-meta">
             <div>
               <div class="card-title">Laboratory Incharge</div>
@@ -800,7 +690,7 @@
           </ul>
         </div>
 
-        <div class="card timeline-card tilt-card">
+        <div class="card timeline-card">
           <div class="card-meta">
             <div>
               <div class="card-title">Laboratory Technician</div>
@@ -814,213 +704,113 @@
             <li>Assisted in preventive maintenance, reagent inventory management, and test validation.</li>
           </ul>
         </div>
-
-        <div class="card timeline-card tilt-card">
-          <div class="card-meta">
-            <div>
-              <div class="card-title">Laboratory Intern</div>
-              <div class="card-subtitle">BMRC Hospital Ltd.</div>
-            </div>
-            <span class="card-date">Internship</span>
-          </div>
-          <ul>
-            <li>Gained hands-on bench exposure across Hematology, Biochemistry, and Microbiology departments.</li>
-            <li>Assisted senior technicians in sample preparation, manual microscopy, and test execution.</li>
-          </ul>
-        </div>
       </div>
     </section>
 
-    <!-- Specific Analyzers Handled -->
+    <!-- Diagnostic Analyzers -->
     <section>
-      <h2 class="section-title"><i class="fa-solid fa-microscope"></i> Diagnostic Analyzers & Instrumentation</h2>
+      <h2 class="section-title"><i class="fa-solid fa-microscope"></i> Supported Analyzers</h2>
       <div class="analyzer-grid">
-        <div class="analyzer-pill">
+        <a href="analyzers.html" class="analyzer-pill">
           <i class="fa-solid fa-flask-vial"></i>
           <div class="analyzer-text">
             <h4>Mindray BS240E</h4>
-            <span>Biochemistry Analyzer</span>
+            <span>Biochemistry</span>
           </div>
-        </div>
-        <div class="analyzer-pill">
+        </a>
+        <a href="analyzers.html" class="analyzer-pill">
           <i class="fa-solid fa-dna"></i>
           <div class="analyzer-text">
             <h4>Mindray CL900i</h4>
             <span>Chemiluminescence (CLIA)</span>
           </div>
-        </div>
-        <div class="analyzer-pill">
+        </a>
+        <a href="analyzers.html" class="analyzer-pill">
           <i class="fa-solid fa-vials"></i>
           <div class="analyzer-text">
             <h4>Bio-Rad D-10</h4>
-            <span>HbA1c / HPLC Assay</span>
+            <span>HbA1c / HPLC</span>
           </div>
-        </div>
-        <div class="analyzer-pill">
+        </a>
+        <a href="analyzers.html" class="analyzer-pill">
           <i class="fa-solid fa-droplet"></i>
           <div class="analyzer-text">
             <h4>Bensphera H33s</h4>
-            <span>Cell Counter / Hematology</span>
+            <span>Hematology Cell Counter</span>
           </div>
-        </div>
-        <div class="analyzer-pill">
-          <i class="fa-solid fa-gear"></i>
-          <div class="analyzer-text">
-            <h4>Erba EM200</h4>
-            <span>Fully Automated Biochemistry</span>
-          </div>
-        </div>
-        <div class="analyzer-pill">
-          <i class="fa-solid fa-square-poll-vertical"></i>
-          <div class="analyzer-text">
-            <h4>Erba H360 & Maglumi 800</h4>
-            <span>Hematology & CLIA Platform</span>
-          </div>
-        </div>
+        </a>
       </div>
     </section>
 
-    <!-- Technical & Clinical Competencies -->
-    <section>
-      <h2 class="section-title"><i class="fa-solid fa-sliders"></i> Core Competencies</h2>
-      <div class="skills-grid">
-        <div class="card skill-card tilt-card">
-          <div class="skill-icon"><i class="fa-solid fa-clipboard-check"></i></div>
-          <div class="skill-info">
-            <h4>Lab Operations & QC</h4>
-            <p>Day-to-day lab supervision, Westgard rules, standard calibrations, and audit compliance.</p>
-          </div>
-        </div>
-        <div class="card skill-card tilt-card">
-          <div class="skill-icon"><i class="fa-solid fa-vial-circle-check"></i></div>
-          <div class="skill-info">
-            <h4>Diagnostic Testing</h4>
-            <p>Advanced HPLC assays, routine biochemistry, immunology profiles, and 3-part/5-part CBCs.</p>
-          </div>
-        </div>
-        <div class="card skill-card tilt-card">
-          <div class="skill-icon"><i class="fa-solid fa-shield-virus"></i></div>
-          <div class="skill-info">
-            <h4>Biosafety & Sterilization</h4>
-            <p>Strict biomedical waste segregation, PPE compliance, and contamination control.</p>
-          </div>
-        </div>
-        <div class="card skill-card tilt-card">
-          <div class="skill-icon"><i class="fa-solid fa-desktop"></i></div>
-          <div class="skill-info">
-            <h4>LIMS & Documentation</h4>
-            <p>Laboratory information management software, sample barcoding, and digital report sign-offs.</p>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- Education & Languages -->
-    <section>
-      <h2 class="section-title"><i class="fa-solid fa-graduation-cap"></i> Education & Languages</h2>
-      <div class="skills-grid">
-        <div class="card tilt-card">
-          <div class="card-title">Diploma in MLT (DMLT)</div>
-          <div class="card-subtitle" style="margin-top: 0.3rem;">BMRC Hospital Ltd.</div>
-          <p style="margin-top: 0.6rem; font-size: 0.9rem;">West Bengal State Medical Faculty (2023)<br>• Year 1: 64.5% | Year 2: 66.66%</p>
-        </div>
-        <div class="card tilt-card">
-          <div class="card-title">Languages</div>
-          <div class="card-subtitle" style="margin-top: 0.3rem;">Communication</div>
-          <p style="margin-top: 0.6rem; font-size: 0.95rem;">• English (Fluent)<br>• Bengali (Native)</p>
-        </div>
-      </div>
-    </section>
-
-    <!-- Footer -->
     <footer>
-      &copy; Swagato Bag. Laboratory Incharge & Medical Laboratory Technologist.
+      &copy; Swagato Bag. Laboratory Incharge & Medical Technologist.
     </footer>
   </div>
 
-  <!-- ========================================================
-       MODAL AUTHENTICATION OVERLAY
-       ======================================================== -->
+  <!-- Auth Modal -->
   <div id="authModal" class="auth-overlay">
     <div class="auth-box">
       <button id="closeAuthBtn" class="auth-close"><i class="fa-solid fa-xmark"></i></button>
 
-      <!-- Active User View -->
       <div id="userProfileView" class="user-profile-box">
-        <div class="user-avatar-glow"><i class="fa-solid fa-user-check"></i></div>
-        <h3 style="color: #fff; font-size: 1.5rem; margin-bottom: 0.3rem;">Welcome Back</h3>
-        <p id="currentUserDisplay" style="color: var(--accent-cyan); font-weight: 500; font-size: 0.95rem;"></p>
-        <p style="color: var(--text-muted); font-size: 0.85rem; margin-top: 0.5rem;">Access granted to MDPL clinical calculators & tools.</p>
-        <a href="dashboard.html" class="dashboard-link-btn"><i class="fa-solid fa-calculator"></i> Launch Clinical Calculators</a>
-        <button id="logoutBtn" class="signout-btn"><i class="fa-solid fa-arrow-right-from-bracket"></i> Sign Out</button>
+        <div style="font-size: 2.2rem; color: var(--accent-emerald); margin-bottom: 0.8rem;"><i class="fa-solid fa-circle-check"></i></div>
+        <h3 style="color:#fff; margin-bottom: 0.3rem;">Welcome Back</h3>
+        <p id="currentUserDisplay" style="color: var(--accent-cyan); font-size: 0.95rem;"></p>
+        <a href="dashboard.html" class="dashboard-link-btn"><i class="fa-solid fa-calculator"></i> Launch Calculators</a>
+        <a href="qc-matrix.html" class="dashboard-link-btn" style="background: rgba(255,255,255,0.05); color:#fff; border: 1px solid var(--card-border);"><i class="fa-solid fa-chart-line"></i> Open QC Matrix</a>
+        <button id="logoutBtn" class="signout-btn">Sign Out</button>
       </div>
 
-      <!-- Guest Auth View -->
       <div id="guestAuthView">
         <div class="auth-header">
           <div class="auth-icon-badge"><i class="fa-solid fa-shield-halved"></i></div>
-          <h3 id="modalTitle">Lab Portal Login</h3>
-          <p id="modalSubtitle">Access authorized clinical diagnostics and records</p>
+          <h3 id="modalTitle" style="color:#fff; font-size:1.5rem; margin-bottom:0.2rem;">Lab Portal Login</h3>
+          <p id="modalSubtitle" style="color:var(--text-muted); font-size:0.85rem;">Access authorized clinical diagnostics and tools</p>
         </div>
 
         <div id="authAlert" class="auth-alert"></div>
 
-        <!-- Animated Tab Switcher -->
         <div id="tabSwitcher" class="tab-switcher">
           <div class="tab-glider"></div>
           <button id="tabLogin" class="tab-btn active" type="button">Sign In</button>
           <button id="tabRegister" class="tab-btn" type="button">Register</button>
         </div>
 
-        <!-- Login Form -->
-        <form id="loginForm" class="form-pane active">
+        <form id="loginForm">
           <div class="input-field">
-            <input type="email" id="loginEmail" required placeholder="name@domain.com" autocomplete="email" />
+            <input type="email" id="loginEmail" required placeholder="name@domain.com" />
             <i class="fa-solid fa-envelope field-icon"></i>
           </div>
           <div class="input-field">
-            <input type="password" id="loginPassword" required placeholder="Enter password" autocomplete="current-password" />
+            <input type="password" id="loginPassword" required placeholder="Password" />
             <i class="fa-solid fa-lock field-icon"></i>
-            <i class="fa-regular fa-eye pwd-toggle" onclick="togglePasswordVisibility('loginPassword', this)"></i>
           </div>
-          <button type="submit" class="submit-btn">
-            <span>Sign In & Open Tools</span> <i class="fa-solid fa-arrow-right"></i>
-          </button>
+          <button type="submit" class="submit-btn">Sign In & Enter</button>
         </form>
 
-        <!-- Register Form -->
-        <form id="registerForm" class="form-pane">
+        <form id="registerForm" style="display: none;">
           <div class="input-field">
-            <input type="email" id="regEmail" required placeholder="name@domain.com" autocomplete="email" />
+            <input type="email" id="regEmail" required placeholder="name@domain.com" />
             <i class="fa-solid fa-envelope field-icon"></i>
           </div>
           <div class="input-field">
-            <input type="password" id="regPassword" required placeholder="Minimum 6 characters" minlength="6" autocomplete="new-password" />
+            <input type="password" id="regPassword" required placeholder="Minimum 6 characters" minlength="6" />
             <i class="fa-solid fa-key field-icon"></i>
-            <i class="fa-regular fa-eye pwd-toggle" onclick="togglePasswordVisibility('regPassword', this)"></i>
           </div>
-          <button type="submit" class="submit-btn">
-            <span>Create Account</span> <i class="fa-solid fa-user-plus"></i>
-          </button>
+          <button type="submit" class="submit-btn">Create Account</button>
         </form>
       </div>
     </div>
   </div>
 
-  <!-- Interactive Background & Animations Script -->
+  <!-- Background and Cursor Script -->
   <script>
-    // --- 1. Dynamic Particles Background ---
     const canvas = document.getElementById('bg-canvas');
     const ctx = canvas.getContext('2d');
     let particles = [];
-    const particleCount = 45;
-
-    function resizeCanvas() {
-      canvas.width = window.innerWidth;
-      canvas.height = window.innerHeight;
-    }
-    resizeCanvas();
-    window.addEventListener('resize', resizeCanvas);
+    function resize() { canvas.width = window.innerWidth; canvas.height = window.innerHeight; }
+    resize();
+    window.addEventListener('resize', resize);
 
     class Particle {
       constructor() {
@@ -1028,133 +818,59 @@
         this.y = Math.random() * canvas.height;
         this.vx = (Math.random() - 0.5) * 0.7;
         this.vy = (Math.random() - 0.5) * 0.7;
-        this.radius = Math.random() * 2 + 1;
       }
       update() {
-        this.x += this.vx;
-        this.y += this.vy;
+        this.x += this.vx; this.y += this.vy;
         if (this.x < 0 || this.x > canvas.width) this.vx *= -1;
         if (this.y < 0 || this.y > canvas.height) this.vy *= -1;
       }
       draw() {
         ctx.beginPath();
-        ctx.arc(this.x, this.y, this.radius, 0, Math.PI * 2);
+        ctx.arc(this.x, this.y, 1.5, 0, Math.PI * 2);
         ctx.fillStyle = 'rgba(0, 242, 254, 0.4)';
         ctx.fill();
       }
     }
-
-    for (let i = 0; i < particleCount; i++) {
-      particles.push(new Particle());
-    }
-
-    function animateParticles() {
+    for (let i = 0; i < 40; i++) particles.push(new Particle());
+    function loop() {
       ctx.clearRect(0, 0, canvas.width, canvas.height);
-      for (let i = 0; i < particles.length; i++) {
-        particles[i].update();
-        particles[i].draw();
-        for (let j = i + 1; j < particles.length; j++) {
-          const dx = particles[i].x - particles[j].x;
-          const dy = particles[i].y - particles[j].y;
-          const dist = Math.sqrt(dx * dx + dy * dy);
-          if (dist < 120) {
-            ctx.beginPath();
-            ctx.strokeStyle = `rgba(0, 242, 254, ${0.15 * (1 - dist / 120)})`;
-            ctx.lineWidth = 1;
-            ctx.moveTo(particles[i].x, particles[i].y);
-            ctx.lineTo(particles[j].x, particles[j].y);
-            ctx.stroke();
-          }
-        }
-      }
-      requestAnimationFrame(animateParticles);
+      particles.forEach(p => { p.update(); p.draw(); });
+      requestAnimationFrame(loop);
     }
-    animateParticles();
+    loop();
 
-    // --- 2. Magnetic Cursor ---
     const dot = document.querySelector('.cursor-dot');
     const outline = document.querySelector('.cursor-outline');
-
     window.addEventListener('mousemove', (e) => {
-      dot.style.opacity = '1';
-      outline.style.opacity = '1';
-      dot.style.left = `${e.clientX}px`;
-      dot.style.top = `${e.clientY}px`;
-      outline.animate({
-        left: `${e.clientX}px`,
-        top: `${e.clientY}px`
-      }, { duration: 400, fill: "forwards" });
+      dot.style.opacity = '1'; outline.style.opacity = '1';
+      dot.style.left = `${e.clientX}px`; dot.style.top = `${e.clientY}px`;
+      outline.animate({ left: `${e.clientX}px`, top: `${e.clientY}px` }, { duration: 350, fill: "forwards" });
     });
 
-    // --- 3. Scroll Reveal ---
     const observer = new IntersectionObserver((entries) => {
-      entries.forEach(entry => {
-        if (entry.isIntersecting) {
-          entry.target.classList.add('visible');
-        }
-      });
+      entries.forEach(entry => { if (entry.isIntersecting) entry.target.classList.add('visible'); });
     }, { threshold: 0.1 });
-
     document.querySelectorAll('section').forEach(sec => observer.observe(sec));
 
-    // --- 4. Counter Animation ---
-    const statsObserver = new IntersectionObserver((entries, obs) => {
-      entries.forEach(entry => {
-        if (entry.isIntersecting) {
-          document.querySelectorAll('.stat-number').forEach(counter => {
-            const target = +counter.getAttribute('data-target');
-            let count = 0;
-            const step = Math.ceil(target / 40);
-            const timer = setInterval(() => {
-              count += step;
-              if (count >= target) {
-                counter.innerText = target + (target === 100 || target === 66 ? '%' : '+');
-                clearInterval(timer);
-              } else {
-                counter.innerText = count;
-              }
-            }, 30);
-          });
-          obs.disconnect();
+    document.querySelectorAll('.stat-number').forEach(counter => {
+      const target = +counter.getAttribute('data-target');
+      let count = 0;
+      const step = Math.ceil(target / 30);
+      const timer = setInterval(() => {
+        count += step;
+        if (count >= target) {
+          counter.innerText = target + (target === 100 || target === 66 ? '%' : '+');
+          clearInterval(timer);
+        } else {
+          counter.innerText = count;
         }
-      });
-    }, { threshold: 0.5 });
-
-    const statsRow = document.querySelector('.stats-row');
-    if (statsRow) statsObserver.observe(statsRow);
-
-    // --- 5. 3D Tilt Cards ---
-    document.querySelectorAll('.tilt-card').forEach(card => {
-      card.addEventListener('mousemove', (e) => {
-        const rect = card.getBoundingClientRect();
-        const x = e.clientX - rect.left - rect.width / 2;
-        const y = e.clientY - rect.top - rect.height / 2;
-        card.style.transform = `perspective(800px) rotateX(${(y / (rect.height / 2)) * -6}deg) rotateY(${(x / (rect.width / 2)) * 6}deg) translateY(-4px)`;
-      });
-      card.addEventListener('mouseleave', () => {
-        card.style.transform = `perspective(800px) rotateX(0deg) rotateY(0deg) translateY(0)`;
-      });
+      }, 35);
     });
-
-    // Password visibility toggle
-    window.togglePasswordVisibility = function(inputId, icon) {
-      const input = document.getElementById(inputId);
-      if (input.type === 'password') {
-        input.type = 'text';
-        icon.classList.replace('fa-eye', 'fa-eye-slash');
-      } else {
-        input.type = 'password';
-        icon.classList.replace('fa-eye-slash', 'fa-eye');
-      }
-    };
   </script>
 
-  <!-- ========================================================
-       FIREBASE AUTHENTICATION MODULE (CONFIG & REDIRECT)
-       ======================================================== -->
+  <!-- Firebase Auth Module -->
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
-    import { getAnalytics } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-analytics.js";
     import { 
       getAuth, 
       createUserWithEmailAndPassword, 
@@ -1163,7 +879,6 @@
       onAuthStateChanged 
     } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
 
-    // Your verified web app's Firebase configuration
     const firebaseConfig = {
       apiKey: "AIzaSyClEMnh9xleXCjp3l9r931xgL1M9S7xMR8",
       authDomain: "swagatobag-auth.firebaseapp.com",
@@ -1174,12 +889,9 @@
       measurementId: "G-G38EMB2FR4"
     };
 
-    // Initialize Firebase
     const app = initializeApp(firebaseConfig);
-    const analytics = getAnalytics(app);
     const auth = getAuth(app);
 
-    // DOM Elements
     const authModal = document.getElementById('authModal');
     const openAuthBtn = document.getElementById('openAuthBtn');
     const closeAuthBtn = document.getElementById('closeAuthBtn');
@@ -1189,15 +901,12 @@
     const loginForm = document.getElementById('loginForm');
     const registerForm = document.getElementById('registerForm');
     const authAlert = document.getElementById('authAlert');
-    const modalTitle = document.getElementById('modalTitle');
-    const modalSubtitle = document.getElementById('modalSubtitle');
     const guestAuthView = document.getElementById('guestAuthView');
     const userProfileView = document.getElementById('userProfileView');
     const currentUserDisplay = document.getElementById('currentUserDisplay');
     const logoutBtn = document.getElementById('logoutBtn');
     const authButtonLabel = document.getElementById('authButtonLabel');
 
-    // Open & Close Modal / Smart Redirect
     openAuthBtn.addEventListener('click', () => {
       if (auth.currentUser) {
         window.location.href = "dashboard.html";
@@ -1206,100 +915,55 @@
       }
     });
 
-    closeAuthBtn.addEventListener('click', () => {
-      authModal.classList.remove('active');
-      clearAlert();
-    });
+    closeAuthBtn.addEventListener('click', () => authModal.classList.remove('active'));
+    authModal.addEventListener('click', (e) => { if (e.target === authModal) authModal.classList.remove('active'); });
 
-    authModal.addEventListener('click', (e) => {
-      if (e.target === authModal) {
-        authModal.classList.remove('active');
-        clearAlert();
-      }
-    });
-
-    // Tab Slider Switching
     tabLogin.addEventListener('click', () => {
       tabSwitcher.classList.remove('register-mode');
       tabLogin.classList.add('active');
       tabRegister.classList.remove('active');
-      loginForm.classList.add('active');
-      registerForm.classList.remove('active');
-      modalTitle.textContent = "Lab Portal Login";
-      modalSubtitle.textContent = "Access authorized clinical diagnostics and records";
-      clearAlert();
+      loginForm.style.display = 'block';
+      registerForm.style.display = 'none';
     });
 
     tabRegister.addEventListener('click', () => {
       tabSwitcher.classList.add('register-mode');
       tabRegister.classList.add('active');
       tabLogin.classList.remove('active');
-      registerForm.classList.add('active');
-      loginForm.classList.remove('active');
-      modalTitle.textContent = "Register Account";
-      modalSubtitle.textContent = "Create credentials for portal verified access";
-      clearAlert();
+      registerForm.style.display = 'block';
+      loginForm.style.display = 'none';
     });
 
-    function showAlert(message, isError = true) {
-      authAlert.textContent = message;
-      authAlert.className = `auth-alert ${isError ? 'error' : 'success'}`;
+    function showAlert(msg, isErr = true) {
+      authAlert.textContent = msg;
+      authAlert.className = `auth-alert ${isErr ? 'error' : 'success'}`;
       authAlert.style.display = 'block';
     }
 
-    function clearAlert() {
-      authAlert.style.display = 'none';
-      authAlert.textContent = '';
-    }
-
-    // Register Handler
     registerForm.addEventListener('submit', async (e) => {
       e.preventDefault();
-      clearAlert();
-      const email = document.getElementById('regEmail').value.trim();
-      const password = document.getElementById('regPassword').value;
-
       try {
-        await createUserWithEmailAndPassword(auth, email, password);
-        showAlert("Account created! Redirecting to workspace...", false);
-        registerForm.reset();
-        setTimeout(() => {
-          window.location.href = "dashboard.html";
-        }, 800);
-      } catch (err) {
-        showAlert(err.message.replace('Firebase: ', ''));
-      }
+        await createUserWithEmailAndPassword(auth, document.getElementById('regEmail').value.trim(), document.getElementById('regPassword').value);
+        window.location.href = "dashboard.html";
+      } catch (err) { showAlert(err.message.replace('Firebase: ', '')); }
     });
 
-    // Login Handler with Automatic Dashboard Redirect
     loginForm.addEventListener('submit', async (e) => {
       e.preventDefault();
-      clearAlert();
-      const email = document.getElementById('loginEmail').value.trim();
-      const password = document.getElementById('loginPassword').value;
-
       try {
-        await signInWithEmailAndPassword(auth, email, password);
-        loginForm.reset();
-        showAlert("Authenticated! Loading clinical calculators...", false);
-        setTimeout(() => {
-          window.location.href = "dashboard.html";
-        }, 500);
-      } catch (err) {
-        showAlert(err.message.replace('Firebase: ', ''));
-      }
+        await signInWithEmailAndPassword(auth, document.getElementById('loginEmail').value.trim(), document.getElementById('loginPassword').value);
+        window.location.href = "dashboard.html";
+      } catch (err) { showAlert(err.message.replace('Firebase: ', '')); }
     });
 
-    // Logout Handler
     logoutBtn.addEventListener('click', async () => {
       await signOut(auth);
       authModal.classList.remove('active');
     });
 
-    // Global Auth State Monitor
     onAuthStateChanged(auth, (user) => {
       if (user) {
-        authButtonLabel.textContent = "Open Tools (" + user.email.split('@')[0] + ")";
+        authButtonLabel.textContent = "Workspace (" + user.email.split('@')[0] + ")";
         guestAuthView.style.display = 'none';
         userProfileView.style.display = 'block';
         currentUserDisplay.textContent = user.email;
