@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Diagnostic Instrumentation & Analyzer Protocols | Swagato Bag</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+  <style>
+    :root {
+      --bg-dark: #070b14;
+      --card-bg: rgba(15, 23, 42, 0.7);
+      --card-border: rgba(255, 255, 255, 0.08);
+      --accent-cyan: #00f2fe;
+      --accent-emerald: #10b981;
+      --accent-amber: #f59e0b;
+      --accent-rose: #f43f5e;
+      --accent-gradient: linear-gradient(135deg, #00f2fe 0%, #4facfe 100%);
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background-color: var(--bg-dark);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+    header {
+      background: rgba(15, 23, 42, 0.85);
+      border-bottom: 1px solid var(--card-border);
+      backdrop-filter: blur(12px);
+      padding: 1rem 2rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 1.2rem;
+      font-weight: 700;
+      color: #fff;
+    }
+    .brand i { color: var(--accent-cyan); }
+    .nav-actions { display: flex; align-items: center; gap: 0.8rem; }
+    .nav-btn {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--card-border);
+      color: var(--text-main);
+      padding: 0.45rem 0.95rem;
+      border-radius: 10px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      transition: all 0.2s;
+    }
+    .nav-btn:hover {
+      background: rgba(0, 242, 254, 0.15);
+      border-color: rgba(0, 242, 254, 0.4);
+      color: var(--accent-cyan);
+    }
+    .container {
+      max-width: 1200px;
+      width: 100%;
+      margin: 2.5rem auto;
+      padding: 0 1.5rem;
+      flex: 1;
+    }
+    .hero-banner {
+      background: linear-gradient(135deg, rgba(0, 242, 254, 0.1) 0%, rgba(79, 172, 254, 0.05) 100%);
+      border: 1px solid rgba(0, 242, 254, 0.25);
+      border-radius: 20px;
+      padding: 2rem;
+      margin-bottom: 2.5rem;
+    }
+    .hero-banner h1 {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 1.8rem;
+      color: #fff;
+      margin-bottom: 0.5rem;
+    }
+    .hero-banner p { color: var(--text-muted); font-size: 0.95rem; }
+    .analyzers-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(360px, 1fr));
+      gap: 1.8rem;
+    }
+    .analyzer-card {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 20px;
+      padding: 1.8rem;
+      backdrop-filter: blur(12px);
+      display: flex;
+      flex-direction: column;
+      gap: 1.2rem;
+      transition: all 0.3s ease;
+    }
+    .analyzer-card:hover {
+      border-color: rgba(0, 242, 254, 0.3);
+      transform: translateY(-3px);
+      box-shadow: 0 12px 30px -10px rgba(0, 242, 254, 0.15);
+    }
+    .card-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+    .analyzer-title {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 1.3rem;
+      color: #fff;
+    }
+    .analyzer-dept {
+      color: var(--accent-cyan);
+      font-size: 0.85rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+    .analyzer-icon {
+      width: 48px;
+      height: 48px;
+      border-radius: 12px;
+      background: rgba(0, 242, 254, 0.1);
+      color: var(--accent-cyan);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.4rem;
+      flex-shrink: 0;
+    }
+    .spec-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+      font-size: 0.9rem;
+      color: var(--text-muted);
+    }
+    .spec-list li {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .spec-list li i {
+      color: var(--accent-emerald);
+      font-size: 0.8rem;
+    }
+    .sop-box {
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid var(--card-border);
+      border-radius: 12px;
+      padding: 1rem;
+      font-size: 0.85rem;
+    }
+    .sop-box h4 {
+      color: #fff;
+      margin-bottom: 0.4rem;
+      font-size: 0.9rem;
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+    .sop-box h4 i { color: var(--accent-amber); }
+    .sop-box p { color: var(--text-muted); line-height: 1.5; }
+    footer {
+      text-align: center;
+      padding: 2rem 0;
+      color: var(--text-muted);
+      font-size: 0.85rem;
+      border-top: 1px solid var(--card-border);
+      margin-top: 3rem;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <i class="fa-solid fa-microscope"></i>
+      <span>Instrumentation & SOP Directory</span>
+    </div>
+    <div class="nav-actions">
+      <a href="dashboard.html" class="nav-btn"><i class="fa-solid fa-calculator"></i> Calculators</a>
+      <a href="qc-matrix.html" class="nav-btn"><i class="fa-solid fa-chart-line"></i> QC Matrix</a>
+      <a href="index.html" class="nav-btn"><i class="fa-solid fa-arrow-left"></i> Portfolio</a>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="hero-banner">
+      <h1>Automated Diagnostic Platforms</h1>
+      <p>Operational principles, calibration parameters, throughput benchmarks, and daily maintenance checklists managed across Clinical Biochemistry, Hematology, Immunoassay, and HPLC departments.</p>
+    </div>
+
+    <div class="analyzers-grid">
+      <!-- Mindray BS240E -->
+      <div class="analyzer-card">
+        <div class="card-top">
+          <div>
+            <div class="analyzer-dept">Clinical Biochemistry</div>
+            <h2 class="analyzer-title">Mindray BS240E</h2>
+          </div>
+          <div class="analyzer-icon"><i class="fa-solid fa-flask-vial"></i></div>
+        </div>
+        <ul class="spec-list">
+          <li><i class="fa-solid fa-check"></i> <strong>Throughput:</strong> Up to 200 tests/hour photometric</li>
+          <li><i class="fa-solid fa-check"></i> <strong>Methodology:</strong> End-point, Fixed-time, Kinetic, ISE</li>
+          <li><i class="fa-solid fa-check"></i> <strong>Wavelengths:</strong> 8 filters (340nm - 670nm)</li>
+          <li><i class="fa-solid fa-check"></i> <strong>Reagent Compartment:</strong> 24-hr onboard Peltier cooling (2-12°C)</li>
+        </ul>
+        <div class="sop-box">
+          <h4><i class="fa-solid fa-wrench"></i> Daily Incharge SOP</h4>
+          <p>Photometer gain verification, DI water blank baseline stability check, probe deproteinization wash, and 2-point liquid calibrator verification.</p>
+        </div>
+      </div>
+
+      <!-- Mindray CL900i -->
+      <div class="analyzer-card">
+        <div class="card-top">
+          <div>
+            <div class="analyzer-dept">Chemiluminescence (CLIA)</div>
+            <h2 class="analyzer-title">Mindray CL900i</h2>
+          </div>
+          <div class="analyzer-icon"><i class="fa-solid fa-dna"></i></div>
+        </div>
+        <ul class="spec-list">
+          <li><i class="fa-solid fa-check"></i> <strong>Throughput:</strong> Up to 180 tests/hour</li>
+          <li><i class="fa-solid fa-check"></i> <strong>Principle:</strong> ALP-AMPPD micron magnetic particle CLIA</li>
+          <li><i class="fa-solid fa-check"></i> <strong>Key Assays:</strong> Thyroid panel, Fertility, Cardiac, Ferritin</li>
+          <li><i class="fa-solid fa-check"></i> <strong>Reaction Time:</strong> Rapid first result in 15 minutes</li>
+        </ul>
+        <div class="sop-box">
+          <h4><i class="fa-solid fa-wrench"></i> Daily Incharge SOP</h4>
+          <p>Substrate probe wash, magnetic separation zone cleaning, liquid waste purge, and background luminescence noise measurement.</p>
+        </div>
+      </div>
+
+      <!-- Bio-Rad D-10 -->
+      <div class="analyzer-card">
+        <div class="card-top">
+          <div>
+            <div class="analyzer-dept">HPLC Glycated Hemoglobin</div>
+            <h2 class="analyzer-title">Bio-Rad D-10</h2>
+          </div>
+          <div class="analyzer-icon"><i class="fa-solid fa-vials"></i></div>
+        </div>
+        <ul class="spec-list">
+          <li><i class="fa-solid fa-check"></i> <strong>Principle:</strong> Cation-exchange HPLC separation</li>
+          <li><i class="fa-solid fa-check"></i> <strong>Cycle Time:</strong> 3 minutes per HbA1c determination</li>
+          <li><i class="fa-solid fa-check"></i> <strong>Variant Detection:</strong> Flags abnormal windows (HbS, HbC, HbD, HbE)</li>
+          <li><i class="fa-solid fa-check"></i> <strong>Certification:</strong> NGSP Certified & IFCC Traceable</li>
+        </ul>
+        <div class="sop-box">
+          <h4><i class="fa-solid fa-wrench"></i> Daily Incharge SOP</h4>
+          <p>Peak identification window review, column pressure check (operating within limits), buffer degassing baseline inspection, and dual-level whole blood calibrator run.</p>
+        </div>
+      </div>
+
+      <!-- Bensphera H33s -->
+      <div class="analyzer-card">
+        <div class="card-top">
+          <div>
+            <div class="analyzer-dept">Automated Hematology</div>
+            <h2 class="analyzer-title">Bensphera H33s</h2>
+          </div>
+          <div class="analyzer-icon"><i class="fa-solid fa-droplet"></i></div>
+        </div>
+        <ul class="spec-list">
+          <li><i class="fa-solid fa-check"></i> <strong>Parameters:</strong> 21 parameters with 3-part differential histograms</li>
+          <li><i class="fa-solid fa-check"></i> <strong>Principle:</strong> Electrical impedance and colorimetric cyanide-free Hb</li>
+          <li><i class="fa-solid fa-check"></i> <strong>Sample Volume:</strong> 9.0 µL micro-sampling EDTA whole blood</li>
+          <li><i class="fa-solid fa-check"></i> <strong>Throughput:</strong> 60 samples/hour</li>
+        </ul>
+        <div class="sop-box">
+          <h4><i class="fa-solid fa-wrench"></i> Daily Incharge SOP</h4>
+          <p>Background count check (RBC &lt; 0.02, WBC &lt; 0.2, PLT &lt; 10), high-voltage zap aperture unblocking, and prime cycle verification.</p>
+        </div>
+      </div>
+
+      <!-- Erba EM200 -->
+      <div class="analyzer-card">
+        <div class="card-top">
+          <div>
+            <div class="analyzer-dept">Clinical Chemistry</div>
+            <h2 class="analyzer-title">Erba EM200</h2>
+          </div>
+          <div class="analyzer-icon"><i class="fa-solid fa-gear"></i></div>
+        </div>
+        <ul class="spec-list">
+          <li><i class="fa-solid fa-check"></i> <strong>System:</strong> Discrete random-access automated analyzer</li>
+          <li><i class="fa-solid fa-check"></i> <strong>Cuvettes:</strong> Reusable quartz cuvettes with auto-wash station</li>
+          <li><i class="fa-solid fa-check"></i> <strong>Mixing:</strong> Dual Teflon-coated independent stirrers</li>
+          <li><i class="fa-solid fa-check"></i> <strong>Refrigeration:</strong> Onboard 30 reagent positions</li>
+        </ul>
+        <div class="sop-box">
+          <h4><i class="fa-solid fa-wrench"></i> Daily Incharge SOP</h4>
+          <p>Optical cuvette blank transmission mapping, waste bottle siphon inspection, syringe piston degas check, and multi-analyte calibrator alignment.</p>
+        </div>
+      </div>
+
+      <!-- Erba H360 & Maglumi 800 -->
+      <div class="analyzer-card">
+        <div class="card-top">
+          <div>
+            <div class="analyzer-dept">Immunoassay & Cell Counting</div>
+            <h2 class="analyzer-title">Erba H360 & Maglumi 800</h2>
+          </div>
+          <div class="analyzer-icon"><i class="fa-solid fa-square-poll-vertical"></i></div>
+        </div>
+        <ul class="spec-list">
+          <li><i class="fa-solid fa-check"></i> <strong>Maglumi 800:</strong> Flash CLIA with ABLAE chemiluminescence marker</li>
+          <li><i class="fa-solid fa-check"></i> <strong>Erba H360:</strong> 3-part CBC cell counter with floating discriminator</li>
+          <li><i class="fa-solid fa-check"></i> <strong>Menu:</strong> Tumor markers, Infectious diseases, Anemia markers</li>
+          <li><i class="fa-solid fa-check"></i> <strong>Data Export:</strong> RS232 unidirectional & bidirectional LIMS output</li>
+        </ul>
+        <div class="sop-box">
+          <h4><i class="fa-solid fa-wrench"></i> Daily Incharge SOP</h4>
+          <p>Reagent needle alignment check, tubing wash with system liquid, dark count rate test, and electronic transducer zero check.</p>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <footer>
+    &copy; Swagato Bag. Laboratory Incharge & Medical Technologist.
+  </footer>
+</body>
+</html>
+
