@@ -664,6 +664,28 @@
       box-shadow: 0 0 25px rgba(16, 185, 129, 0.3);
       margin-bottom: 1.2rem;
     }
+    .dashboard-link-btn {
+      width: 100%;
+      background: var(--accent-gradient);
+      border: none;
+      padding: 0.9rem;
+      border-radius: 12px;
+      color: #070b14;
+      font-weight: 700;
+      font-size: 0.95rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.6rem;
+      text-decoration: none;
+      margin-top: 1rem;
+      box-shadow: 0 6px 20px rgba(0, 242, 254, 0.3);
+      transition: all 0.2s ease;
+    }
+    .dashboard-link-btn:hover {
+      transform: translateY(-2px);
+    }
     .signout-btn {
       background: rgba(239, 68, 68, 0.15);
       border: 1px solid rgba(239, 68, 68, 0.3);
@@ -672,7 +694,7 @@
       border-radius: 12px;
       font-weight: 600;
       cursor: pointer;
-      margin-top: 1.2rem;
+      margin-top: 0.8rem;
       width: 100%;
       transition: all 0.2s ease;
     }
@@ -928,7 +950,8 @@
         <div class="user-avatar-glow"><i class="fa-solid fa-user-check"></i></div>
         <h3 style="color: #fff; font-size: 1.5rem; margin-bottom: 0.3rem;">Welcome Back</h3>
         <p id="currentUserDisplay" style="color: var(--accent-cyan); font-weight: 500; font-size: 0.95rem;"></p>
-        <p style="color: var(--text-muted); font-size: 0.85rem; margin-top: 0.5rem;">Access granted to technician dashboard & verified lab logs.</p>
+        <p style="color: var(--text-muted); font-size: 0.85rem; margin-top: 0.5rem;">Access granted to MDPL clinical calculators & tools.</p>
+        <a href="dashboard.html" class="dashboard-link-btn"><i class="fa-solid fa-calculator"></i> Launch Clinical Calculators</a>
         <button id="logoutBtn" class="signout-btn"><i class="fa-solid fa-arrow-right-from-bracket"></i> Sign Out</button>
       </div>
 
@@ -961,7 +984,7 @@
             <i class="fa-regular fa-eye pwd-toggle" onclick="togglePasswordVisibility('loginPassword', this)"></i>
           </div>
           <button type="submit" class="submit-btn">
-            <span>Sign In</span> <i class="fa-solid fa-arrow-right"></i>
+            <span>Sign In & Open Tools</span> <i class="fa-solid fa-arrow-right"></i>
           </button>
         </form>
 
@@ -1127,7 +1150,7 @@
   </script>
 
   <!-- ========================================================
-       FIREBASE AUTHENTICATION MODULE (CONFIG INTEGRATED)
+       FIREBASE AUTHENTICATION MODULE (CONFIG & REDIRECT)
        ======================================================== -->
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
@@ -1140,7 +1163,7 @@
       onAuthStateChanged 
     } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
 
-    // Your actual web app's Firebase configuration
+    // Your verified web app's Firebase configuration
     const firebaseConfig = {
       apiKey: "AIzaSyClEMnh9xleXCjp3l9r931xgL1M9S7xMR8",
       authDomain: "swagatobag-auth.firebaseapp.com",
@@ -1151,7 +1174,7 @@
       measurementId: "G-G38EMB2FR4"
     };
 
-    // Initialize Firebase & Analytics
+    // Initialize Firebase
     const app = initializeApp(firebaseConfig);
     const analytics = getAnalytics(app);
     const auth = getAuth(app);
@@ -1174,12 +1197,20 @@
     const logoutBtn = document.getElementById('logoutBtn');
     const authButtonLabel = document.getElementById('authButtonLabel');
 
-    // Open & Close Modal
-    openAuthBtn.addEventListener('click', () => authModal.classList.add('active'));
+    // Open & Close Modal / Smart Redirect
+    openAuthBtn.addEventListener('click', () => {
+      if (auth.currentUser) {
+        window.location.href = "dashboard.html";
+      } else {
+        authModal.classList.add('active');
+      }
+    });
+
     closeAuthBtn.addEventListener('click', () => {
       authModal.classList.remove('active');
       clearAlert();
     });
+
     authModal.addEventListener('click', (e) => {
       if (e.target === authModal) {
         authModal.classList.remove('active');
@@ -1230,14 +1261,17 @@
 
       try {
         await createUserWithEmailAndPassword(auth, email, password);
-        showAlert("Account created successfully! Welcome.", false);
+        showAlert("Account created! Redirecting to workspace...", false);
         registerForm.reset();
+        setTimeout(() => {
+          window.location.href = "dashboard.html";
+        }, 800);
       } catch (err) {
         showAlert(err.message.replace('Firebase: ', ''));
       }
     });
 
-    // Login Handler
+    // Login Handler with Automatic Dashboard Redirect
     loginForm.addEventListener('submit', async (e) => {
       e.preventDefault();
       clearAlert();
@@ -1247,7 +1281,10 @@
       try {
         await signInWithEmailAndPassword(auth, email, password);
         loginForm.reset();
-        setTimeout(() => authModal.classList.remove('active'), 500);
+        showAlert("Authenticated! Loading clinical calculators...", false);
+        setTimeout(() => {
+          window.location.href = "dashboard.html";
+        }, 500);
       } catch (err) {
         showAlert(err.message.replace('Firebase: ', ''));
       }
@@ -1262,7 +1299,7 @@
     // Global Auth State Monitor
     onAuthStateChanged(auth, (user) => {
       if (user) {
-        authButtonLabel.textContent = user.email.split('@')[0];
+        authButtonLabel.textContent = "Open Tools (" + user.email.split('@')[0] + ")";
         guestAuthView.style.display = 'none';
         userProfileView.style.display = 'block';
         currentUserDisplay.textContent = user.email;
