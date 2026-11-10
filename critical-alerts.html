@@ -1,0 +1,562 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NABL Critical Panic Alert Ranges | Clinical Reference</title>
+
+  <!-- Fonts & Icons -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+  <style>
+    :root {
+      --bg-dark: #070b14;
+      --card-bg: rgba(15, 23, 42, 0.7);
+      --card-border: rgba(255, 255, 255, 0.08);
+      --accent-cyan: #00f2fe;
+      --accent-emerald: #10b981;
+      --accent-amber: #f59e0b;
+      --accent-rose: #f43f5e;
+      --accent-gradient: linear-gradient(135deg, #00f2fe 0%, #4facfe 100%);
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background-color: var(--bg-dark);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Top Navigation */
+    header {
+      background: rgba(15, 23, 42, 0.85);
+      border-bottom: 1px solid var(--card-border);
+      backdrop-filter: blur(12px);
+      padding: 1rem 2rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: #fff;
+      text-decoration: none;
+    }
+    .brand i { color: var(--accent-rose); font-size: 1.3rem; }
+    .nav-actions { display: flex; align-items: center; gap: 0.8rem; }
+    .nav-btn {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--card-border);
+      color: var(--text-main);
+      padding: 0.45rem 1rem;
+      border-radius: 10px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      transition: all 0.2s;
+    }
+    .nav-btn:hover {
+      background: rgba(0, 242, 254, 0.15);
+      border-color: rgba(0, 242, 254, 0.4);
+      color: var(--accent-cyan);
+    }
+
+    .container {
+      max-width: 1200px;
+      width: 100%;
+      margin: 2.5rem auto;
+      padding: 0 1.5rem;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 2rem;
+    }
+
+    /* Header Banner */
+    .hero-banner {
+      background: linear-gradient(135deg, rgba(244, 63, 94, 0.12) 0%, rgba(245, 158, 11, 0.05) 100%);
+      border: 1px solid rgba(244, 63, 94, 0.3);
+      border-radius: 22px;
+      padding: 2.2rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 1.5rem;
+    }
+    .hero-content h1 {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 1.85rem;
+      color: #fff;
+      margin-bottom: 0.4rem;
+      display: flex;
+      align-items: center;
+      gap: 0.7rem;
+    }
+    .hero-content p {
+      color: var(--text-muted);
+      font-size: 0.95rem;
+      max-width: 720px;
+      line-height: 1.5;
+    }
+    .public-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      background: rgba(16, 185, 129, 0.15);
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      color: var(--accent-emerald);
+      padding: 0.45rem 1rem;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    /* Search & Filter Bar */
+    .filter-bar {
+      display: flex;
+      gap: 1rem;
+      flex-wrap: wrap;
+      align-items: center;
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 16px;
+      padding: 1rem 1.4rem;
+      backdrop-filter: blur(12px);
+    }
+    .search-box {
+      flex: 1;
+      min-width: 250px;
+      position: relative;
+    }
+    .search-box i {
+      position: absolute;
+      left: 1rem;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-muted);
+    }
+    .search-box input {
+      width: 100%;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid var(--card-border);
+      border-radius: 10px;
+      padding: 0.7rem 1rem 0.7rem 2.6rem;
+      color: #fff;
+      font-size: 0.92rem;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+    .search-box input:focus { border-color: var(--accent-cyan); }
+    .category-pills {
+      display: flex;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+    .cat-btn {
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--card-border);
+      color: var(--text-muted);
+      padding: 0.45rem 0.9rem;
+      border-radius: 8px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .cat-btn:hover, .cat-btn.active {
+      background: rgba(0, 242, 254, 0.12);
+      border-color: rgba(0, 242, 254, 0.4);
+      color: var(--accent-cyan);
+    }
+
+    /* Escalation Protocol Flowchart Cards */
+    .protocol-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 1.2rem;
+    }
+    .protocol-step {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 16px;
+      padding: 1.3rem;
+      position: relative;
+    }
+    .step-num {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: var(--accent-gradient);
+      color: #070b14;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 0.85rem;
+      margin-bottom: 0.6rem;
+    }
+    .protocol-step h4 {
+      font-size: 1rem;
+      color: #fff;
+      margin-bottom: 0.3rem;
+      font-family: 'Space Grotesk', sans-serif;
+    }
+    .protocol-step p {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      line-height: 1.5;
+    }
+
+    /* Table Container */
+    .table-card {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 20px;
+      padding: 1.8rem;
+      backdrop-filter: blur(12px);
+      overflow-x: auto;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9rem;
+      text-align: left;
+    }
+    th {
+      color: var(--text-muted);
+      font-weight: 600;
+      padding: 0.9rem 1rem;
+      border-bottom: 1px solid var(--card-border);
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+    td {
+      padding: 0.95rem 1rem;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+      color: #fff;
+      vertical-align: middle;
+    }
+    tr:hover td {
+      background: rgba(255, 255, 255, 0.02);
+    }
+    .dept-badge {
+      display: inline-block;
+      padding: 0.25rem 0.6rem;
+      border-radius: 6px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+    }
+    .dept-biochem { background: rgba(0, 242, 254, 0.12); color: var(--accent-cyan); }
+    .dept-hem { background: rgba(16, 185, 129, 0.12); color: var(--accent-emerald); }
+    .dept-coag { background: rgba(245, 158, 11, 0.12); color: var(--accent-amber); }
+    .dept-abg { background: rgba(168, 85, 247, 0.12); color: #c084fc; }
+
+    .panic-low {
+      color: #60a5fa;
+      font-weight: 700;
+    }
+    .panic-high {
+      color: #f87171;
+      font-weight: 700;
+    }
+    .clinical-action {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      line-height: 1.4;
+    }
+
+    footer {
+      text-align: center;
+      padding: 2rem 0;
+      color: var(--text-muted);
+      font-size: 0.85rem;
+      border-top: 1px solid var(--card-border);
+      margin-top: 3rem;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Top Navigation (No Login Required) -->
+  <header>
+    <a href="index.html" class="brand">
+      <i class="fa-solid fa-triangle-exclamation"></i>
+      <span>NABL Critical Alert Registry</span>
+    </a>
+    <div class="nav-actions">
+      <a href="safety-sop.html" class="nav-btn"><i class="fa-solid fa-shield-virus"></i> BMW SOP</a>
+      <a href="analyzers.html" class="nav-btn"><i class="fa-solid fa-microscope"></i> Analyzers</a>
+      <a href="index.html" class="nav-btn"><i class="fa-solid fa-house"></i> Home</a>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Header Banner -->
+    <div class="hero-banner">
+      <div class="hero-content">
+        <h1><i class="fa-solid fa-bell-slash" style="color: var(--accent-rose);"></i> NABL Statutory Panic Value Thresholds</h1>
+        <p>Standardized critical limit thresholds mandated under NABL/ISO 15189 guidelines. Results breaching these values represent immediate life-threatening physiological crises requiring urgent verification, repeat run, and direct verbal escalation to the ordering clinician.</p>
+      </div>
+      <div class="public-badge">
+        <i class="fa-solid fa-earth-asia"></i> Open Clinical Reference
+      </div>
+    </div>
+
+    <!-- 4-Step Mandatory Incharge Escalation Workflow -->
+    <div class="protocol-grid">
+      <div class="protocol-step">
+        <div class="step-num">1</div>
+        <h4>Sample Integrity Audit</h4>
+        <p>Inspect primary specimen for gross in vitro hemolysis, icterus, lipemia, or micro-fibrin clots. Confirm barcode match.</p>
+      </div>
+      <div class="protocol-step">
+        <div class="step-num">2</div>
+        <h4>Immediate Instrument Rerun</h4>
+        <p>Re-analyze the primary tube. For cell counts, verify with peripheral blood smear (PBS); for electrolytes, verify baseline calibrations.</p>
+      </div>
+      <div class="protocol-step">
+        <div class="step-num">3</div>
+        <h4>Verbal Telephone Alert</h4>
+        <p>Call attending medical officer/treating physician directly within 15 minutes. Note time, doctor's name, and staff ID.</p>
+      </div>
+      <div class="protocol-step">
+        <div class="step-num">4</div>
+        <h4>Read-Back & LIMS Stamp</h4>
+        <p>Enforce strict "read-back" confirmation. Affix critical alert stamp with notification timestamp onto the physical & electronic report.</p>
+      </div>
+    </div>
+
+    <!-- Search & Filter Controls -->
+    <div class="filter-bar">
+      <div class="search-box">
+        <i class="fa-solid fa-magnifying-glass"></i>
+        <input type="text" id="panicSearch" placeholder="Search test name (e.g. Potassium, Platelet, Glucose, INR)..." onkeyup="filterAlerts()" />
+      </div>
+      <div class="category-pills">
+        <button class="cat-btn active" onclick="setCategory('all', this)">All Tests</button>
+        <button class="cat-btn" onclick="setCategory('biochem', this)">Biochemistry</button>
+        <button class="cat-btn" onclick="setCategory('hem', this)">Hematology</button>
+        <button class="cat-btn" onclick="setCategory('coag', this)">Coagulation</button>
+        <button class="cat-btn" onclick="setCategory('abg', this)">Blood Gas (ABG)</button>
+      </div>
+    </div>
+
+    <!-- Critical Values Data Table -->
+    <div class="table-card">
+      <table id="panicTable">
+        <thead>
+          <tr>
+            <th>Department</th>
+            <th>Test / Analyte</th>
+            <th>Biological Reference</th>
+            <th>Critical Low (Panic)</th>
+            <th>Critical High (Panic)</th>
+            <th>Emergency Escalation Protocol</th>
+          </tr>
+        </thead>
+        <tbody id="panicTableBody">
+          <!-- Biochemistry -->
+          <tr data-cat="biochem">
+            <td><span class="dept-badge dept-biochem">Biochemistry</span></td>
+            <td><strong>Serum Potassium (K⁺)</strong></td>
+            <td>3.5 - 5.1 mEq/L</td>
+            <td class="panic-low">&lt; 2.8 mEq/L</td>
+            <td class="panic-high">&gt; 6.2 mEq/L</td>
+            <td class="clinical-action">Exclude hemolysis. Rerun immediately. Phone within 15 min due to cardiac arrhythmia risk.</td>
+          </tr>
+          <tr data-cat="biochem">
+            <td><span class="dept-badge dept-biochem">Biochemistry</span></td>
+            <td><strong>Serum Sodium (Na⁺)</strong></td>
+            <td>136 - 145 mEq/L</td>
+            <td class="panic-low">&lt; 120 mEq/L</td>
+            <td class="panic-high">&gt; 160 mEq/L</td>
+            <td class="clinical-action">Risk of cerebral edema (low) or osmotic demyelination (high). Alert intensive care unit.</td>
+          </tr>
+          <tr data-cat="biochem">
+            <td><span class="dept-badge dept-biochem">Biochemistry</span></td>
+            <td><strong>Plasma Glucose</strong></td>
+            <td>70 - 140 mg/dL</td>
+            <td class="panic-low">&lt; 45 mg/dL</td>
+            <td class="panic-high">&gt; 450 mg/dL</td>
+            <td class="clinical-action">Low: Hypoglycemic coma risk. High: Evaluate for DKA/HHS and serum ketones immediately.</td>
+          </tr>
+          <tr data-cat="biochem">
+            <td><span class="dept-badge dept-biochem">Biochemistry</span></td>
+            <td><strong>Total Serum Calcium</strong></td>
+            <td>8.5 - 10.5 mg/dL</td>
+            <td class="panic-low">&lt; 6.5 mg/dL</td>
+            <td class="panic-high">&gt; 13.0 mg/dL</td>
+            <td class="clinical-action">Correlate with serum albumin. Check for tetany/laryngospasm or hypercalcemic crisis.</td>
+          </tr>
+          <tr data-cat="biochem">
+            <td><span class="dept-badge dept-biochem">Biochemistry</span></td>
+            <td><strong>Serum Magnesium (Mg²⁺)</strong></td>
+            <td>1.7 - 2.4 mg/dL</td>
+            <td class="panic-low">&lt; 1.0 mg/dL</td>
+            <td class="panic-high">&gt; 4.8 mg/dL</td>
+            <td class="clinical-action">Refractory ventricular arrhythmias (Torsades de pointes) or respiratory depression.</td>
+          </tr>
+          <tr data-cat="biochem">
+            <td><span class="dept-badge dept-biochem">Biochemistry</span></td>
+            <td><strong>Serum Creatinine</strong></td>
+            <td>0.7 - 1.2 mg/dL</td>
+            <td>--</td>
+            <td class="panic-high">&gt; 5.0 mg/dL</td>
+            <td class="clinical-action">Acute renal shutdown or rapid baseline doubling. Urgent nephrology consultation.</td>
+          </tr>
+
+          <!-- Hematology -->
+          <tr data-cat="hem">
+            <td><span class="dept-badge dept-hem">Hematology</span></td>
+            <td><strong>Hemoglobin (Hb)</strong></td>
+            <td>12.0 - 16.0 g/dL</td>
+            <td class="panic-low">&lt; 6.0 g/dL</td>
+            <td class="panic-high">&gt; 20.0 g/dL</td>
+            <td class="clinical-action">Low: Severe tissue hypoxia, prepare cross-match. High: Polycythemia vera / severe hyperviscosity.</td>
+          </tr>
+          <tr data-cat="hem">
+            <td><span class="dept-badge dept-hem">Hematology</span></td>
+            <td><strong>Platelet Count</strong></td>
+            <td>150,000 - 450,000 /µL</td>
+            <td class="panic-low">&lt; 20,000 /µL</td>
+            <td class="panic-high">&gt; 1,000,000 /µL</td>
+            <td class="clinical-action">Low: Spontaneous intracranial hemorrhage risk; check PBS for EDTA satellitism. High: Thrombosis risk.</td>
+          </tr>
+          <tr data-cat="hem">
+            <td><span class="dept-badge dept-hem">Hematology</span></td>
+            <td><strong>Total Leukocyte Count (TLC)</strong></td>
+            <td>4,000 - 11,000 /µL</td>
+            <td class="panic-low">&lt; 1,500 /µL</td>
+            <td class="panic-high">&gt; 50,000 /µL</td>
+            <td class="clinical-action">Low: Severe neutropenic sepsis vulnerability. High: Blast crisis or leukemoid reaction; urgent smear review.</td>
+          </tr>
+          <tr data-cat="hem">
+            <td><span class="dept-badge dept-hem">Hematology</span></td>
+            <td><strong>Absolute Neutrophil Count (ANC)</strong></td>
+            <td>1,500 - 8,000 /µL</td>
+            <td class="panic-low">&lt; 500 /µL</td>
+            <td>--</td>
+            <td class="clinical-action">Agranulocytosis. Patient requires reverse isolation and empiric broad-spectrum antibiotic coverage.</td>
+          </tr>
+
+          <!-- Coagulation -->
+          <tr data-cat="coag">
+            <td><span class="dept-badge dept-coag">Coagulation</span></td>
+            <td><strong>International Normalized Ratio (INR)</strong></td>
+            <td>0.8 - 1.2</td>
+            <td>--</td>
+            <td class="panic-high">&gt; 4.5</td>
+            <td class="clinical-action">Critical bleeding risk. Immediate clinical review for Warfarin reversal (Vitamin K / FFP).</td>
+          </tr>
+          <tr data-cat="coag">
+            <td><span class="dept-badge dept-coag">Coagulation</span></td>
+            <td><strong>Activated Partial Thromboplastin Time (aPTT)</strong></td>
+            <td>25 - 35 seconds</td>
+            <td>--</td>
+            <td class="panic-high">&gt; 80 seconds</td>
+            <td class="clinical-action">Critical unfractionated heparin overdose or hemophilic coagulopathy. Check for heparin contamination.</td>
+          </tr>
+          <tr data-cat="coag">
+            <td><span class="dept-badge dept-coag">Coagulation</span></td>
+            <td><strong>Plasma Fibrinogen</strong></td>
+            <td>200 - 400 mg/dL</td>
+            <td class="panic-low">&lt; 100 mg/dL</td>
+            <td>--</td>
+            <td class="clinical-action">Disseminated Intravascular Coagulation (DIC) or severe hyperfibrinolysis. Cryoprecipitate review.</td>
+          </tr>
+
+          <!-- Blood Gas -->
+          <tr data-cat="abg">
+            <td><span class="dept-badge dept-abg">Blood Gas</span></td>
+            <td><strong>Arterial Blood pH</strong></td>
+            <td>7.35 - 7.45</td>
+            <td class="panic-low">&lt; 7.20</td>
+            <td class="panic-high">&gt; 7.60</td>
+            <td class="clinical-action">Severe uncompensated acidemia or alkalemia. Immediate endotracheal/ventilatory or bicarbonate review.</td>
+          </tr>
+          <tr data-cat="abg">
+            <td><span class="dept-badge dept-abg">Blood Gas</span></td>
+            <td><strong>pCO₂ (Arterial)</strong></td>
+            <td>35 - 45 mmHg</td>
+            <td class="panic-low">&lt; 20 mmHg</td>
+            <td class="panic-high">&gt; 65 mmHg</td>
+            <td class="clinical-action">Respiratory failure or severe hypercapnic coma (CO₂ narcosis). Rapid ICU intervention required.</td>
+          </tr>
+          <tr data-cat="abg">
+            <td><span class="dept-badge dept-abg">Blood Gas</span></td>
+            <td><strong>pO₂ (Arterial)</strong></td>
+            <td>80 - 100 mmHg</td>
+            <td class="panic-low">&lt; 50 mmHg</td>
+            <td>--</td>
+            <td class="clinical-action">Severe life-threatening refractory hypoxemia. Immediate high-flow oxygen or intubation review.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </main>
+
+  <footer>
+    &copy; Swagato Bag. Laboratory Incharge & Medical Technologist. Statutory NABL Standard Reference.
+  </footer>
+
+  <!-- Search & Filter Script -->
+  <script>
+    let activeCategory = 'all';
+
+    function setCategory(cat, btn) {
+      activeCategory = cat;
+      document.querySelectorAll('.cat-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      filterAlerts();
+    }
+
+    function filterAlerts() {
+      const query = document.getElementById('panicSearch').value.toLowerCase();
+      const rows = document.querySelectorAll('#panicTableBody tr');
+
+      rows.forEach(row => {
+        const text = row.textContent.toLowerCase();
+        const rowCat = row.getAttribute('data-cat');
+        const matchesCategory = (activeCategory === 'all' || rowCat === activeCategory);
+        const matchesSearch = text.includes(query);
+
+        if (matchesCategory && matchesSearch) {
+          row.style.display = '';
+        } else {
+          row.style.display = 'none';
+        }
+      });
+    }
+  </script>
+</body>
+</html>
