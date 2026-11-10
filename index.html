@@ -18,6 +18,7 @@
       --card-border: rgba(255, 255, 255, 0.08);
       --accent-cyan: #00f2fe;
       --accent-emerald: #10b981;
+      --accent-rose: #f43f5e;
       --accent-gradient: linear-gradient(135deg, #00f2fe 0%, #4facfe 100%);
       --text-main: #f8fafc;
       --text-muted: #94a3b8;
@@ -39,6 +40,7 @@
       position: relative;
     }
 
+    /* Background Canvas */
     #bg-canvas {
       position: fixed;
       top: 0;
@@ -49,6 +51,7 @@
       pointer-events: none;
     }
 
+    /* Custom Cursor */
     .cursor-dot, .cursor-outline {
       pointer-events: none;
       position: fixed;
@@ -72,6 +75,7 @@
       transition: all 0.08s ease-out;
     }
 
+    /* Container */
     .container {
       max-width: 1050px;
       margin: 0 auto;
@@ -81,7 +85,7 @@
       gap: 3.5rem;
     }
 
-    /* Hero */
+    /* Hero / Profile */
     .hero {
       position: relative;
       background: var(--card-bg);
@@ -202,10 +206,10 @@
       color: var(--accent-cyan);
     }
 
-    /* Portal Navigation Grid */
+    /* Portal Quick Access Grid */
     .portal-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
       gap: 1.2rem;
     }
     .portal-tile {
@@ -238,10 +242,10 @@
     .portal-tile p {
       font-size: 0.82rem;
       color: var(--text-muted);
-      line-height: 1.4;
+      line-height: 1.45;
     }
 
-    /* Stats */
+    /* Stats Grid */
     .stats-row {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
@@ -268,7 +272,7 @@
       font-weight: 500;
     }
 
-    /* Section Styling */
+    /* Section Structure */
     section {
       opacity: 0;
       transform: translateY(30px);
@@ -324,7 +328,9 @@
     .timeline-card::before {
       content: '';
       position: absolute;
-      left: 0; top: 0; bottom: 0;
+      left: 0;
+      top: 0;
+      bottom: 0;
       width: 3px;
       background: linear-gradient(180deg, var(--accent-cyan) 0%, transparent 100%);
       border-radius: 2px;
@@ -591,6 +597,7 @@
   </style>
 </head>
 <body>
+  <!-- Canvas & Cursor -->
   <canvas id="bg-canvas"></canvas>
   <div class="cursor-dot"></div>
   <div class="cursor-outline"></div>
@@ -619,361 +626,16 @@
     <section class="visible">
       <h2 class="section-title"><i class="fa-solid fa-compass"></i> Clinical Workspace Modules</h2>
       <div class="portal-grid">
+        <!-- Public Module: Critical Panic Alerts (No Login Required) -->
+        <a href="critical-alerts.html" class="portal-tile" style="border-color: rgba(244, 63, 94, 0.4); background: linear-gradient(135deg, rgba(244,63,94,0.08) 0%, rgba(15,23,42,0.8) 100%);">
+          <i class="fa-solid fa-triangle-exclamation portal-tile-icon" style="color: var(--accent-rose);"></i>
+          <h3>Critical Panic Alerts</h3>
+          <p>Public NABL statutory panic thresholds, repeat validation protocols & clinician escalation matrices.</p>
+        </a>
+
+        <!-- Protected / Calculation Suite -->
         <a href="dashboard.html" class="portal-tile">
           <i class="fa-solid fa-calculator portal-tile-icon"></i>
           <h3>Clinical Calculators</h3>
           <p>8 diagnostic formulas (INR, BUN/Cr, ABG pH, eGFR 2021, Lipids, Osmolality, Ca, RBC indices).</p>
         </a>
-        <a href="qc-matrix.html" class="portal-tile">
-          <i class="fa-solid fa-chart-line portal-tile-icon"></i>
-          <h3>QC Matrix (Westgard)</h3>
-          <p>Interactive Levey-Jennings visualizer with 6 multi-rule error checks for Mindray & Bio-Rad.</p>
-        </a>
-        <a href="analyzers.html" class="portal-tile">
-          <i class="fa-solid fa-microscope portal-tile-icon"></i>
-          <h3>Analyzer Protocols</h3>
-          <p>Operating principles, throughput metrics, and daily maintenance SOP checklists.</p>
-        </a>
-        <a href="safety-sop.html" class="portal-tile">
-          <i class="fa-solid fa-shield-virus portal-tile-icon"></i>
-          <h3>Safety & BMW SOP</h3>
-          <p>Statutory color-coded bio-waste segregation and panic value escalation matrices.</p>
-        </a>
-        <a href="credentials.html" class="portal-tile">
-          <i class="fa-solid fa-certificate portal-tile-icon"></i>
-          <h3>Verified Credentials</h3>
-          <p>DMLT academic distinction record, state faculty qualifications, and reference contact.</p>
-        </a>
-      </div>
-    </section>
-
-    <!-- Stats -->
-    <div class="stats-row">
-      <div class="stat-card">
-        <div class="stat-number" data-target="6">0</div>
-        <div class="stat-label">Core Automated Analyzers</div>
-      </div>
-      <div class="stat-card">
-        <div class="stat-number" data-target="66">0</div>
-        <div class="stat-label">Academic Distinction (%)</div>
-      </div>
-      <div class="stat-card">
-        <div class="stat-number" data-target="100">0</div>
-        <div class="stat-label">% QC & Safety Adherence</div>
-      </div>
-    </div>
-
-    <!-- Professional Summary -->
-    <section>
-      <h2 class="section-title"><i class="fa-solid fa-user-doctor"></i> Professional Summary</h2>
-      <div class="card">
-        <p>Results-driven Medical Laboratory Technology professional currently serving as <strong>Laboratory Incharge at MDPL</strong>. Proficient in managing high-volume clinical laboratory operations, calibration, quality assurance (QC), and diagnostic reporting. Hands-on expertise across modern fully automated biochemistry, immunoassay, HPLC, and hematology analyzers, committed to delivering precise diagnostics and maintaining stringent biosafety standards.</p>
-      </div>
-    </section>
-
-    <!-- Work Experience -->
-    <section>
-      <h2 class="section-title"><i class="fa-solid fa-briefcase"></i> Work Experience</h2>
-      <div class="timeline">
-        <div class="card timeline-card">
-          <div class="card-meta">
-            <div>
-              <div class="card-title">Laboratory Incharge</div>
-              <div class="card-subtitle">MDPL</div>
-            </div>
-            <span class="card-date active">Present Role</span>
-          </div>
-          <ul>
-            <li>Overseeing daily diagnostic workflows, quality control protocols, and turnaround times.</li>
-            <li>Directing routine operations and calibrations across biochemistry, hematology, and specialized immunoassay platforms.</li>
-            <li>Supervising staff, upholding biosafety standards, and ensuring verification of clinical reports.</li>
-          </ul>
-        </div>
-
-        <div class="card timeline-card">
-          <div class="card-meta">
-            <div>
-              <div class="card-title">Laboratory Technician</div>
-              <div class="card-subtitle">Apollo Clinic Barasat</div>
-            </div>
-            <span class="card-date">Previous Role</span>
-          </div>
-          <ul>
-            <li>Operated Erba H360 Hematology Analyzer, Erba EM200 Biochemistry Analyzer, and Maglumi 800.</li>
-            <li>Executed sample collection, accessioning, barcode scanning, and electronic data logging.</li>
-            <li>Assisted in preventive maintenance, reagent inventory management, and test validation.</li>
-          </ul>
-        </div>
-      </div>
-    </section>
-
-    <!-- Diagnostic Analyzers -->
-    <section>
-      <h2 class="section-title"><i class="fa-solid fa-microscope"></i> Supported Analyzers</h2>
-      <div class="analyzer-grid">
-        <a href="analyzers.html" class="analyzer-pill">
-          <i class="fa-solid fa-flask-vial"></i>
-          <div class="analyzer-text">
-            <h4>Mindray BS240E</h4>
-            <span>Biochemistry</span>
-          </div>
-        </a>
-        <a href="analyzers.html" class="analyzer-pill">
-          <i class="fa-solid fa-dna"></i>
-          <div class="analyzer-text">
-            <h4>Mindray CL900i</h4>
-            <span>Chemiluminescence (CLIA)</span>
-          </div>
-        </a>
-        <a href="analyzers.html" class="analyzer-pill">
-          <i class="fa-solid fa-vials"></i>
-          <div class="analyzer-text">
-            <h4>Bio-Rad D-10</h4>
-            <span>HbA1c / HPLC</span>
-          </div>
-        </a>
-        <a href="analyzers.html" class="analyzer-pill">
-          <i class="fa-solid fa-droplet"></i>
-          <div class="analyzer-text">
-            <h4>Bensphera H33s</h4>
-            <span>Hematology Cell Counter</span>
-          </div>
-        </a>
-      </div>
-    </section>
-
-    <footer>
-      &copy; Swagato Bag. Laboratory Incharge & Medical Technologist.
-    </footer>
-  </div>
-
-  <!-- Auth Modal -->
-  <div id="authModal" class="auth-overlay">
-    <div class="auth-box">
-      <button id="closeAuthBtn" class="auth-close"><i class="fa-solid fa-xmark"></i></button>
-
-      <div id="userProfileView" class="user-profile-box">
-        <div style="font-size: 2.2rem; color: var(--accent-emerald); margin-bottom: 0.8rem;"><i class="fa-solid fa-circle-check"></i></div>
-        <h3 style="color:#fff; margin-bottom: 0.3rem;">Welcome Back</h3>
-        <p id="currentUserDisplay" style="color: var(--accent-cyan); font-size: 0.95rem;"></p>
-        <a href="dashboard.html" class="dashboard-link-btn"><i class="fa-solid fa-calculator"></i> Launch Calculators</a>
-        <a href="qc-matrix.html" class="dashboard-link-btn" style="background: rgba(255,255,255,0.05); color:#fff; border: 1px solid var(--card-border);"><i class="fa-solid fa-chart-line"></i> Open QC Matrix</a>
-        <button id="logoutBtn" class="signout-btn">Sign Out</button>
-      </div>
-
-      <div id="guestAuthView">
-        <div class="auth-header">
-          <div class="auth-icon-badge"><i class="fa-solid fa-shield-halved"></i></div>
-          <h3 id="modalTitle" style="color:#fff; font-size:1.5rem; margin-bottom:0.2rem;">Lab Portal Login</h3>
-          <p id="modalSubtitle" style="color:var(--text-muted); font-size:0.85rem;">Access authorized clinical diagnostics and tools</p>
-        </div>
-
-        <div id="authAlert" class="auth-alert"></div>
-
-        <div id="tabSwitcher" class="tab-switcher">
-          <div class="tab-glider"></div>
-          <button id="tabLogin" class="tab-btn active" type="button">Sign In</button>
-          <button id="tabRegister" class="tab-btn" type="button">Register</button>
-        </div>
-
-        <form id="loginForm">
-          <div class="input-field">
-            <input type="email" id="loginEmail" required placeholder="name@domain.com" />
-            <i class="fa-solid fa-envelope field-icon"></i>
-          </div>
-          <div class="input-field">
-            <input type="password" id="loginPassword" required placeholder="Password" />
-            <i class="fa-solid fa-lock field-icon"></i>
-          </div>
-          <button type="submit" class="submit-btn">Sign In & Enter</button>
-        </form>
-
-        <form id="registerForm" style="display: none;">
-          <div class="input-field">
-            <input type="email" id="regEmail" required placeholder="name@domain.com" />
-            <i class="fa-solid fa-envelope field-icon"></i>
-          </div>
-          <div class="input-field">
-            <input type="password" id="regPassword" required placeholder="Minimum 6 characters" minlength="6" />
-            <i class="fa-solid fa-key field-icon"></i>
-          </div>
-          <button type="submit" class="submit-btn">Create Account</button>
-        </form>
-      </div>
-    </div>
-  </div>
-
-  <!-- Background and Cursor Script -->
-  <script>
-    const canvas = document.getElementById('bg-canvas');
-    const ctx = canvas.getContext('2d');
-    let particles = [];
-    function resize() { canvas.width = window.innerWidth; canvas.height = window.innerHeight; }
-    resize();
-    window.addEventListener('resize', resize);
-
-    class Particle {
-      constructor() {
-        this.x = Math.random() * canvas.width;
-        this.y = Math.random() * canvas.height;
-        this.vx = (Math.random() - 0.5) * 0.7;
-        this.vy = (Math.random() - 0.5) * 0.7;
-      }
-      update() {
-        this.x += this.vx; this.y += this.vy;
-        if (this.x < 0 || this.x > canvas.width) this.vx *= -1;
-        if (this.y < 0 || this.y > canvas.height) this.vy *= -1;
-      }
-      draw() {
-        ctx.beginPath();
-        ctx.arc(this.x, this.y, 1.5, 0, Math.PI * 2);
-        ctx.fillStyle = 'rgba(0, 242, 254, 0.4)';
-        ctx.fill();
-      }
-    }
-    for (let i = 0; i < 40; i++) particles.push(new Particle());
-    function loop() {
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
-      particles.forEach(p => { p.update(); p.draw(); });
-      requestAnimationFrame(loop);
-    }
-    loop();
-
-    const dot = document.querySelector('.cursor-dot');
-    const outline = document.querySelector('.cursor-outline');
-    window.addEventListener('mousemove', (e) => {
-      dot.style.opacity = '1'; outline.style.opacity = '1';
-      dot.style.left = `${e.clientX}px`; dot.style.top = `${e.clientY}px`;
-      outline.animate({ left: `${e.clientX}px`, top: `${e.clientY}px` }, { duration: 350, fill: "forwards" });
-    });
-
-    const observer = new IntersectionObserver((entries) => {
-      entries.forEach(entry => { if (entry.isIntersecting) entry.target.classList.add('visible'); });
-    }, { threshold: 0.1 });
-    document.querySelectorAll('section').forEach(sec => observer.observe(sec));
-
-    document.querySelectorAll('.stat-number').forEach(counter => {
-      const target = +counter.getAttribute('data-target');
-      let count = 0;
-      const step = Math.ceil(target / 30);
-      const timer = setInterval(() => {
-        count += step;
-        if (count >= target) {
-          counter.innerText = target + (target === 100 || target === 66 ? '%' : '+');
-          clearInterval(timer);
-        } else {
-          counter.innerText = count;
-        }
-      }, 35);
-    });
-  </script>
-
-  <!-- Firebase Auth Module -->
-  <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
-    import { 
-      getAuth, 
-      createUserWithEmailAndPassword, 
-      signInWithEmailAndPassword, 
-      signOut, 
-      onAuthStateChanged 
-    } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
-
-    const firebaseConfig = {
-      apiKey: "AIzaSyClEMnh9xleXCjp3l9r931xgL1M9S7xMR8",
-      authDomain: "swagatobag-auth.firebaseapp.com",
-      projectId: "swagatobag-auth",
-      storageBucket: "swagatobag-auth.firebasestorage.app",
-      messagingSenderId: "80662153597",
-      appId: "1:80662153597:web:b410f9f5cb7063db272414",
-      measurementId: "G-G38EMB2FR4"
-    };
-
-    const app = initializeApp(firebaseConfig);
-    const auth = getAuth(app);
-
-    const authModal = document.getElementById('authModal');
-    const openAuthBtn = document.getElementById('openAuthBtn');
-    const closeAuthBtn = document.getElementById('closeAuthBtn');
-    const tabLogin = document.getElementById('tabLogin');
-    const tabRegister = document.getElementById('tabRegister');
-    const tabSwitcher = document.getElementById('tabSwitcher');
-    const loginForm = document.getElementById('loginForm');
-    const registerForm = document.getElementById('registerForm');
-    const authAlert = document.getElementById('authAlert');
-    const guestAuthView = document.getElementById('guestAuthView');
-    const userProfileView = document.getElementById('userProfileView');
-    const currentUserDisplay = document.getElementById('currentUserDisplay');
-    const logoutBtn = document.getElementById('logoutBtn');
-    const authButtonLabel = document.getElementById('authButtonLabel');
-
-    openAuthBtn.addEventListener('click', () => {
-      if (auth.currentUser) {
-        window.location.href = "dashboard.html";
-      } else {
-        authModal.classList.add('active');
-      }
-    });
-
-    closeAuthBtn.addEventListener('click', () => authModal.classList.remove('active'));
-    authModal.addEventListener('click', (e) => { if (e.target === authModal) authModal.classList.remove('active'); });
-
-    tabLogin.addEventListener('click', () => {
-      tabSwitcher.classList.remove('register-mode');
-      tabLogin.classList.add('active');
-      tabRegister.classList.remove('active');
-      loginForm.style.display = 'block';
-      registerForm.style.display = 'none';
-    });
-
-    tabRegister.addEventListener('click', () => {
-      tabSwitcher.classList.add('register-mode');
-      tabRegister.classList.add('active');
-      tabLogin.classList.remove('active');
-      registerForm.style.display = 'block';
-      loginForm.style.display = 'none';
-    });
-
-    function showAlert(msg, isErr = true) {
-      authAlert.textContent = msg;
-      authAlert.className = `auth-alert ${isErr ? 'error' : 'success'}`;
-      authAlert.style.display = 'block';
-    }
-
-    registerForm.addEventListener('submit', async (e) => {
-      e.preventDefault();
-      try {
-        await createUserWithEmailAndPassword(auth, document.getElementById('regEmail').value.trim(), document.getElementById('regPassword').value);
-        window.location.href = "dashboard.html";
-      } catch (err) { showAlert(err.message.replace('Firebase: ', '')); }
-    });
-
-    loginForm.addEventListener('submit', async (e) => {
-      e.preventDefault();
-      try {
-        await signInWithEmailAndPassword(auth, document.getElementById('loginEmail').value.trim(), document.getElementById('loginPassword').value);
-        window.location.href = "dashboard.html";
-      } catch (err) { showAlert(err.message.replace('Firebase: ', '')); }
-    });
-
-    logoutBtn.addEventListener('click', async () => {
-      await signOut(auth);
-      authModal.classList.remove('active');
-    });
-
-    onAuthStateChanged(auth, (user) => {
-      if (user) {
-        authButtonLabel.textContent = "Workspace (" + user.email.split('@')[0] + ")";
-        guestAuthView.style.display = 'none';
-        userProfileView.style.display = 'block';
-        currentUserDisplay.textContent = user.email;
-      } else {
-        authButtonLabel.textContent = "Portal Login";
-        guestAuthView.style.display = 'block';
-        userProfileView.style.display = 'none';
-        tabLogin.click();
-      }
-    });
-  </script>
-</body>
-</html>
