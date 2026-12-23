@@ -293,27 +293,13 @@
 
   <!-- Firebase Auth Module -->
   <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
-    import { 
-      getAuth, 
-      createUserWithEmailAndPassword, 
-      signInWithEmailAndPassword, 
-      signOut, 
-      onAuthStateChanged 
+    import { auth } from "./firebase-config.js";
+    import {
+      createUserWithEmailAndPassword,
+      signInWithEmailAndPassword,
+      signOut,
+      onAuthStateChanged
     } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
-
-    const firebaseConfig = {
-      apiKey: "AIzaSyClEMnh9xleXCjp3l9r931xgL1M9S7xMR8",
-      authDomain: "swagatobag-auth.firebaseapp.com",
-      projectId: "swagatobag-auth",
-      storageBucket: "swagatobag-auth.firebasestorage.app",
-      messagingSenderId: "80662153597",
-      appId: "1:80662153597:web:b410f9f5cb7063db272414",
-      measurementId: "G-G38EMB2FR4"
-    };
-
-    const app = initializeApp(firebaseConfig);
-    const auth = getAuth(app);
 
     const authModal = document.getElementById('authModal');
     const openAuthBtn = document.getElementById('openAuthBtn');
