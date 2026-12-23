@@ -1,0 +1,23 @@
+{
+  "name": "primary",
+  "version": "1.0.0",
+  "description": "",
+  "main": "firebase-config.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Swagatobag/Swagatobag.github.io.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "bugs": {
+    "url": "https://github.com/Swagatobag/Swagatobag.github.io/issues"
+  },
+  "homepage": "https://github.com/Swagatobag/Swagatobag.github.io#readme",
+  "dependencies": {
+    "@vercel/speed-insights": "^2.1.1"
+  }
+}
