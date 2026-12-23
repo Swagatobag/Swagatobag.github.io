@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Searchable NABL/ISO 15189 critical panic value ranges with quick result checker, read-back escalation call log, CSV export, and printable wall chart." />
   <title>NABL Critical Panic Alert Ranges | Clinical Reference</title>
 
   <!-- Fonts & Icons -->
@@ -22,7 +23,9 @@
       <span>NABL Critical Alert Registry</span>
     </a>
     <div class="nav-actions">
-      <a href="safety-sop.html" class="nav-btn"><i class="fa-solid fa-shield-virus"></i> BMW SOP</a>
+      <a href="dashboard.html" class="nav-btn"><i class="fa-solid fa-calculator"></i> Calculators</a>
+      <a href="qc-matrix.html" class="nav-btn"><i class="fa-solid fa-chart-line"></i> QC Matrix</a>
+      <a href="safety-sop.html" class="nav-btn"><i class="fa-solid fa-shield-virus"></i> Safety SOP</a>
       <a href="analyzers.html" class="nav-btn"><i class="fa-solid fa-microscope"></i> Analyzers</a>
       <a href="index.html" class="nav-btn"><i class="fa-solid fa-house"></i> Home</a>
     </div>
@@ -32,11 +35,12 @@
     <!-- Header Banner -->
     <div class="hero-banner">
       <div class="hero-content">
-        <h1><i class="fa-solid fa-bell-slash" style="color: var(--accent-rose);"></i> NABL Statutory Panic Value Thresholds</h1>
-        <p>Standardized critical limit thresholds mandated under NABL/ISO 15189 guidelines. Results breaching these values represent immediate life-threatening physiological crises requiring urgent verification, repeat run, and direct verbal escalation to the ordering clinician.</p>
+        <h1><i class="fa-solid fa-bell" style="color: var(--accent-rose);"></i> NABL Statutory Panic Value Thresholds</h1>
+        <p>Standardized critical limit thresholds aligned with NABL/ISO 15189 guidance. Results breaching these limits require urgent specimen verification, repeat analysis, and direct verbal escalation with documented read-back.</p>
       </div>
-      <div class="public-badge">
-        <i class="fa-solid fa-earth-asia"></i> Open Clinical Reference
+      <div class="toolbar-actions">
+        <div class="public-badge"><i class="fa-solid fa-earth-asia"></i> Open Clinical Reference</div>
+        <button type="button" class="btn-secondary" onclick="window.print()"><i class="fa-solid fa-print"></i> Print Wall Chart</button>
       </div>
     </div>
 
@@ -45,38 +49,92 @@
       <div class="protocol-step">
         <div class="step-num">1</div>
         <h4>Sample Integrity Audit</h4>
-        <p>Inspect primary specimen for gross in vitro hemolysis, icterus, lipemia, or micro-fibrin clots. Confirm barcode match.</p>
+        <p>Inspect primary specimen for gross in vitro hemolysis, icterus, lipemia, or micro-fibrin clots. Confirm barcode & patient ID match.</p>
       </div>
       <div class="protocol-step">
         <div class="step-num">2</div>
         <h4>Immediate Instrument Rerun</h4>
-        <p>Re-analyze the primary tube. For cell counts, verify with peripheral blood smear (PBS); for electrolytes, verify baseline calibrations.</p>
+        <p>Re-analyze the primary tube. Confirm low platelets/blasts on peripheral blood smear (PBS); verify calibrations for electrolytes.</p>
       </div>
       <div class="protocol-step">
         <div class="step-num">3</div>
         <h4>Verbal Telephone Alert</h4>
-        <p>Call attending medical officer/treating physician directly within 15 minutes. Note time, doctor's name, and staff ID.</p>
+        <p>Call attending medical officer or treating physician directly within <strong>15 minutes</strong>. Record time, clinician name, and staff ID.</p>
       </div>
       <div class="protocol-step">
         <div class="step-num">4</div>
         <h4>Read-Back & LIMS Stamp</h4>
-        <p>Enforce strict "read-back" confirmation. Affix critical alert stamp with notification timestamp onto the physical & electronic report.</p>
+        <p>Enforce strict "read-back" confirmation. Document critical alert timestamp and clinician name onto both physical and electronic reports.</p>
+      </div>
+    </div>
+
+    <!-- Interactive Quick Checker & Call Logger -->
+    <div class="utility-grid">
+      <div class="utility-card">
+        <h3><i class="fa-solid fa-stethoscope"></i> Instant Value Panic Checker</h3>
+        <p class="helper">Select an analyte and enter a measured result to immediately check whether it crosses NABL critical limits.</p>
+        <div class="form-row">
+          <div class="form-group" style="flex: 1.5;">
+            <label for="checkAnalyte">Analyte</label>
+            <select id="checkAnalyte" onchange="checkPanicValue()"></select>
+          </div>
+          <div class="form-group">
+            <label for="checkValue">Patient Result</label>
+            <input type="number" id="checkValue" step="0.01" placeholder="Enter value" oninput="checkPanicValue()" />
+          </div>
+        </div>
+        <div id="panicCheckResult" class="inline-result">
+          Pick an analyte and type a result to evaluate instantly.
+        </div>
+      </div>
+
+      <div class="utility-card">
+        <h3><i class="fa-solid fa-phone-volume"></i> Log Verbal Read-Back Alert</h3>
+        <p class="helper">Record an escalated critical call locally (browser storage) and copy a clean LIMS stamp string.</p>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="logSampleId">Sample / Patient ID</label>
+            <input type="text" id="logSampleId" placeholder="e.g. MDPL-4082" />
+          </div>
+          <div class="form-group">
+            <label for="logAnalyteVal">Test & Value</label>
+            <input type="text" id="logAnalyteVal" placeholder="e.g. K⁺ 6.5 mEq/L" />
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="logClinician">Notified Doctor / Ward</label>
+            <input type="text" id="logClinician" placeholder="e.g. Dr. Sen / ICU" />
+          </div>
+          <div class="form-group" style="justify-content: flex-end;">
+            <label class="check-item" style="padding-left:0;">
+              <input type="checkbox" id="logReadBack" checked />
+              <span>Read-back confirmed</span>
+            </label>
+          </div>
+        </div>
+        <div class="toolbar-actions">
+          <button type="button" class="action-btn" style="width:auto; flex:1;" onclick="addCallLog()"><i class="fa-solid fa-plus"></i> Record Call & Copy Stamp</button>
+        </div>
       </div>
     </div>
 
     <!-- Search & Filter Controls -->
     <div class="filter-bar">
-      <div class="search-box">
+      <div class="search-box" id="panicSearchWrap">
         <i class="fa-solid fa-magnifying-glass"></i>
-        <input type="text" id="panicSearch" placeholder="Search test name (e.g. Potassium, Platelet, Glucose, INR)..." onkeyup="filterAlerts()" />
+        <input type="text" id="panicSearch" placeholder="Search test name (e.g. Potassium, Troponin, Lactate, INR)..." />
+        <button type="button" class="search-clear" id="clearPanicSearch" aria-label="Clear search"><i class="fa-solid fa-xmark"></i></button>
       </div>
       <div class="category-pills">
-        <button class="cat-btn active" onclick="setCategory('all', this)">All Tests</button>
-        <button class="cat-btn" onclick="setCategory('biochem', this)">Biochemistry</button>
-        <button class="cat-btn" onclick="setCategory('hem', this)">Hematology</button>
-        <button class="cat-btn" onclick="setCategory('coag', this)">Coagulation</button>
-        <button class="cat-btn" onclick="setCategory('abg', this)">Blood Gas (ABG)</button>
+        <button type="button" class="cat-btn active" onclick="setCategory('all', this)">All Tests</button>
+        <button type="button" class="cat-btn" onclick="setCategory('biochem', this)">Biochemistry</button>
+        <button type="button" class="cat-btn" onclick="setCategory('hem', this)">Hematology</button>
+        <button type="button" class="cat-btn" onclick="setCategory('coag', this)">Coagulation</button>
+        <button type="button" class="cat-btn" onclick="setCategory('abg', this)">Blood Gas (ABG)</button>
+        <button type="button" class="cat-btn" onclick="setCategory('cardiac', this)">Cardiac & Sepsis</button>
       </div>
+      <span id="alertCount" class="result-count">22 alerts</span>
     </div>
 
     <!-- Critical Values Data Table -->
@@ -92,179 +150,287 @@
             <th>Emergency Escalation Protocol</th>
           </tr>
         </thead>
-        <tbody id="panicTableBody">
-          <!-- Biochemistry -->
-          <tr data-cat="biochem">
-            <td><span class="dept-badge dept-biochem">Biochemistry</span></td>
-            <td><strong>Serum Potassium (K⁺)</strong></td>
-            <td>3.5 - 5.1 mEq/L</td>
-            <td class="panic-low">&lt; 2.8 mEq/L</td>
-            <td class="panic-high">&gt; 6.2 mEq/L</td>
-            <td class="clinical-action">Exclude hemolysis. Rerun immediately. Phone within 15 min due to cardiac arrhythmia risk.</td>
-          </tr>
-          <tr data-cat="biochem">
-            <td><span class="dept-badge dept-biochem">Biochemistry</span></td>
-            <td><strong>Serum Sodium (Na⁺)</strong></td>
-            <td>136 - 145 mEq/L</td>
-            <td class="panic-low">&lt; 120 mEq/L</td>
-            <td class="panic-high">&gt; 160 mEq/L</td>
-            <td class="clinical-action">Risk of cerebral edema (low) or osmotic demyelination (high). Alert intensive care unit.</td>
-          </tr>
-          <tr data-cat="biochem">
-            <td><span class="dept-badge dept-biochem">Biochemistry</span></td>
-            <td><strong>Plasma Glucose</strong></td>
-            <td>70 - 140 mg/dL</td>
-            <td class="panic-low">&lt; 45 mg/dL</td>
-            <td class="panic-high">&gt; 450 mg/dL</td>
-            <td class="clinical-action">Low: Hypoglycemic coma risk. High: Evaluate for DKA/HHS and serum ketones immediately.</td>
-          </tr>
-          <tr data-cat="biochem">
-            <td><span class="dept-badge dept-biochem">Biochemistry</span></td>
-            <td><strong>Total Serum Calcium</strong></td>
-            <td>8.5 - 10.5 mg/dL</td>
-            <td class="panic-low">&lt; 6.5 mg/dL</td>
-            <td class="panic-high">&gt; 13.0 mg/dL</td>
-            <td class="clinical-action">Correlate with serum albumin. Check for tetany/laryngospasm or hypercalcemic crisis.</td>
-          </tr>
-          <tr data-cat="biochem">
-            <td><span class="dept-badge dept-biochem">Biochemistry</span></td>
-            <td><strong>Serum Magnesium (Mg²⁺)</strong></td>
-            <td>1.7 - 2.4 mg/dL</td>
-            <td class="panic-low">&lt; 1.0 mg/dL</td>
-            <td class="panic-high">&gt; 4.8 mg/dL</td>
-            <td class="clinical-action">Refractory ventricular arrhythmias (Torsades de pointes) or respiratory depression.</td>
-          </tr>
-          <tr data-cat="biochem">
-            <td><span class="dept-badge dept-biochem">Biochemistry</span></td>
-            <td><strong>Serum Creatinine</strong></td>
-            <td>0.7 - 1.2 mg/dL</td>
-            <td>--</td>
-            <td class="panic-high">&gt; 5.0 mg/dL</td>
-            <td class="clinical-action">Acute renal shutdown or rapid baseline doubling. Urgent nephrology consultation.</td>
-          </tr>
-
-          <!-- Hematology -->
-          <tr data-cat="hem">
-            <td><span class="dept-badge dept-hem">Hematology</span></td>
-            <td><strong>Hemoglobin (Hb)</strong></td>
-            <td>12.0 - 16.0 g/dL</td>
-            <td class="panic-low">&lt; 6.0 g/dL</td>
-            <td class="panic-high">&gt; 20.0 g/dL</td>
-            <td class="clinical-action">Low: Severe tissue hypoxia, prepare cross-match. High: Polycythemia vera / severe hyperviscosity.</td>
-          </tr>
-          <tr data-cat="hem">
-            <td><span class="dept-badge dept-hem">Hematology</span></td>
-            <td><strong>Platelet Count</strong></td>
-            <td>150,000 - 450,000 /µL</td>
-            <td class="panic-low">&lt; 20,000 /µL</td>
-            <td class="panic-high">&gt; 1,000,000 /µL</td>
-            <td class="clinical-action">Low: Spontaneous intracranial hemorrhage risk; check PBS for EDTA satellitism. High: Thrombosis risk.</td>
-          </tr>
-          <tr data-cat="hem">
-            <td><span class="dept-badge dept-hem">Hematology</span></td>
-            <td><strong>Total Leukocyte Count (TLC)</strong></td>
-            <td>4,000 - 11,000 /µL</td>
-            <td class="panic-low">&lt; 1,500 /µL</td>
-            <td class="panic-high">&gt; 50,000 /µL</td>
-            <td class="clinical-action">Low: Severe neutropenic sepsis vulnerability. High: Blast crisis or leukemoid reaction; urgent smear review.</td>
-          </tr>
-          <tr data-cat="hem">
-            <td><span class="dept-badge dept-hem">Hematology</span></td>
-            <td><strong>Absolute Neutrophil Count (ANC)</strong></td>
-            <td>1,500 - 8,000 /µL</td>
-            <td class="panic-low">&lt; 500 /µL</td>
-            <td>--</td>
-            <td class="clinical-action">Agranulocytosis. Patient requires reverse isolation and empiric broad-spectrum antibiotic coverage.</td>
-          </tr>
-
-          <!-- Coagulation -->
-          <tr data-cat="coag">
-            <td><span class="dept-badge dept-coag">Coagulation</span></td>
-            <td><strong>International Normalized Ratio (INR)</strong></td>
-            <td>0.8 - 1.2</td>
-            <td>--</td>
-            <td class="panic-high">&gt; 4.5</td>
-            <td class="clinical-action">Critical bleeding risk. Immediate clinical review for Warfarin reversal (Vitamin K / FFP).</td>
-          </tr>
-          <tr data-cat="coag">
-            <td><span class="dept-badge dept-coag">Coagulation</span></td>
-            <td><strong>Activated Partial Thromboplastin Time (aPTT)</strong></td>
-            <td>25 - 35 seconds</td>
-            <td>--</td>
-            <td class="panic-high">&gt; 80 seconds</td>
-            <td class="clinical-action">Critical unfractionated heparin overdose or hemophilic coagulopathy. Check for heparin contamination.</td>
-          </tr>
-          <tr data-cat="coag">
-            <td><span class="dept-badge dept-coag">Coagulation</span></td>
-            <td><strong>Plasma Fibrinogen</strong></td>
-            <td>200 - 400 mg/dL</td>
-            <td class="panic-low">&lt; 100 mg/dL</td>
-            <td>--</td>
-            <td class="clinical-action">Disseminated Intravascular Coagulation (DIC) or severe hyperfibrinolysis. Cryoprecipitate review.</td>
-          </tr>
-
-          <!-- Blood Gas -->
-          <tr data-cat="abg">
-            <td><span class="dept-badge dept-abg">Blood Gas</span></td>
-            <td><strong>Arterial Blood pH</strong></td>
-            <td>7.35 - 7.45</td>
-            <td class="panic-low">&lt; 7.20</td>
-            <td class="panic-high">&gt; 7.60</td>
-            <td class="clinical-action">Severe uncompensated acidemia or alkalemia. Immediate endotracheal/ventilatory or bicarbonate review.</td>
-          </tr>
-          <tr data-cat="abg">
-            <td><span class="dept-badge dept-abg">Blood Gas</span></td>
-            <td><strong>pCO₂ (Arterial)</strong></td>
-            <td>35 - 45 mmHg</td>
-            <td class="panic-low">&lt; 20 mmHg</td>
-            <td class="panic-high">&gt; 65 mmHg</td>
-            <td class="clinical-action">Respiratory failure or severe hypercapnic coma (CO₂ narcosis). Rapid ICU intervention required.</td>
-          </tr>
-          <tr data-cat="abg">
-            <td><span class="dept-badge dept-abg">Blood Gas</span></td>
-            <td><strong>pO₂ (Arterial)</strong></td>
-            <td>80 - 100 mmHg</td>
-            <td class="panic-low">&lt; 50 mmHg</td>
-            <td>--</td>
-            <td class="clinical-action">Severe life-threatening refractory hypoxemia. Immediate high-flow oxygen or intubation review.</td>
-          </tr>
-        </tbody>
+        <tbody id="panicTableBody"></tbody>
       </table>
+      <div id="panicEmpty" class="empty-state" style="display: none;">No critical alerts match your search.</div>
     </div>
+
+    <!-- Saved Call Log History -->
+    <section>
+      <div class="log-card">
+        <div class="toolbar-row" style="margin-bottom: 1rem;">
+          <h3 style="font-family: var(--font-display); font-size: 1.15rem; color: #fff;">
+            <i class="fa-solid fa-clock-rotate-left" style="color: var(--accent-cyan);"></i> Documented Critical Call Log
+          </h3>
+          <div class="toolbar-actions">
+            <button type="button" class="btn-secondary" onclick="exportCallLogCSV()"><i class="fa-solid fa-file-csv"></i> Export CSV</button>
+            <button type="button" class="btn-secondary btn-danger-ghost" onclick="clearCallLog()"><i class="fa-solid fa-trash"></i> Clear Log</button>
+          </div>
+        </div>
+        <table>
+          <thead>
+            <tr>
+              <th>Timestamp</th>
+              <th>Sample / Patient ID</th>
+              <th>Test & Critical Value</th>
+              <th>Reported To</th>
+              <th>Read-Back</th>
+              <th>Remove</th>
+            </tr>
+          </thead>
+          <tbody id="callLogBody"></tbody>
+        </table>
+      </div>
+    </section>
   </main>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
   <footer>
     &copy; Swagato Bag. Laboratory Incharge & Medical Technologist. Statutory NABL Standard Reference.
   </footer>
 
-  <!-- Search & Filter Script -->
   <script>
+    const ALERTS = [
+      // Biochemistry
+      { cat: 'biochem', badge: 'dept-biochem', dept: 'Biochemistry', name: 'Serum Potassium (K⁺)', unit: 'mEq/L', ref: '3.5 - 5.1 mEq/L', low: 2.8, high: 6.2, action: 'Exclude hemolysis. Rerun immediately. Phone within 15 min due to cardiac arrhythmia risk.' },
+      { cat: 'biochem', badge: 'dept-biochem', dept: 'Biochemistry', name: 'Serum Sodium (Na⁺)', unit: 'mEq/L', ref: '136 - 145 mEq/L', low: 120, high: 160, action: 'Risk of cerebral edema (low) or osmotic demyelination (high). Alert intensive care unit.' },
+      { cat: 'biochem', badge: 'dept-biochem', dept: 'Biochemistry', name: 'Plasma Glucose', unit: 'mg/dL', ref: '70 - 140 mg/dL', low: 45, high: 450, action: 'Low: Hypoglycemic coma risk. High: Evaluate for DKA/HHS and serum ketones immediately.' },
+      { cat: 'biochem', badge: 'dept-biochem', dept: 'Biochemistry', name: 'Total Serum Calcium', unit: 'mg/dL', ref: '8.5 - 10.5 mg/dL', low: 6.5, high: 13.0, action: 'Correlate with serum albumin. Check for tetany/laryngospasm or hypercalcemic crisis.' },
+      { cat: 'biochem', badge: 'dept-biochem', dept: 'Biochemistry', name: 'Serum Magnesium (Mg²⁺)', unit: 'mg/dL', ref: '1.7 - 2.4 mg/dL', low: 1.0, high: 4.8, action: 'Refractory ventricular arrhythmias (Torsades de pointes) or respiratory depression.' },
+      { cat: 'biochem', badge: 'dept-biochem', dept: 'Biochemistry', name: 'Serum Creatinine', unit: 'mg/dL', ref: '0.7 - 1.2 mg/dL', low: null, high: 5.0, action: 'Acute renal shutdown or rapid baseline doubling. Urgent nephrology consultation.' },
+      { cat: 'biochem', badge: 'dept-biochem', dept: 'Biochemistry', name: 'Blood Urea Nitrogen (BUN)', unit: 'mg/dL', ref: '7 - 20 mg/dL', low: null, high: 100, action: 'Severe uremia/azotemia. Correlate with creatinine ratio, hydration, and dialysis review.' },
+      { cat: 'biochem', badge: 'dept-biochem', dept: 'Biochemistry', name: 'Total Bilirubin (Adult)', unit: 'mg/dL', ref: '0.2 - 1.2 mg/dL', low: null, high: 15.0, action: 'Acute hepatic failure or severe biliary obstruction. For neonates, flag urgently above 15 mg/dL (kernicterus risk).' },
+      { cat: 'biochem', badge: 'dept-biochem', dept: 'Biochemistry', name: 'Serum Ammonia (NH₃)', unit: 'µmol/L', ref: '15 - 45 µmol/L', low: null, high: 100, action: 'Verify chilled heparin tube & rapid transport. Risk of hepatic encephalopathy / cerebral edema.' },
+
+      // Hematology
+      { cat: 'hem', badge: 'dept-hem', dept: 'Hematology', name: 'Hemoglobin (Hb)', unit: 'g/dL', ref: '12.0 - 16.0 g/dL', low: 6.0, high: 20.0, action: 'Low: Severe tissue hypoxia, prepare cross-match. High: Polycythemia vera / severe hyperviscosity.' },
+      { cat: 'hem', badge: 'dept-hem', dept: 'Hematology', name: 'Platelet Count', unit: '/µL', ref: '150,000 - 450,000 /µL', low: 20000, high: 1000000, action: 'Low: Spontaneous hemorrhage risk; check PBS for EDTA satellitism. High: Thrombosis risk.' },
+      { cat: 'hem', badge: 'dept-hem', dept: 'Hematology', name: 'Total Leukocyte Count (TLC)', unit: '/µL', ref: '4,000 - 11,000 /µL', low: 1500, high: 50000, action: 'Low: Neutropenic sepsis risk. High: Blast crisis or leukemoid reaction; urgent smear review.' },
+      { cat: 'hem', badge: 'dept-hem', dept: 'Hematology', name: 'Absolute Neutrophil Count (ANC)', unit: '/µL', ref: '1,500 - 8,000 /µL', low: 500, high: null, action: 'Agranulocytosis. Patient requires reverse isolation and empiric broad-spectrum antibiotic coverage.' },
+
+      // Coagulation
+      { cat: 'coag', badge: 'dept-coag', dept: 'Coagulation', name: 'INR (Prothrombin Time)', unit: '', ref: '0.8 - 1.2', low: null, high: 4.5, action: 'Critical bleeding risk. Immediate clinical review for Warfarin reversal (Vitamin K / FFP).' },
+      { cat: 'coag', badge: 'dept-coag', dept: 'Coagulation', name: 'aPTT', unit: 'sec', ref: '25 - 35 seconds', low: null, high: 80, action: 'Critical heparin overdose or severe coagulopathy. Exclude heparin line contamination.' },
+      { cat: 'coag', badge: 'dept-coag', dept: 'Coagulation', name: 'Plasma Fibrinogen', unit: 'mg/dL', ref: '200 - 400 mg/dL', low: 100, high: null, action: 'Disseminated Intravascular Coagulation (DIC) or severe hyperfibrinolysis. Cryoprecipitate review.' },
+
+      // Blood Gas (ABG)
+      { cat: 'abg', badge: 'dept-abg', dept: 'Blood Gas', name: 'Arterial Blood pH', unit: '', ref: '7.35 - 7.45', low: 7.20, high: 7.60, action: 'Severe uncompensated acidemia or alkalemia. Immediate ventilatory or bicarbonate review.' },
+      { cat: 'abg', badge: 'dept-abg', dept: 'Blood Gas', name: 'pCO₂ (Arterial)', unit: 'mmHg', ref: '35 - 45 mmHg', low: 20, high: 65, action: 'Respiratory failure or severe hypercapnic coma (CO₂ narcosis). Rapid ICU intervention.' },
+      { cat: 'abg', badge: 'dept-abg', dept: 'Blood Gas', name: 'pO₂ (Arterial)', unit: 'mmHg', ref: '80 - 100 mmHg', low: 50, high: null, action: 'Severe life-threatening hypoxemia. Immediate high-flow oxygen or intubation review.' },
+      { cat: 'abg', badge: 'dept-abg', dept: 'Blood Gas', name: 'Serum Bicarbonate (HCO₃⁻)', unit: 'mEq/L', ref: '22 - 26 mEq/L', low: 10, high: 40, action: 'Severe metabolic acidosis (DKA, lactic acidosis, renal failure) or severe metabolic alkalosis.' },
+
+      // Cardiac & Sepsis
+      { cat: 'cardiac', badge: 'dept-cardiac', dept: 'Cardiac/Sepsis', name: 'Troponin I (hs-cTnI)', unit: 'ng/mL', ref: '< 0.04 ng/mL', low: null, high: 0.4, action: 'High suspicion of acute myocardial infarction (AMI/STEMI). Notify cardiology/ED immediately.' },
+      { cat: 'cardiac', badge: 'dept-cardiac', dept: 'Cardiac/Sepsis', name: 'Arterial / Plasma Lactate', unit: 'mmol/L', ref: '0.5 - 2.2 mmol/L', low: null, high: 4.0, action: 'Severe tissue hypoperfusion / septic shock marker. Initiate immediate sepsis bundle review.' }
+    ];
+
+    const CALL_LOG_KEY = 'mdpl_critical_call_log_v1';
     let activeCategory = 'all';
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      setTimeout(() => t.classList.remove('show'), 2600);
+    }
+
+    function fmtLimit(val, unit, prefix) {
+      if (val === null) return '--';
+      const formatted = val >= 1000 ? val.toLocaleString('en-IN') : val;
+      return `${prefix} ${formatted}${unit ? ' ' + unit : ''}`;
+    }
+
+    function renderAlertTable() {
+      const tbody = document.getElementById('panicTableBody');
+      const query = document.getElementById('panicSearch').value.trim().toLowerCase();
+      tbody.innerHTML = '';
+
+      const filtered = ALERTS.filter(item => {
+        const catOk = activeCategory === 'all' || item.cat === activeCategory;
+        const textOk = !query || [item.dept, item.name, item.ref, item.action].join(' ').toLowerCase().includes(query);
+        return catOk && textOk;
+      });
+
+      filtered.forEach(item => {
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td><span class="dept-badge ${item.badge}">${item.dept}</span></td>
+          <td><strong>${item.name}</strong></td>
+          <td>${item.ref}</td>
+          <td class="${item.low !== null ? 'panic-low' : ''}">${fmtLimit(item.low, item.unit, '&lt;')}</td>
+          <td class="${item.high !== null ? 'panic-high' : ''}">${fmtLimit(item.high, item.unit, '&gt;')}</td>
+          <td class="clinical-action">${item.action}</td>
+        `;
+        tbody.appendChild(tr);
+      });
+
+      document.getElementById('alertCount').textContent = `${filtered.length} of ${ALERTS.length} alerts`;
+      document.getElementById('panicEmpty').style.display = filtered.length === 0 ? 'block' : 'none';
+    }
 
     function setCategory(cat, btn) {
       activeCategory = cat;
       document.querySelectorAll('.cat-btn').forEach(b => b.classList.remove('active'));
       btn.classList.add('active');
-      filterAlerts();
+      renderAlertTable();
     }
 
-    function filterAlerts() {
-      const query = document.getElementById('panicSearch').value.toLowerCase();
-      const rows = document.querySelectorAll('#panicTableBody tr');
-
-      rows.forEach(row => {
-        const text = row.textContent.toLowerCase();
-        const rowCat = row.getAttribute('data-cat');
-        const matchesCategory = (activeCategory === 'all' || rowCat === activeCategory);
-        const matchesSearch = text.includes(query);
-
-        if (matchesCategory && matchesSearch) {
-          row.style.display = '';
-        } else {
-          row.style.display = 'none';
-        }
+    function populateChecker() {
+      const sel = document.getElementById('checkAnalyte');
+      ALERTS.forEach((a, i) => {
+        const opt = document.createElement('option');
+        opt.value = i;
+        opt.textContent = `${a.name}${a.unit ? ' (' + a.unit + ')' : ''}`;
+        sel.appendChild(opt);
       });
     }
+
+    function checkPanicValue() {
+      const idx = parseInt(document.getElementById('checkAnalyte').value, 10);
+      const val = parseFloat(document.getElementById('checkValue').value);
+      const out = document.getElementById('panicCheckResult');
+      const a = ALERTS[idx];
+
+      if (isNaN(val)) {
+        out.className = 'inline-result';
+        out.textContent = 'Pick an analyte and type a result to evaluate instantly.';
+        return;
+      }
+
+      if (a.low !== null && val < a.low) {
+        out.className = 'inline-result status-crit-box';
+        out.innerHTML = `<strong style="color:#60a5fa;"><i class="fa-solid fa-bell"></i> CRITICAL LOW ALERT</strong> — ${a.name}: <strong>${val} ${a.unit}</strong> (limit &lt; ${a.low}).<br>${a.action}`;
+        document.getElementById('logAnalyteVal').value = `${a.name} ${val} ${a.unit} (LOW)`.trim();
+      } else if (a.high !== null && val > a.high) {
+        out.className = 'inline-result status-crit-box';
+        out.innerHTML = `<strong style="color:#f87171;"><i class="fa-solid fa-bell"></i> CRITICAL HIGH ALERT</strong> — ${a.name}: <strong>${val} ${a.unit}</strong> (limit &gt; ${a.high}).<br>${a.action}`;
+        document.getElementById('logAnalyteVal').value = `${a.name} ${val} ${a.unit} (HIGH)`.trim();
+      } else {
+        out.className = 'inline-result status-ok';
+        out.innerHTML = `<strong style="color:#34d399;"><i class="fa-solid fa-circle-check"></i> Outside Panic Limits</strong> — ${val} ${a.unit} does not breach statutory critical cutoffs (Ref: ${a.ref}).`;
+      }
+    }
+
+    function getCallLog() {
+      try { return JSON.parse(localStorage.getItem(CALL_LOG_KEY) || '[]'); }
+      catch (e) { return []; }
+    }
+
+    function saveCallLog(list) {
+      try { localStorage.setItem(CALL_LOG_KEY, JSON.stringify(list)); }
+      catch (e) { /* ignore */ }
+    }
+
+    function renderCallLog() {
+      const tbody = document.getElementById('callLogBody');
+      const list = getCallLog();
+      tbody.innerHTML = '';
+
+      if (!list.length) {
+        tbody.innerHTML = '<tr><td colspan="6" class="empty-state">No critical verbal alerts logged in this browser yet.</td></tr>';
+        return;
+      }
+
+      list.forEach((entry, idx) => {
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td style="font-size:0.82rem; color: var(--text-muted);">${entry.time}</td>
+          <td><strong>${escapeHtml(entry.sampleId)}</strong></td>
+          <td class="panic-high">${escapeHtml(entry.analyteVal)}</td>
+          <td>${escapeHtml(entry.clinician)}</td>
+          <td>${entry.readBack ? '<span class="rule-badge badge-pass">Confirmed</span>' : '<span class="rule-badge badge-warn">Pending</span>'}</td>
+          <td><button type="button" class="btn-icon-sm" onclick="deleteCallLog(${idx})" title="Remove entry"><i class="fa-solid fa-trash-can"></i></button></td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
+    }
+
+    function addCallLog() {
+      const sampleId = document.getElementById('logSampleId').value.trim();
+      const analyteVal = document.getElementById('logAnalyteVal').value.trim();
+      const clinician = document.getElementById('logClinician').value.trim();
+      const readBack = document.getElementById('logReadBack').checked;
+
+      if (!sampleId || !analyteVal || !clinician) {
+        showToast('Fill Sample ID, Test & Value, and Clinician.');
+        return;
+      }
+
+      const time = new Date().toLocaleString('en-IN', {
+        day: '2-digit', month: 'short', year: 'numeric',
+        hour: '2-digit', minute: '2-digit', hour12: false
+      });
+
+      const list = getCallLog();
+      list.unshift({ time, sampleId, analyteVal, clinician, readBack });
+      saveCallLog(list);
+      renderCallLog();
+
+      const stamp = `CRITICAL ALERT INFORMED | ID: ${sampleId} | ${analyteVal} | To: ${clinician} | Time: ${time} | Read-Back: ${readBack ? 'YES' : 'PENDING'}`;
+      if (navigator.clipboard) {
+        navigator.clipboard.writeText(stamp).then(() => showToast('Logged & LIMS stamp copied!')).catch(() => showToast('Call logged locally!'));
+      } else {
+        showToast('Call logged locally!');
+      }
+
+      document.getElementById('logSampleId').value = '';
+      document.getElementById('logAnalyteVal').value = '';
+      document.getElementById('logClinician').value = '';
+    }
+
+    function deleteCallLog(idx) {
+      const list = getCallLog();
+      list.splice(idx, 1);
+      saveCallLog(list);
+      renderCallLog();
+    }
+
+    function clearCallLog() {
+      if (!getCallLog().length) return;
+      if (!confirm('Clear all locally saved critical alert call entries?')) return;
+      saveCallLog([]);
+      renderCallLog();
+    }
+
+    function exportCallLogCSV() {
+      const list = getCallLog();
+      if (!list.length) { showToast('No call log entries to export.'); return; }
+      const lines = ['Timestamp,Sample ID,Test & Value,Notified Clinician,Read-Back'];
+      list.forEach(e => {
+        lines.push(`"${e.time}","${e.sampleId.replace(/"/g, '""')}","${e.analyteVal.replace(/"/g, '""')}","${e.clinician.replace(/"/g, '""')}",${e.readBack ? 'YES' : 'PENDING'}`);
+      });
+      const blob = new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `Critical_Call_Log_${new Date().toISOString().slice(0, 10)}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    const searchInput = document.getElementById('panicSearch');
+    const searchWrap = document.getElementById('panicSearchWrap');
+    searchInput.addEventListener('input', () => {
+      searchWrap.classList.toggle('has-value', searchInput.value.length > 0);
+      renderAlertTable();
+    });
+    document.getElementById('clearPanicSearch').addEventListener('click', () => {
+      searchInput.value = '';
+      searchWrap.classList.remove('has-value');
+      searchInput.focus();
+      renderAlertTable();
+    });
+
+    window.addEventListener('DOMContentLoaded', () => {
+      populateChecker();
+      renderAlertTable();
+      renderCallLog();
+    });
   </script>
 </body>
 </html>

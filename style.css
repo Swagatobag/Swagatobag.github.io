@@ -2077,3 +2077,634 @@ tr:last-child td {
     border-bottom: 1px solid #cbd5e1 !important;
   }
 }
+
+/* 20. Extended Clinical Portal Components (Upgraded Modules)
+   -------------------------------------------------------------------------- */
+
+/* Utility Buttons & Inline Action Groups */
+.btn-secondary {
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid var(--card-border);
+  color: var(--text-main);
+  padding: 0.5rem 0.95rem;
+  border-radius: 10px;
+  font-size: 0.83rem;
+  font-weight: 600;
+  cursor: pointer;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  white-space: nowrap;
+  transition: background-color var(--transition-fast), border-color var(--transition-fast), color var(--transition-fast), transform var(--transition-fast);
+}
+
+.btn-secondary:hover {
+  background: rgba(0, 242, 254, 0.12);
+  border-color: var(--card-border-hover);
+  color: var(--accent-cyan);
+  transform: translateY(-1px);
+}
+
+.btn-danger-ghost {
+  background: rgba(244, 63, 94, 0.08);
+  border: 1px solid rgba(244, 63, 94, 0.28);
+  color: #fda4af;
+}
+
+.btn-danger-ghost:hover {
+  background: rgba(244, 63, 94, 0.2);
+  border-color: rgba(244, 63, 94, 0.5);
+  color: #ffe4e6;
+}
+
+.btn-icon-sm {
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid var(--card-border);
+  color: var(--text-muted);
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background-color var(--transition-fast), color var(--transition-fast), border-color var(--transition-fast);
+}
+
+.btn-icon-sm:hover {
+  background: rgba(244, 63, 94, 0.16);
+  border-color: rgba(244, 63, 94, 0.4);
+  color: #fda4af;
+}
+
+.toolbar-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.toolbar-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.55rem;
+}
+
+.section-heading-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 1.25rem;
+}
+
+.section-heading-row .section-title {
+  margin-bottom: 0;
+}
+
+/* Metric / KPI Mini Strip (QC Matrix & Checklists) */
+.kpi-strip {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 0.9rem;
+}
+
+.kpi-tile {
+  background: var(--card-bg);
+  border: 1px solid var(--card-border);
+  border-radius: 16px;
+  padding: 1.05rem 1.15rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+}
+
+.kpi-tile .kpi-label {
+  font-size: 0.74rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--text-muted);
+  font-weight: 600;
+}
+
+.kpi-tile .kpi-val {
+  font-family: var(--font-display);
+  font-size: 1.45rem;
+  font-weight: 700;
+  color: var(--accent-cyan);
+  font-variant-numeric: tabular-nums;
+}
+
+.kpi-tile .kpi-sub {
+  font-size: 0.76rem;
+  color: var(--text-muted);
+}
+
+.kpi-good { color: #34d399 !important; }
+.kpi-warn { color: #fbbf24 !important; }
+.kpi-bad  { color: #fda4af !important; }
+
+/* Verdict / Alert Status Banner (QC Matrix) */
+.verdict-banner {
+  border-radius: 16px;
+  padding: 1.1rem 1.35rem;
+  border: 1px solid rgba(16, 185, 129, 0.35);
+  background: rgba(16, 185, 129, 0.09);
+  display: flex;
+  align-items: flex-start;
+  gap: 0.9rem;
+}
+
+.verdict-banner i {
+  font-size: 1.35rem;
+  margin-top: 0.1rem;
+  color: #34d399;
+  flex-shrink: 0;
+}
+
+.verdict-banner.warn {
+  border-color: rgba(245, 158, 11, 0.42);
+  background: rgba(245, 158, 11, 0.09);
+}
+
+.verdict-banner.warn i {
+  color: #fbbf24;
+}
+
+.verdict-banner.reject {
+  border-color: rgba(244, 63, 94, 0.5);
+  background: rgba(244, 63, 94, 0.1);
+}
+
+.verdict-banner.reject i {
+  color: #f87171;
+}
+
+.verdict-title {
+  font-family: var(--font-display);
+  font-size: 1.02rem;
+  font-weight: 700;
+  color: #fff;
+  margin-bottom: 0.2rem;
+}
+
+.verdict-text {
+  font-size: 0.85rem;
+  color: var(--text-secondary);
+  line-height: 1.48;
+}
+
+/* Interactive Checklist & Progress Bar (Analyzers & Safety SOP) */
+.progress-summary {
+  background: var(--card-bg);
+  border: 1px solid var(--card-border);
+  border-radius: 16px;
+  padding: 1.15rem 1.35rem;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.progress-track-wrap {
+  flex: 1 1 240px;
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+
+.progress-meta {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+  font-variant-numeric: tabular-nums;
+}
+
+.progress-track {
+  width: 100%;
+  height: 8px;
+  border-radius: var(--radius-pill);
+  background: rgba(255, 255, 255, 0.07);
+  overflow: hidden;
+}
+
+.progress-fill {
+  height: 100%;
+  width: 0%;
+  border-radius: var(--radius-pill);
+  background: var(--accent-gradient);
+  transition: width 0.3s var(--ease-out);
+}
+
+.progress-fill.complete {
+  background: linear-gradient(90deg, #10b981 0%, #34d399 100%);
+}
+
+.checklist {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  margin-top: 0.55rem;
+}
+
+.check-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.6rem;
+  font-size: 0.84rem;
+  color: var(--text-secondary);
+  cursor: pointer;
+  padding: 0.35rem 0.45rem;
+  border-radius: 8px;
+  transition: background-color var(--transition-fast);
+}
+
+.check-item:hover {
+  background: rgba(255, 255, 255, 0.04);
+}
+
+.check-item input[type="checkbox"] {
+  accent-color: var(--accent-emerald);
+  width: 16px;
+  height: 16px;
+  margin-top: 0.14rem;
+  flex-shrink: 0;
+  cursor: pointer;
+}
+
+.check-item.done span {
+  color: var(--text-muted);
+  text-decoration: line-through;
+}
+
+.freq-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.18rem 0.58rem;
+  border-radius: var(--radius-pill);
+  font-size: 0.71rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  background: var(--tint-cyan);
+  color: var(--accent-cyan);
+  margin-top: 0.35rem;
+}
+
+/* Native Details / Accordion (Troubleshooting Guides) */
+details.sop-accordion {
+  border-top: 1px solid var(--card-border);
+  padding-top: 0.75rem;
+}
+
+details.sop-accordion summary {
+  list-style: none;
+  cursor: pointer;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  transition: color var(--transition-fast);
+}
+
+details.sop-accordion summary::-webkit-details-marker {
+  display: none;
+}
+
+details.sop-accordion summary:hover {
+  color: var(--accent-cyan);
+}
+
+details.sop-accordion summary::after {
+  content: '\f078';
+  font-family: 'Font Awesome 6 Free';
+  font-weight: 900;
+  font-size: 0.72rem;
+  transition: transform var(--transition-fast);
+}
+
+details.sop-accordion[open] summary::after {
+  transform: rotate(180deg);
+}
+
+.troubleshoot-list {
+  margin-top: 0.65rem;
+  padding-left: 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.42rem;
+  font-size: 0.82rem;
+  color: var(--text-muted);
+  line-height: 1.48;
+}
+
+.troubleshoot-list strong {
+  color: var(--text-main);
+}
+
+/* Split Interactive Utility Cards (Safety SOP Dilution / Waste Lookup / Alert Checker) */
+.utility-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  gap: 1.5rem;
+}
+
+.utility-card {
+  background: var(--card-bg);
+  border: 1px solid var(--card-border);
+  border-radius: 20px;
+  padding: 1.65rem;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  box-shadow: var(--shadow-card);
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.utility-card h3 {
+  font-family: var(--font-display);
+  font-size: 1.15rem;
+  color: #fff;
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+}
+
+.utility-card h3 i {
+  color: var(--accent-cyan);
+}
+
+.utility-card p.helper {
+  font-size: 0.85rem;
+  color: var(--text-muted);
+  line-height: 1.5;
+}
+
+.inline-result {
+  padding: 0.95rem 1.05rem;
+  border-radius: var(--radius-md);
+  background: rgba(255, 255, 255, 0.035);
+  border: 1px solid var(--card-border);
+  font-size: 0.88rem;
+  color: var(--text-secondary);
+  line-height: 1.52;
+}
+
+.inline-result strong {
+  color: #fff;
+}
+
+.inline-result.status-ok {
+  border-color: rgba(16, 185, 129, 0.4);
+  background: rgba(16, 185, 129, 0.08);
+}
+
+.inline-result.status-warn-box {
+  border-color: rgba(245, 158, 11, 0.45);
+  background: rgba(245, 158, 11, 0.08);
+}
+
+.inline-result.status-crit-box {
+  border-color: rgba(244, 63, 94, 0.5);
+  background: rgba(244, 63, 94, 0.09);
+}
+
+/* Order of Draw Tube Swatches */
+.draw-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+@media (max-width: 900px) {
+  .draw-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 560px) {
+  .draw-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.tube-card {
+  background: var(--card-bg);
+  border: 1px solid var(--card-border);
+  border-radius: 16px;
+  padding: 1.25rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  position: relative;
+  overflow: hidden;
+}
+
+.tube-card::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 5px;
+  background: var(--tube-color, var(--accent-cyan));
+}
+
+.tube-step {
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--text-muted);
+}
+
+.tube-card h4 {
+  font-family: var(--font-display);
+  font-size: 1rem;
+  color: #fff;
+}
+
+.tube-card p {
+  font-size: 0.82rem;
+  color: var(--text-secondary);
+  line-height: 1.45;
+}
+
+.tube-meta {
+  margin-top: auto;
+  padding-top: 0.55rem;
+  border-top: 1px solid var(--card-border);
+  font-size: 0.75rem;
+  color: var(--accent-cyan);
+  font-weight: 600;
+}
+
+/* BMW Meta Tag */
+.bmw-meta {
+  font-size: 0.77rem;
+  color: var(--text-muted);
+  margin-top: 0.6rem;
+}
+
+/* Extra Department Badge for Cardiac / Sepsis */
+.dept-cardiac {
+  background: var(--tint-rose);
+  color: #fda4af;
+}
+
+/* Clear button inside search box */
+.search-clear {
+  position: absolute;
+  right: 0.6rem;
+  top: 50%;
+  transform: translateY(-50%);
+  background: transparent;
+  border: none;
+  color: var(--text-muted);
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  cursor: pointer;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  transition: color var(--transition-fast), background-color var(--transition-fast);
+}
+
+.search-clear:hover {
+  color: #fff;
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.search-box.has-value .search-clear {
+  display: flex;
+}
+
+.search-box input {
+  padding-right: 2.3rem;
+}
+
+.result-count {
+  font-size: 0.82rem;
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.empty-state {
+  text-align: center;
+  padding: 2rem 1rem;
+  color: var(--text-muted);
+  font-size: 0.9rem;
+}
+
+/* Competency & Copy Toast (Credentials) */
+.cred-meta-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  font-size: 0.82rem;
+  color: var(--text-muted);
+  margin-top: auto;
+  padding-top: 0.7rem;
+  border-top: 1px solid var(--card-border);
+}
+
+.cred-meta-list li {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.cred-meta-list i {
+  color: var(--accent-cyan);
+  width: 14px;
+  text-align: center;
+}
+
+.contact-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.75rem;
+}
+
+.toast {
+  position: fixed;
+  bottom: 1.5rem;
+  left: 50%;
+  transform: translateX(-50%) translateY(16px);
+  background: rgba(16, 185, 129, 0.95);
+  color: #04130d;
+  font-weight: 700;
+  font-size: 0.85rem;
+  padding: 0.65rem 1.2rem;
+  border-radius: var(--radius-pill);
+  box-shadow: 0 12px 28px -8px rgba(0, 0, 0, 0.6);
+  opacity: 0;
+  pointer-events: none;
+  z-index: 99999;
+  transition: opacity 0.25s ease, transform 0.25s var(--ease-out);
+}
+
+.toast.show {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+
+/* Print adjustments for newly added elements */
+@media print {
+  .toolbar-actions,
+  .search-clear,
+  .btn-icon-sm,
+  .btn-secondary,
+  .toast,
+  .progress-summary button,
+  .utility-card form,
+  .utility-card button {
+    display: none !important;
+  }
+
+  .kpi-tile,
+  .verdict-banner,
+  .progress-summary,
+  .utility-card,
+  .tube-card {
+    background: #fff !important;
+    color: #111827 !important;
+    border: 1px solid #cbd5e1 !important;
+    box-shadow: none !important;
+    break-inside: avoid;
+  }
+
+  .kpi-tile .kpi-val,
+  .verdict-title,
+  .tube-card h4,
+  .utility-card h3 {
+    color: #111827 !important;
+  }
+
+  details.sop-accordion {
+    display: block;
+  }
+}
+
+@media (max-width: 768px) {
+  .utility-grid {
+    grid-template-columns: 1fr;
+  }
+}

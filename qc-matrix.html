@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Interactive Levey-Jennings QC matrix with Westgard multi-rule evaluation, Sigma metrics, Bias%, CV%, and CSV audit export." />
   <title>Lab QC Matrix & Westgard Rules | Swagato Bag</title>
 
   <!-- Fonts & Icons -->
@@ -34,8 +35,11 @@
     </div>
     <div class="nav-actions">
       <a href="dashboard.html" class="nav-btn"><i class="fa-solid fa-calculator"></i> Calculators</a>
-      <a href="index.html" class="nav-btn"><i class="fa-solid fa-arrow-left"></i> Portfolio</a>
-      <button id="logoutBtn" class="nav-btn btn-logout"><i class="fa-solid fa-power-off"></i></button>
+      <a href="analyzers.html" class="nav-btn"><i class="fa-solid fa-microscope"></i> Analyzers</a>
+      <a href="safety-sop.html" class="nav-btn"><i class="fa-solid fa-shield-virus"></i> Safety SOP</a>
+      <a href="critical-alerts.html" class="nav-btn"><i class="fa-solid fa-triangle-exclamation"></i> Alerts</a>
+      <a href="index.html" class="nav-btn"><i class="fa-solid fa-house"></i> Home</a>
+      <button id="logoutBtn" class="nav-btn btn-logout" title="Sign Out"><i class="fa-solid fa-power-off"></i></button>
     </div>
   </header>
 
@@ -45,44 +49,95 @@
       <div class="panel-header">
         <h2><i class="fa-solid fa-sliders"></i> QC Target & Daily Run Setup</h2>
         <div class="preset-pills">
-          <button class="preset-btn" onclick="loadPreset('clean')">Clean Run (In-Control)</button>
-          <button class="preset-btn" onclick="loadPreset('random')">1-3s Random Outlier</button>
-          <button class="preset-btn" onclick="loadPreset('shift')">10-X Shift / Drift</button>
+          <button type="button" class="preset-btn" onclick="loadPreset('clean')">Clean Run</button>
+          <button type="button" class="preset-btn" onclick="loadPreset('random')">1₃ₛ Outlier</button>
+          <button type="button" class="preset-btn" onclick="loadPreset('twotwos')">2₂ₛ Bias</button>
+          <button type="button" class="preset-btn" onclick="loadPreset('range')">R₄ₛ Range</button>
+          <button type="button" class="preset-btn" onclick="loadPreset('shift')">10ₓ Shift</button>
         </div>
       </div>
 
       <div class="form-grid">
         <div class="form-group">
-          <label>Target Analyzer</label>
+          <label for="qcAnalyzer">Target Analyzer & Analyte</label>
           <select id="qcAnalyzer" onchange="onAnalyzerChange()">
-            <option value="BS240E_Glucose">Mindray BS240E - Serum Glucose</option>
-            <option value="D10_HbA1c">Bio-Rad D-10 - HbA1c Level 1</option>
-            <option value="H33s_Platelets">Bensphera H33s - Platelet Count</option>
+            <option value="BS240E_Glucose">Mindray BS240E — Serum Glucose (mg/dL)</option>
+            <option value="BS240E_Creatinine">Mindray BS240E — Creatinine (mg/dL)</option>
+            <option value="CL900i_TSH">Mindray CL900i — TSH (µIU/mL)</option>
+            <option value="D10_HbA1c">Bio-Rad D-10 — HbA1c Level 1 (%)</option>
+            <option value="H33s_Platelets">Bensphera H33s — Platelets (×10³/µL)</option>
+            <option value="EM200_Urea">Erba EM200 — Blood Urea (mg/dL)</option>
           </select>
         </div>
         <div class="form-group">
-          <label>Target Mean (x̄)</label>
-          <input type="number" id="targetMean" step="0.1" value="100.0" />
+          <label for="targetMean">Target Mean (x̄)</label>
+          <input type="number" id="targetMean" step="0.01" value="100.0" oninput="onTargetChange()" />
         </div>
         <div class="form-group">
-          <label>Target Standard Dev (1 SD)</label>
-          <input type="number" id="targetSD" step="0.01" value="4.0" />
+          <label for="targetSD">Target 1 SD</label>
+          <input type="number" id="targetSD" step="0.01" min="0.001" value="4.0" oninput="onTargetChange()" />
         </div>
         <div class="form-group">
-          <label>Add Today's Run Value</label>
-          <input type="number" id="newRunValue" step="0.1" placeholder="e.g. 102.5" />
+          <label for="targetTEa">Allowable TEa (%)</label>
+          <input type="number" id="targetTEa" step="0.1" min="0.1" value="10.0" oninput="onTargetChange()" />
         </div>
         <div class="form-group">
-          <button class="action-btn" onclick="addManualRun()"><i class="fa-solid fa-plus"></i> Log Run</button>
+          <label for="newRunValue">Add Run Value (Enter)</label>
+          <input type="number" id="newRunValue" step="0.01" placeholder="e.g. 102.5" />
         </div>
+        <div class="form-group">
+          <button type="button" class="action-btn" onclick="addManualRun()"><i class="fa-solid fa-plus"></i> Log Run</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Live Overall Verdict & Corrective Action -->
+    <div id="verdictBanner" class="verdict-banner" role="status" aria-live="polite">
+      <i id="verdictIcon" class="fa-solid fa-circle-check"></i>
+      <div>
+        <div id="verdictTitle" class="verdict-title">QC Status: In Control — Accept & Release Reports</div>
+        <div id="verdictText" class="verdict-text">All 6 Westgard multi-rules pass on the current run sequence. Continue routine patient testing.</div>
+      </div>
+    </div>
+
+    <!-- Live Statistical KPI Strip -->
+    <div class="kpi-strip">
+      <div class="kpi-tile">
+        <span class="kpi-label">Observed Mean</span>
+        <span class="kpi-val" id="statObsMean">—</span>
+        <span class="kpi-sub" id="statRunCount">0 runs logged</span>
+      </div>
+      <div class="kpi-tile">
+        <span class="kpi-label">Observed SD</span>
+        <span class="kpi-val" id="statObsSD">—</span>
+        <span class="kpi-sub">Sample std. deviation</span>
+      </div>
+      <div class="kpi-tile">
+        <span class="kpi-label">Observed CV%</span>
+        <span class="kpi-val" id="statCV">—</span>
+        <span class="kpi-sub" id="statTargetCV">Target CV%: —</span>
+      </div>
+      <div class="kpi-tile">
+        <span class="kpi-label">Bias %</span>
+        <span class="kpi-val" id="statBias">—</span>
+        <span class="kpi-sub">((Obs x̄ − Target) / Target)</span>
+      </div>
+      <div class="kpi-tile">
+        <span class="kpi-label">Sigma Metric (σ)</span>
+        <span class="kpi-val" id="statSigma">—</span>
+        <span class="kpi-sub" id="statSigmaGrade">TEa-based rating</span>
       </div>
     </div>
 
     <!-- Levey-Jennings Chart Display -->
     <div class="chart-card">
-      <div class="panel-header" style="border:none; margin-bottom: 0.5rem; padding-bottom: 0;">
-        <h2><i class="fa-solid fa-wave-square"></i> Levey-Jennings Control Chart (20 Runs)</h2>
-        <span id="cvDisplay" style="font-size: 0.85rem; color: var(--accent-cyan); font-weight: 600;">CV%: 4.0%</span>
+      <div class="panel-header" style="border:none; margin-bottom: 0.75rem; padding-bottom: 0;">
+        <h2><i class="fa-solid fa-wave-square"></i> Levey-Jennings Control Chart</h2>
+        <div class="toolbar-actions">
+          <button type="button" class="btn-secondary" onclick="undoLastRun()"><i class="fa-solid fa-rotate-left"></i> Undo Last</button>
+          <button type="button" class="btn-secondary" onclick="exportCSV()"><i class="fa-solid fa-file-csv"></i> Export CSV</button>
+          <button type="button" class="btn-secondary" onclick="window.print()"><i class="fa-solid fa-print"></i> Print</button>
+        </div>
       </div>
       <div class="chart-wrapper">
         <canvas id="ljChart"></canvas>
@@ -90,80 +145,79 @@
     </div>
 
     <!-- Westgard Multi-Rule Evaluation Results -->
-    <div>
-      <h2 style="font-family: 'Space Grotesk', sans-serif; font-size: 1.3rem; margin-bottom: 1rem; color: #fff;">
-        <i class="fa-solid fa-shield-halved" style="color: var(--accent-cyan);"></i> Westgard Multi-Rule Evaluation
+    <section>
+      <h2 class="section-title">
+        <i class="fa-solid fa-shield-halved"></i> Westgard Multi-Rule Evaluation
       </h2>
       <div class="rule-status-grid">
-        <!-- 1_2s Rule -->
         <div class="rule-card" id="ruleCard_1_2s">
           <div class="rule-top">
             <span class="rule-name">1₂ₛ Warning Rule</span>
             <span class="rule-badge badge-pass" id="badge_1_2s">Pass</span>
           </div>
-          <p class="rule-desc">One control observation exceeding ±2SD. Initiates systematic inspection of other rules (Warning flag, do not reject immediately).</p>
+          <p class="rule-desc">One control observation exceeding ±2SD. Initiates systematic inspection of other rules (warning flag, do not reject immediately).</p>
         </div>
 
-        <!-- 1_3s Rule -->
         <div class="rule-card" id="ruleCard_1_3s">
           <div class="rule-top">
             <span class="rule-name">1₃ₛ Random Rejection</span>
             <span class="rule-badge badge-pass" id="badge_1_3s">Pass</span>
           </div>
-          <p class="rule-desc">One control observation exceeding ±3SD. Flags unacceptable random error; run must be rejected and recalibrated.</p>
+          <p class="rule-desc">One control observation exceeding ±3SD. Flags unacceptable random error; run must be rejected and root cause checked.</p>
         </div>
 
-        <!-- 2_2s Rule -->
         <div class="rule-card" id="ruleCard_2_2s">
           <div class="rule-top">
             <span class="rule-name">2₂ₛ Systematic Rejection</span>
             <span class="rule-badge badge-pass" id="badge_2_2s">Pass</span>
           </div>
-          <p class="rule-desc">Two consecutive control values exceeding +2SD or -2SD. Indicates systematic bias or reagent deterioration.</p>
+          <p class="rule-desc">Two consecutive control values exceeding +2SD or −2SD. Indicates systematic bias or reagent deterioration.</p>
         </div>
 
-        <!-- R_4s Rule -->
         <div class="rule-card" id="ruleCard_R_4s">
           <div class="rule-top">
             <span class="rule-name">R₄ₛ Range Rejection</span>
             <span class="rule-badge badge-pass" id="badge_R_4s">Pass</span>
           </div>
-          <p class="rule-desc">One control exceeds +2SD and another exceeds -2SD in the same or consecutive runs (total span >= 4SD). Severe random error.</p>
+          <p class="rule-desc">One control exceeds +2SD and the adjacent run exceeds −2SD (total span ≥ 4SD). Indicates severe random error.</p>
         </div>
 
-        <!-- 4_1s Rule -->
         <div class="rule-card" id="ruleCard_4_1s">
           <div class="rule-top">
             <span class="rule-name">4₁ₛ Systematic Trend</span>
             <span class="rule-badge badge-pass" id="badge_4_1s">Pass</span>
           </div>
-          <p class="rule-desc">Four consecutive runs falling on the same side of ±1SD. Indicates emerging calibration slope drift.</p>
+          <p class="rule-desc">Four consecutive runs falling on the same side beyond ±1SD. Signals emerging calibration slope drift.</p>
         </div>
 
-        <!-- 10_x Rule -->
         <div class="rule-card" id="ruleCard_10_x">
           <div class="rule-top">
             <span class="rule-name">10ₓ Mean Shift</span>
             <span class="rule-badge badge-pass" id="badge_10_x">Pass</span>
           </div>
-          <p class="rule-desc">Ten consecutive control values falling strictly on one side of the target Mean (x̄). Confirms persistent systematic displacement.</p>
+          <p class="rule-desc">Ten consecutive control values strictly on one side of the target Mean (x̄). Confirms persistent systematic displacement.</p>
         </div>
       </div>
-    </div>
+    </section>
 
     <!-- Run History Table -->
     <div class="log-card">
-      <h3 style="font-family: 'Space Grotesk', sans-serif; font-size: 1.15rem; margin-bottom: 1rem; color: #fff;">
-        <i class="fa-solid fa-list-check" style="color: var(--accent-cyan);"></i> Consecutive Run Log & Z-Scores
-      </h3>
+      <div class="toolbar-row" style="margin-bottom: 1rem;">
+        <h3 style="font-family: var(--font-display); font-size: 1.15rem; color: #fff;">
+          <i class="fa-solid fa-list-check" style="color: var(--accent-cyan);"></i> Consecutive Run Log & Z-Scores
+        </h3>
+        <span style="font-size: 0.78rem; color: var(--text-muted);">Auto-saved per analyzer in browser storage (max 30 runs)</span>
+      </div>
       <table>
         <thead>
           <tr>
             <th>Run #</th>
+            <th>Timestamp</th>
             <th>Measured Value</th>
             <th>Z-Score (SD)</th>
-            <th>Deviation (Val - Mean)</th>
+            <th>Deviation (Val − x̄)</th>
             <th>Run Status</th>
+            <th>Remove</th>
           </tr>
         </thead>
         <tbody id="logTableBody"></tbody>
@@ -171,42 +225,119 @@
     </div>
   </main>
 
+  <footer>
+    &copy; Swagato Bag. Laboratory Incharge & Medical Technologist. Statistical QC Reference (ISO 15189).
+  </footer>
+
   <!-- QC MATRIX & CHART LOGIC -->
   <script>
-    let mean = 100.0;
-    let sd = 4.0;
-    let runData = [98.5, 101.2, 99.8, 102.1, 99.0, 103.4, 98.2, 100.5, 101.8, 99.4, 100.2, 102.7, 98.9, 101.5, 99.7, 100.8, 102.0, 99.2, 101.1, 100.6];
-    let ljChart = null;
+    const STORAGE_PREFIX = 'mdpl_qc_v2_';
+    const MAX_RUNS = 30;
 
     const analyzerProfiles = {
-      BS240E_Glucose: { mean: 100.0, sd: 4.0 },
-      D10_HbA1c: { mean: 5.6, sd: 0.15 },
-      H33s_Platelets: { mean: 220.0, sd: 9.0 }
+      BS240E_Glucose:    { label: 'Mindray BS240E - Glucose',    unit: 'mg/dL',  mean: 100.0, sd: 4.0,  tea: 10.0 },
+      BS240E_Creatinine: { label: 'Mindray BS240E - Creatinine', unit: 'mg/dL',  mean: 1.80,  sd: 0.08, tea: 15.0 },
+      CL900i_TSH:        { label: 'Mindray CL900i - TSH',        unit: 'µIU/mL', mean: 4.50,  sd: 0.22, tea: 20.0 },
+      D10_HbA1c:         { label: 'Bio-Rad D-10 - HbA1c L1',     unit: '%',      mean: 5.60,  sd: 0.15, tea: 6.0  },
+      H33s_Platelets:    { label: 'Bensphera H33s - Platelets',  unit: '×10³/µL',mean: 220.0, sd: 9.0,  tea: 25.0 },
+      EM200_Urea:        { label: 'Erba EM200 - Blood Urea',     unit: 'mg/dL',  mean: 40.0,  sd: 1.6,  tea: 9.0  }
     };
+
+    let currentKey = 'BS240E_Glucose';
+    let mean = 100.0;
+    let sd = 4.0;
+    let tea = 10.0;
+    let runs = []; // array of { val: number, ts: string }
+    let ljChart = null;
+
+    function nowStamp() {
+      const d = new Date();
+      return d.toLocaleDateString('en-IN', { day: '2-digit', month: 'short' }) + ' ' +
+             d.toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', hour12: false });
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_PREFIX + currentKey, JSON.stringify({ mean, sd, tea, runs }));
+      } catch (e) { /* storage unavailable */ }
+    }
+
+    function loadState(key) {
+      currentKey = key;
+      const profile = analyzerProfiles[key];
+      try {
+        const raw = localStorage.getItem(STORAGE_PREFIX + key);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          mean = parseFloat(parsed.mean) || profile.mean;
+          sd = Math.max(0.001, parseFloat(parsed.sd) || profile.sd);
+          tea = Math.max(0.1, parseFloat(parsed.tea) || profile.tea);
+          runs = Array.isArray(parsed.runs) && parsed.runs.length ? parsed.runs : buildPreset('clean', mean, sd);
+        } else {
+          mean = profile.mean;
+          sd = profile.sd;
+          tea = profile.tea;
+          runs = buildPreset('clean', mean, sd);
+        }
+      } catch (e) {
+        mean = profile.mean;
+        sd = profile.sd;
+        tea = profile.tea;
+        runs = buildPreset('clean', mean, sd);
+      }
+
+      document.getElementById('targetMean').value = mean;
+      document.getElementById('targetSD').value = sd;
+      document.getElementById('targetTEa').value = tea;
+    }
+
+    function buildPreset(type, m, s) {
+      const offsets = {
+        clean:   [-0.3, 0.5, -0.1, 0.7, -0.4, 0.2, -0.6, 0.4, 0.1, -0.2, 0.3, -0.5, 0.6, -0.1, 0.2, -0.3],
+        random:  [-0.2, 0.4, -0.1, 0.3, 0.5, -0.4, 0.2, -0.1, 0.3, -0.2, 0.1, 3.4],
+        twotwos: [-0.2, 0.3, -0.4, 0.1, -0.1, 0.5, 0.2, -0.3, 0.4, 2.3, 2.5],
+        range:   [-0.2, 0.3, 0.1, -0.4, 0.2, 0.5, -0.1, 0.4, 2.3, -2.2],
+        shift:   [-0.5, 0.2, -0.1, 1.2, 1.4, 1.3, 1.5, 0.8, 0.9, 1.1, 0.7, 1.0, 0.9, 1.2]
+      };
+      const list = offsets[type] || offsets.clean;
+      return list.map((z, idx) => ({
+        val: Number((m + z * s).toFixed(3)),
+        ts: `Day ${idx + 1}`
+      }));
+    }
 
     function onAnalyzerChange() {
       const selected = document.getElementById('qcAnalyzer').value;
-      const profile = analyzerProfiles[selected];
-      document.getElementById('targetMean').value = profile.mean;
-      document.getElementById('targetSD').value = profile.sd;
-      loadPreset('clean');
+      loadState(selected);
+      refreshQC();
+    }
+
+    function onTargetChange() {
+      const m = parseFloat(document.getElementById('targetMean').value);
+      const s = parseFloat(document.getElementById('targetSD').value);
+      const t = parseFloat(document.getElementById('targetTEa').value);
+      if (!isNaN(m) && !isNaN(s) && s > 0 && !isNaN(t) && t > 0) {
+        mean = m;
+        sd = s;
+        tea = t;
+        saveState();
+        refreshQC();
+      }
     }
 
     function initChart() {
       const ctx = document.getElementById('ljChart').getContext('2d');
-      const labels = runData.map((_, i) => `Run ${i + 1}`);
-
       ljChart = new Chart(ctx, {
         type: 'line',
         data: {
-          labels: labels,
+          labels: [],
           datasets: [{
             label: 'Observed Control Value',
-            data: runData,
+            data: [],
             borderColor: '#00f2fe',
-            backgroundColor: 'rgba(0, 242, 254, 0.15)',
+            backgroundColor: 'rgba(0, 242, 254, 0.14)',
             borderWidth: 2.5,
-            pointBackgroundColor: runData.map(v => getPointColor(v)),
+            pointBackgroundColor: [],
             pointBorderColor: '#fff',
             pointRadius: 5.5,
             pointHoverRadius: 8,
@@ -218,8 +349,6 @@
           maintainAspectRatio: false,
           scales: {
             y: {
-              min: mean - (3.8 * sd),
-              max: mean + (3.8 * sd),
               grid: { color: 'rgba(255, 255, 255, 0.05)' },
               ticks: { color: '#94a3b8' }
             },
@@ -232,13 +361,13 @@
             legend: { display: false },
             annotation: {
               annotations: {
-                plus3SD: { type: 'line', yMin: mean + 3*sd, yMax: mean + 3*sd, borderColor: '#f43f5e', borderWidth: 1.5, borderDash: [6, 4], label: { display: true, content: '+3 SD', color: '#f43f5e', position: 'end' } },
-                plus2SD: { type: 'line', yMin: mean + 2*sd, yMax: mean + 2*sd, borderColor: '#f59e0b', borderWidth: 1.5, borderDash: [4, 4], label: { display: true, content: '+2 SD', color: '#f59e0b', position: 'end' } },
-                plus1SD: { type: 'line', yMin: mean + 1*sd, yMax: mean + 1*sd, borderColor: 'rgba(16, 185, 129, 0.5)', borderWidth: 1, borderDash: [2, 2] },
-                targetMean: { type: 'line', yMin: mean, yMax: mean, borderColor: '#10b981', borderWidth: 2, label: { display: true, content: 'Mean (x̄)', color: '#10b981', position: 'start' } },
-                minus1SD: { type: 'line', yMin: mean - 1*sd, yMax: mean - 1*sd, borderColor: 'rgba(16, 185, 129, 0.5)', borderWidth: 1, borderDash: [2, 2] },
-                minus2SD: { type: 'line', yMin: mean - 2*sd, yMax: mean - 2*sd, borderColor: '#f59e0b', borderWidth: 1.5, borderDash: [4, 4], label: { display: true, content: '-2 SD', color: '#f59e0b', position: 'end' } },
-                minus3SD: { type: 'line', yMin: mean - 3*sd, yMax: mean - 3*sd, borderColor: '#f43f5e', borderWidth: 1.5, borderDash: [6, 4], label: { display: true, content: '-3 SD', color: '#f43f5e', position: 'end' } }
+                plus3SD:    { type: 'line', borderColor: '#f43f5e', borderWidth: 1.5, borderDash: [6, 4], label: { display: true, content: '+3 SD', color: '#f43f5e', position: 'end' } },
+                plus2SD:    { type: 'line', borderColor: '#f59e0b', borderWidth: 1.5, borderDash: [4, 4], label: { display: true, content: '+2 SD', color: '#f59e0b', position: 'end' } },
+                plus1SD:    { type: 'line', borderColor: 'rgba(16, 185, 129, 0.45)', borderWidth: 1, borderDash: [2, 2] },
+                targetMean: { type: 'line', borderColor: '#10b981', borderWidth: 2, label: { display: true, content: 'Mean (x̄)', color: '#10b981', position: 'start' } },
+                minus1SD:   { type: 'line', borderColor: 'rgba(16, 185, 129, 0.45)', borderWidth: 1, borderDash: [2, 2] },
+                minus2SD:   { type: 'line', borderColor: '#f59e0b', borderWidth: 1.5, borderDash: [4, 4], label: { display: true, content: '-2 SD', color: '#f59e0b', position: 'end' } },
+                minus3SD:   { type: 'line', borderColor: '#f43f5e', borderWidth: 1.5, borderDash: [6, 4], label: { display: true, content: '-3 SD', color: '#f43f5e', position: 'end' } }
               }
             }
           }
@@ -254,89 +383,135 @@
     }
 
     function refreshQC() {
-      mean = parseFloat(document.getElementById('targetMean').value);
-      sd = parseFloat(document.getElementById('targetSD').value);
-      const cv = ((sd / mean) * 100).toFixed(2);
-      document.getElementById('cvDisplay').textContent = `CV%: ${cv}%`;
+      const values = runs.map(r => r.val);
+      const profile = analyzerProfiles[currentKey];
 
-      ljChart.data.labels = runData.map((_, i) => `Run ${i + 1}`);
-      ljChart.data.datasets[0].data = runData;
-      ljChart.data.datasets[0].pointBackgroundColor = runData.map(v => getPointColor(v));
-      ljChart.options.scales.y.min = mean - (3.8 * sd);
-      ljChart.options.scales.y.max = mean + (3.8 * sd);
+      // Update chart bounds to fit outliers if beyond 3.8 SD
+      const maxAbsZ = values.length ? Math.max(3.8, ...values.map(v => Math.abs((v - mean) / sd) + 0.5)) : 3.8;
+      ljChart.data.labels = runs.map((_, i) => `R${i + 1}`);
+      ljChart.data.datasets[0].data = values;
+      ljChart.data.datasets[0].pointBackgroundColor = values.map(getPointColor);
+      ljChart.options.scales.y.min = mean - (maxAbsZ * sd);
+      ljChart.options.scales.y.max = mean + (maxAbsZ * sd);
 
       const a = ljChart.options.plugins.annotation.annotations;
-      a.plus3SD.yMin = a.plus3SD.yMax = mean + 3*sd;
-      a.plus2SD.yMin = a.plus2SD.yMax = mean + 2*sd;
-      a.plus1SD.yMin = a.plus1SD.yMax = mean + 1*sd;
+      a.plus3SD.yMin = a.plus3SD.yMax = mean + 3 * sd;
+      a.plus2SD.yMin = a.plus2SD.yMax = mean + 2 * sd;
+      a.plus1SD.yMin = a.plus1SD.yMax = mean + 1 * sd;
       a.targetMean.yMin = a.targetMean.yMax = mean;
-      a.minus1SD.yMin = a.minus1SD.yMax = mean - 1*sd;
-      a.minus2SD.yMin = a.minus2SD.yMax = mean - 2*sd;
-      a.minus3SD.yMin = a.minus3SD.yMax = mean - 3*sd;
-
+      a.minus1SD.yMin = a.minus1SD.yMax = mean - 1 * sd;
+      a.minus2SD.yMin = a.minus2SD.yMax = mean - 2 * sd;
+      a.minus3SD.yMin = a.minus3SD.yMax = mean - 3 * sd;
       ljChart.update();
-      evaluateWestgard();
+
+      updateStats(values, profile);
+      evaluateWestgard(values);
       renderLogTable();
     }
 
-    function evaluateWestgard() {
-      const n = runData.length;
-      const last = runData[n - 1];
-      const zLast = (last - mean) / sd;
+    function updateStats(values, profile) {
+      const n = values.length;
+      document.getElementById('statRunCount').textContent = `${n} run${n === 1 ? '' : 's'} logged`;
+      const targetCV = mean !== 0 ? ((sd / Math.abs(mean)) * 100) : 0;
+      document.getElementById('statTargetCV').textContent = `Target CV%: ${targetCV.toFixed(2)}%`;
 
-      // 1_2s Rule (Warning)
+      if (n === 0) {
+        ['statObsMean', 'statObsSD', 'statCV', 'statBias', 'statSigma'].forEach(id => {
+          document.getElementById(id).textContent = '—';
+        });
+        document.getElementById('statSigmaGrade').textContent = 'Log runs to calculate';
+        return;
+      }
+
+      const obsMean = values.reduce((acc, v) => acc + v, 0) / n;
+      const variance = n > 1 ? values.reduce((acc, v) => acc + Math.pow(v - obsMean, 2), 0) / (n - 1) : 0;
+      const obsSD = Math.sqrt(variance);
+      const obsCV = obsMean !== 0 ? (obsSD / Math.abs(obsMean)) * 100 : 0;
+      const biasPct = mean !== 0 ? ((obsMean - mean) / Math.abs(mean)) * 100 : 0;
+
+      document.getElementById('statObsMean').textContent = `${obsMean.toFixed(2)} ${profile.unit}`;
+      document.getElementById('statObsSD').textContent = obsSD.toFixed(2);
+      document.getElementById('statCV').textContent = `${obsCV.toFixed(2)}%`;
+      document.getElementById('statBias').textContent = `${biasPct >= 0 ? '+' : ''}${biasPct.toFixed(2)}%`;
+
+      const sigmaEl = document.getElementById('statSigma');
+      const gradeEl = document.getElementById('statSigmaGrade');
+      sigmaEl.classList.remove('kpi-good', 'kpi-warn', 'kpi-bad');
+
+      if (n >= 2 && obsCV > 0) {
+        const sigma = (tea - Math.abs(biasPct)) / obsCV;
+        sigmaEl.textContent = `${sigma.toFixed(2)} σ`;
+        if (sigma >= 6)      { sigmaEl.classList.add('kpi-good'); gradeEl.textContent = 'World-Class (≥6σ)'; }
+        else if (sigma >= 5) { sigmaEl.classList.add('kpi-good'); gradeEl.textContent = 'Excellent (5–6σ)'; }
+        else if (sigma >= 4) { sigmaEl.classList.add('kpi-good'); gradeEl.textContent = 'Good (4–5σ)'; }
+        else if (sigma >= 3) { sigmaEl.classList.add('kpi-warn'); gradeEl.textContent = 'Marginal (3–4σ)'; }
+        else                 { sigmaEl.classList.add('kpi-bad');  gradeEl.textContent = 'Poor (<3σ — review)'; }
+      } else {
+        sigmaEl.textContent = '—';
+        gradeEl.textContent = 'Need ≥ 2 varied runs';
+      }
+    }
+
+    function evaluateWestgard(values) {
+      const n = values.length;
+      const banner = document.getElementById('verdictBanner');
+      const icon = document.getElementById('verdictIcon');
+      const title = document.getElementById('verdictTitle');
+      const text = document.getElementById('verdictText');
+
+      if (n === 0) {
+        ['1_2s', '1_3s', '2_2s', 'R_4s', '4_1s', '10_x'].forEach(id => setRuleCard(id, false, false, 'Pass'));
+        banner.className = 'verdict-banner warn';
+        icon.className = 'fa-solid fa-circle-info';
+        title.textContent = 'No QC Runs Logged';
+        text.textContent = 'Add a control run value or load a preset to evaluate Westgard multi-rules.';
+        return;
+      }
+
+      const zLast = (values[n - 1] - mean) / sd;
       const is1_2s = Math.abs(zLast) > 2.0;
-      setRuleCard('1_2s', is1_2s, false, is1_2s ? "WARNING" : "Pass");
-
-      // 1_3s Rule (Random Rejection)
       const is1_3s = Math.abs(zLast) > 3.0;
-      setRuleCard('1_3s', is1_3s, true, is1_3s ? "REJECT" : "Pass");
+      const is2_2s = n >= 2 && ((zLast > 2 && (values[n - 2] - mean) / sd > 2) || (zLast < -2 && (values[n - 2] - mean) / sd < -2));
+      const isR_4s = n >= 2 && Math.abs(zLast - ((values[n - 2] - mean) / sd)) >= 4.0;
+      const is4_1s = n >= 4 && (values.slice(-4).every(v => (v - mean) / sd > 1.0) || values.slice(-4).every(v => (v - mean) / sd < -1.0));
+      const is10_x = n >= 10 && (values.slice(-10).every(v => v > mean) || values.slice(-10).every(v => v < mean));
 
-      // 2_2s Rule (Systematic Rejection)
-      let is2_2s = false;
-      if (n >= 2) {
-        const prev = runData[n - 2];
-        const zPrev = (prev - mean) / sd;
-        if ((zLast > 2 && zPrev > 2) || (zLast < -2 && zPrev < -2)) is2_2s = true;
-      }
-      setRuleCard('2_2s', is2_2s, true, is2_2s ? "REJECT" : "Pass");
+      setRuleCard('1_2s', is1_2s, false, is1_2s ? 'WARNING' : 'Pass');
+      setRuleCard('1_3s', is1_3s, true, is1_3s ? 'REJECT' : 'Pass');
+      setRuleCard('2_2s', is2_2s, true, is2_2s ? 'REJECT' : 'Pass');
+      setRuleCard('R_4s', isR_4s, true, isR_4s ? 'REJECT' : 'Pass');
+      setRuleCard('4_1s', is4_1s, true, is4_1s ? 'TREND REJECT' : 'Pass');
+      setRuleCard('10_x', is10_x, true, is10_x ? 'SHIFT DETECTED' : 'Pass');
 
-      // R_4s Rule (Range Rejection within last 2 runs)
-      let isR_4s = false;
-      if (n >= 2) {
-        const prev = runData[n - 2];
-        const zPrev = (prev - mean) / sd;
-        if (Math.abs(zLast - zPrev) >= 4.0) isR_4s = true;
-      }
-      setRuleCard('R_4s', isR_4s, true, isR_4s ? "REJECT" : "Pass");
+      const rejected = [];
+      if (is1_3s) rejected.push('1₃ₛ (random outlier — inspect bubbles, sample volume, fresh vial)');
+      if (is2_2s) rejected.push('2₂ₛ (systematic bias — verify calibrator, reagent stability, temp)');
+      if (isR_4s) rejected.push('R₄ₛ (large random range — check pipetting/probe alignment)');
+      if (is4_1s) rejected.push('4₁ₛ (drift trend — schedule recalibration & check lamp/electrode)');
+      if (is10_x) rejected.push('10ₓ (mean shift — review reagent lot change or calibration offset)');
 
-      // 4_1s Rule (Four consecutive runs > 1 SD on same side)
-      let is4_1s = false;
-      if (n >= 4) {
-        const last4 = runData.slice(-4).map(v => (v - mean) / sd);
-        const allPos = last4.every(z => z > 1.0);
-        const allNeg = last4.every(z => z < -1.0);
-        if (allPos || allNeg) is4_1s = true;
+      banner.classList.remove('warn', 'reject');
+      if (rejected.length > 0) {
+        banner.classList.add('reject');
+        icon.className = 'fa-solid fa-circle-xmark';
+        title.textContent = 'QC Status: REJECT RUN — Hold Patient Reporting';
+        text.textContent = `Triggered: ${rejected.join(' | ')}. Document corrective action and rerun fresh QC before releasing results.`;
+      } else if (is1_2s) {
+        banner.classList.add('warn');
+        icon.className = 'fa-solid fa-triangle-exclamation';
+        title.textContent = 'QC Status: Warning (1₂ₛ) — Inspect Other Rules';
+        text.textContent = 'Latest control is outside ±2SD but no rejection rule is violated. Inspect trend closely and repeat control if clinically critical.';
+      } else {
+        icon.className = 'fa-solid fa-circle-check';
+        title.textContent = 'QC Status: In Control — Accept & Release Reports';
+        text.textContent = 'All 6 Westgard multi-rules pass on the current run sequence. Continue routine patient testing.';
       }
-      setRuleCard('4_1s', is4_1s, true, is4_1s ? "SYSTEMATIC REJECT" : "Pass");
-
-      // 10_x Rule (Ten consecutive runs on same side of mean)
-      let is10_x = false;
-      if (n >= 10) {
-        const last10 = runData.slice(-10).map(v => v - mean);
-        const allAbove = last10.every(d => d > 0);
-        const allBelow = last10.every(d => d < 0);
-        if (allAbove || allBelow) is10_x = true;
-      }
-      setRuleCard('10_x', is10_x, true, is10_x ? "SHIFT DETECTED" : "Pass");
     }
 
     function setRuleCard(id, triggered, isReject, badgeText) {
       const card = document.getElementById(`ruleCard_${id}`);
       const badge = document.getElementById(`badge_${id}`);
-
       card.classList.remove('warning-flag', 'reject-flag');
-      badge.classList.remove('badge-pass', 'badge-warn', 'badge-reject');
 
       if (!triggered) {
         badge.className = 'rule-badge badge-pass';
@@ -356,29 +531,36 @@
       const tbody = document.getElementById('logTableBody');
       tbody.innerHTML = '';
 
-      runData.slice().reverse().forEach((val, revIdx) => {
-        const runNum = runData.length - revIdx;
-        const diff = val - mean;
+      if (runs.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="7" class="empty-state">No QC runs logged yet. Enter a value above or choose a preset.</td></tr>';
+        return;
+      }
+
+      runs.slice().reverse().forEach((item, revIdx) => {
+        const origIdx = runs.length - 1 - revIdx;
+        const runNum = origIdx + 1;
+        const diff = item.val - mean;
         const z = diff / sd;
 
-        let statusText = "In Control";
-        let statusColor = "#34d399";
-
+        let statusText = 'In Control';
+        let statusColor = '#34d399';
         if (Math.abs(z) > 3) {
-          statusText = "Action: Reject (1₃ₛ Outlier)";
-          statusColor = "#f43f5e";
+          statusText = 'Reject (1₃ₛ Outlier)';
+          statusColor = '#fda4af';
         } else if (Math.abs(z) > 2) {
-          statusText = "Warning (±2 SD)";
-          statusColor = "#f59e0b";
+          statusText = 'Warning (±2 SD)';
+          statusColor = '#fbbf24';
         }
 
         const tr = document.createElement('tr');
         tr.innerHTML = `
           <td><strong>#${runNum}</strong></td>
-          <td>${val.toFixed(2)}</td>
+          <td style="color: var(--text-muted); font-size: 0.82rem;">${item.ts || '—'}</td>
+          <td>${item.val.toFixed(2)}</td>
           <td style="color:${statusColor}; font-weight:700;">${z > 0 ? '+' : ''}${z.toFixed(2)} SD</td>
           <td>${diff > 0 ? '+' : ''}${diff.toFixed(2)}</td>
           <td style="color:${statusColor}; font-weight:600;">${statusText}</td>
+          <td><button type="button" class="btn-icon-sm" title="Delete run #${runNum}" onclick="deleteRun(${origIdx})"><i class="fa-solid fa-trash-can"></i></button></td>
         `;
         tbody.appendChild(tr);
       });
@@ -388,45 +570,67 @@
       const input = document.getElementById('newRunValue');
       const val = parseFloat(input.value);
       if (isNaN(val)) {
-        alert("Please enter a valid numeric control run value.");
+        input.focus();
         return;
       }
-      runData.push(val);
-      if (runData.length > 25) runData.shift(); // Keep last 25 points
+      runs.push({ val, ts: nowStamp() });
+      if (runs.length > MAX_RUNS) runs.shift();
       input.value = '';
+      saveState();
+      refreshQC();
+    }
+
+    function deleteRun(idx) {
+      runs.splice(idx, 1);
+      saveState();
+      refreshQC();
+    }
+
+    function undoLastRun() {
+      if (runs.length === 0) return;
+      runs.pop();
+      saveState();
       refreshQC();
     }
 
     function loadPreset(type) {
-      mean = parseFloat(document.getElementById('targetMean').value);
-      sd = parseFloat(document.getElementById('targetSD').value);
-
-      if (type === 'clean') {
-        runData = [
-          mean - 0.3*sd, mean + 0.5*sd, mean - 0.1*sd, mean + 0.7*sd,
-          mean - 0.4*sd, mean + 0.2*sd, mean - 0.6*sd, mean + 0.4*sd,
-          mean + 0.1*sd, mean - 0.2*sd, mean + 0.3*sd, mean - 0.5*sd,
-          mean + 0.6*sd, mean - 0.1*sd, mean + 0.2*sd, mean - 0.3*sd
-        ];
-      } else if (type === 'random') {
-        runData = [
-          mean - 0.2*sd, mean + 0.4*sd, mean - 0.1*sd, mean + 0.3*sd,
-          mean + 0.5*sd, mean - 0.4*sd, mean + 0.2*sd, mean - 0.1*sd,
-          mean + 0.3*sd, mean - 0.2*sd, mean + 0.1*sd, mean + 3.4*sd // Outlier > 3SD
-        ];
-      } else if (type === 'shift') {
-        runData = [
-          mean - 0.5*sd, mean + 0.2*sd, mean - 0.1*sd,
-          mean + 1.2*sd, mean + 1.4*sd, mean + 1.3*sd, mean + 1.5*sd, // 4_1s systematic
-          mean + 0.8*sd, mean + 0.9*sd, mean + 1.1*sd, mean + 0.7*sd,
-          mean + 1.0*sd, mean + 0.9*sd, mean + 1.2*sd // 10 consecutive above mean
-        ];
-      }
+      const m = parseFloat(document.getElementById('targetMean').value);
+      const s = parseFloat(document.getElementById('targetSD').value);
+      if (!isNaN(m) && !isNaN(s) && s > 0) { mean = m; sd = s; }
+      runs = buildPreset(type, mean, sd);
+      saveState();
       refreshQC();
     }
 
+    function exportCSV() {
+      if (!runs.length) return;
+      const profile = analyzerProfiles[currentKey];
+      const lines = ['Run #,Timestamp,Analyzer,Target Mean,Target SD,Measured Value,Z-Score,Deviation,Status'];
+      runs.forEach((r, i) => {
+        const diff = r.val - mean;
+        const z = diff / sd;
+        const status = Math.abs(z) > 3 ? 'Reject' : Math.abs(z) > 2 ? 'Warning' : 'In Control';
+        lines.push(`${i + 1},"${r.ts}","${profile.label}",${mean},${sd},${r.val},${z.toFixed(2)},${diff.toFixed(2)},${status}`);
+      });
+      const blob = new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `QC_${currentKey}_${new Date().toISOString().slice(0, 10)}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    document.getElementById('newRunValue').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        addManualRun();
+      }
+    });
+
     window.addEventListener('DOMContentLoaded', () => {
       initChart();
+      loadState(currentKey);
       refreshQC();
     });
   </script>

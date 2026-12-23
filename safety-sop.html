@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Biomedical waste color segregation, interactive waste sorter, 1% NaOCl dilution calculator, blood spill kit SOP, PEP checklist, and CLSI order of draw guide." />
   <title>Biomedical Waste & Laboratory Biosafety SOP | Swagato Bag</title>
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -19,16 +20,23 @@
       <span>Biosafety & Statutory Compliance</span>
     </div>
     <div class="nav-actions">
-      <a href="analyzers.html" class="nav-btn"><i class="fa-solid fa-microscope"></i> Analyzers</a>
       <a href="dashboard.html" class="nav-btn"><i class="fa-solid fa-calculator"></i> Calculators</a>
-      <a href="index.html" class="nav-btn"><i class="fa-solid fa-arrow-left"></i> Portfolio</a>
+      <a href="qc-matrix.html" class="nav-btn"><i class="fa-solid fa-chart-line"></i> QC Matrix</a>
+      <a href="analyzers.html" class="nav-btn"><i class="fa-solid fa-microscope"></i> Analyzers</a>
+      <a href="critical-alerts.html" class="nav-btn"><i class="fa-solid fa-triangle-exclamation"></i> Alerts</a>
+      <a href="index.html" class="nav-btn"><i class="fa-solid fa-house"></i> Home</a>
     </div>
   </header>
 
   <main class="container">
     <div class="hero-banner">
-      <h1>Statutory BMW Guidelines & Safety SOP</h1>
-      <p>Institutional protocols implementing Bio-Medical Waste Management Rules, spill containment, and emergency panic value communication workflows.</p>
+      <div class="toolbar-row">
+        <div>
+          <h1>Statutory BMW Guidelines & Safety SOP</h1>
+          <p>Bench-ready protocols implementing Bio-Medical Waste Management Rules, fresh 1% NaOCl preparation, spill containment, sharps PEP response, and CLSI order of draw.</p>
+        </div>
+        <button type="button" class="btn-secondary" onclick="window.print()"><i class="fa-solid fa-print"></i> Print Bench Sheet</button>
+      </div>
     </div>
 
     <!-- BMW Categories -->
@@ -41,6 +49,7 @@
             <i class="fa-solid fa-biohazard" style="color:#fbbf24; font-size: 1.4rem;"></i>
           </div>
           <p>Human anatomical waste, soiled dressings, cotton swabs, blood bags, expired reagents, and microbiological culture swabs.</p>
+          <div class="bmw-meta"><i class="fa-solid fa-circle-info"></i> Non-chlorinated bag · Fill max ¾ · Barcode label</div>
           <div class="bmw-treatment">TREATMENT: Incineration / Plasma Pyrolysis</div>
         </div>
 
@@ -49,8 +58,9 @@
             <span class="bmw-title">Red Bin</span>
             <i class="fa-solid fa-syringe" style="color:#f87171; font-size: 1.4rem;"></i>
           </div>
-          <p>Contaminated recyclable plastics: vacutainer tubes without needles, EDTA tubes, pipette tips, urine containers, and IV tubing.</p>
-          <div class="bmw-treatment">TREATMENT: Autoclaving / Shredding</div>
+          <p>Contaminated recyclable plastics: vacutainer tubes without needles, EDTA tubes, pipette tips, urine containers, syringes (no needle), and IV tubing.</p>
+          <div class="bmw-meta"><i class="fa-solid fa-circle-info"></i> Non-chlorinated bag · Fill max ¾ · Barcode label</div>
+          <div class="bmw-treatment">TREATMENT: Autoclaving / Microwaving & Shredding</div>
         </div>
 
         <div class="bmw-card bmw-white">
@@ -58,8 +68,9 @@
             <span class="bmw-title">White (Translucent)</span>
             <i class="fa-solid fa-shield" style="color:#e2e8f0; font-size: 1.4rem;"></i>
           </div>
-          <p>Sharps puncture-proof container: scalpels, hypodermic needles, lancets, and contaminated broken glass capillary tubes.</p>
-          <div class="bmw-treatment">TREATMENT: Autoclaving & Encapsulation</div>
+          <p>Sharps puncture-proof, leak-proof, tamper-proof container: scalpels, hypodermic needles, lancets, and contaminated blades.</p>
+          <div class="bmw-meta"><i class="fa-solid fa-circle-info"></i> Never recap needles · Seal at ¾ full</div>
+          <div class="bmw-treatment">TREATMENT: Autoclaving & Encapsulation / Foundry</div>
         </div>
 
         <div class="bmw-card bmw-blue">
@@ -67,15 +78,188 @@
             <span class="bmw-title">Blue Cardboard</span>
             <i class="fa-solid fa-vial" style="color:#60a5fa; font-size: 1.4rem;"></i>
           </div>
-          <p>Glassware waste: broken or unbroken medicine vials, ampoules, glass slides, and metallic orthopedic implants.</p>
+          <p>Glassware waste: broken or unbroken medicine vials, ampoules, glass slides, coverslips, and metallic orthopedic implants.</p>
+          <div class="bmw-meta"><i class="fa-solid fa-circle-info"></i> Puncture-proof blue box · Pre-treat liquids</div>
           <div class="bmw-treatment">TREATMENT: Disinfection with 1% NaOCl & Recycling</div>
         </div>
       </div>
     </section>
 
-    <!-- Panic Values Flowchart -->
+    <!-- Interactive Biosafety Utilities -->
     <section>
-      <h2 class="section-title"><i class="fa-solid fa-triangle-exclamation"></i> Panic / Critical Values Escalation Matrix</h2>
+      <h2 class="section-title"><i class="fa-solid fa-toolbox"></i> Interactive Bench Utilities</h2>
+      <div class="utility-grid">
+        <!-- BMW Waste Sorter -->
+        <div class="utility-card">
+          <h3><i class="fa-solid fa-magnifying-glass"></i> Quick Waste Sorter</h3>
+          <p class="helper">Unsure which bin an item belongs in? Search common lab consumables to confirm the statutory BMW category.</p>
+          <div class="form-group">
+            <label for="wasteSearch">Search consumable or item</label>
+            <input type="text" id="wasteSearch" list="wasteItems" placeholder="e.g. needle, cotton swab, glass slide, pipette tip..." oninput="lookupWaste()" />
+            <datalist id="wasteItems">
+              <option value="Cotton swab with blood">
+              <option value="Hypodermic needle / lancet">
+              <option value="Used EDTA / vacutainer tube">
+              <option value="Pipette tip (contaminated)">
+              <option value="Broken glass slide / vial">
+              <option value="Urine sample container">
+              <option value="Expired reagent / chemical">
+              <option value="Gloves (blood soiled)">
+              <option value="Blood bag (discarded)">
+              <option value="Scalpel blade">
+              <option value="Microbiology culture plate">
+              <option value="Clean packaging / paper box">
+            </datalist>
+          </div>
+          <div id="wasteResult" class="inline-result">
+            Type or pick a consumable above to see its required color bin and disposal note.
+          </div>
+        </div>
+
+        <!-- 1% NaOCl Fresh Dilution Calculator -->
+        <div class="utility-card">
+          <h3><i class="fa-solid fa-flask"></i> 1% Sodium Hypochlorite Calculator</h3>
+          <p class="helper">Formula: <code>C₁V₁ = C₂V₂</code>. Prepare fresh daily for blood spill decontamination and glassware pre-treatment (discard after 24 hrs).</p>
+          <div class="form-row">
+            <div class="form-group">
+              <label for="stockPct">Stock Bleach (%)</label>
+              <select id="stockPct" onchange="calcBleach()">
+                <option value="4">4% (Commercial)</option>
+                <option value="5" selected>5% (Standard Lab)</option>
+                <option value="6">6% (Strong Bleach)</option>
+                <option value="10">10% (Concentrate)</option>
+                <option value="12.5">12.5% (Industrial)</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="targetPct">Target Strength (%)</label>
+              <select id="targetPct" onchange="calcBleach()">
+                <option value="0.5">0.5% (Routine Surface)</option>
+                <option value="1" selected>1.0% (Standard Spill / BMW)</option>
+                <option value="2">2.0% (Heavy Bio-Spill)</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="targetVol">Total Volume (mL)</label>
+              <input type="number" id="targetVol" value="1000" min="50" step="50" oninput="calcBleach()" />
+            </div>
+          </div>
+          <div id="bleachResult" class="inline-result status-ok"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Blood & Body Fluid Spill SOP -->
+    <section>
+      <h2 class="section-title"><i class="fa-solid fa-hand-sparkles"></i> Blood & Body Fluid Spill Containment SOP</h2>
+      <div class="protocol-grid">
+        <div class="protocol-step">
+          <div class="step-num">1</div>
+          <h4>Alert & Secure Area</h4>
+          <p>Place caution sign around spill zone, restrict entry, and open the spill kit. Keep a calm, controlled perimeter.</p>
+        </div>
+        <div class="protocol-step">
+          <div class="step-num">2</div>
+          <h4>Don Full PPE</h4>
+          <p>Put on double disposable gloves, fluid-resistant gown/apron, face shield or goggles, and surgical mask before contact.</p>
+        </div>
+        <div class="protocol-step">
+          <div class="step-num">3</div>
+          <h4>Contain & Absorb</h4>
+          <p>Cover spill gently with absorbent paper towels or tissue sheets working from the outer edges inward to prevent splashing.</p>
+        </div>
+        <div class="protocol-step">
+          <div class="step-num">4</div>
+          <h4>Disinfect (1% NaOCl)</h4>
+          <p>Pour freshly prepared 1% sodium hypochlorite over the towels. Leave undisturbed for <strong>20 minutes</strong> contact time.</p>
+        </div>
+        <div class="protocol-step">
+          <div class="step-num">5</div>
+          <h4>Dispose Safely</h4>
+          <p>Lift soaked towels (use forceps for any broken glass) into Yellow bin; broken glass goes into White/Blue sharps container.</p>
+        </div>
+        <div class="protocol-step">
+          <div class="step-num">6</div>
+          <h4>Clean & Document</h4>
+          <p>Wipe area with detergent + clean water, remove PPE, wash hands thoroughly, log incident in the Lab Spill Register.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Needlestick / Sharps Injury PEP Protocol -->
+    <section>
+      <h2 class="section-title"><i class="fa-solid fa-kit-medical"></i> Needlestick / Sharps Injury Response (PEP)</h2>
+      <div class="utility-card">
+        <div class="protocol-grid">
+          <div>
+            <h4 style="color:#fda4af; font-family: var(--font-display); margin-bottom:0.35rem;"><i class="fa-solid fa-bolt"></i> Immediate First Aid (0–5 min)</h4>
+            <ul class="spec-list">
+              <li><i class="fa-solid fa-check"></i> <span>Wash puncture site immediately with soap and running water.</span></li>
+              <li><i class="fa-solid fa-check"></i> <span>Flush mucous membranes (eyes/mouth) with clean water/saline for 15 min.</span></li>
+              <li><i class="fa-solid fa-ban" style="color:#f87171;"></i> <span><strong>DO NOT</strong> squeeze, cut, scrub aggressively, or suck the wound.</span></li>
+            </ul>
+          </div>
+          <div>
+            <h4 style="color:#fbbf24; font-family: var(--font-display); margin-bottom:0.35rem;"><i class="fa-solid fa-clock"></i> Reporting & Clinical PEP Window</h4>
+            <ul class="spec-list">
+              <li><i class="fa-solid fa-check"></i> <span>Notify Lab Incharge & Infection Control Officer immediately.</span></li>
+              <li><i class="fa-solid fa-check"></i> <span>Assess source & exposed staff baseline (HIV, HBsAg, Anti-HCV).</span></li>
+              <li><i class="fa-solid fa-check"></i> <span>Start HIV PEP ideally within <strong>2 hours</strong> (max 72 hrs) per physician advice.</span></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CLSI Order of Draw Quick Guide -->
+    <section>
+      <h2 class="section-title"><i class="fa-solid fa-vial-circle-check"></i> CLSI Standard Order of Draw</h2>
+      <div class="draw-grid">
+        <div class="tube-card" style="--tube-color: #cbd5e1;">
+          <span class="tube-step">Step 1 · Sterile</span>
+          <h4>Blood Culture Bottles</h4>
+          <p>Aerobic bottle first (winged set), then anaerobic bottle to prevent room-air contamination.</p>
+          <div class="tube-meta">Mix gently · Avoid backflow</div>
+        </div>
+        <div class="tube-card" style="--tube-color: #38bdf8;">
+          <span class="tube-step">Step 2 · Coagulation</span>
+          <h4>Light Blue (Citrate 3.2%)</h4>
+          <p>PT/INR, aPTT, Fibrinogen, D-Dimer. Strict 9:1 blood-to-anticoagulant fill line required.</p>
+          <div class="tube-meta">Invert 3–4 times · Reject QNS</div>
+        </div>
+        <div class="tube-card" style="--tube-color: #f43f5e;">
+          <span class="tube-step">Step 3 · Serum</span>
+          <h4>Red / Gold SST (Gel)</h4>
+          <p>Biochemistry, LFT, RFT, Lipids, Thyroid/CLIA, Serology. Clot 20–30 min before spin.</p>
+          <div class="tube-meta">Invert 5 times · No hemolysis</div>
+        </div>
+        <div class="tube-card" style="--tube-color: #10b981;">
+          <span class="tube-step">Step 4 · Plasma</span>
+          <h4>Green (Lithium Heparin)</h4>
+          <p>STAT chemistry, Ammonia (on ice), Troponin, Electrolytes where rapid TAT is required.</p>
+          <div class="tube-meta">Invert 8–10 times gently</div>
+        </div>
+        <div class="tube-card" style="--tube-color: #6366f1;">
+          <span class="tube-step">Step 5 · Hematology</span>
+          <h4>Lavender (K₂/K₃ EDTA)</h4>
+          <p>CBC, Peripheral Smear, HbA1c (HPLC), ESR, Reticulocytes. Check for microclots.</p>
+          <div class="tube-meta">Invert 8–10 times · Never shake</div>
+        </div>
+        <div class="tube-card" style="--tube-color: #94a3b8;">
+          <span class="tube-step">Step 6 · Glycolysis Block</span>
+          <h4>Grey (NaF / K-Oxalate)</h4>
+          <p>Fasting/PP/Random Plasma Glucose and Lactate. Inhibits in vitro glycolysis.</p>
+          <div class="tube-meta">Invert 8–10 times gently</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Panic Values Flowchart Summary -->
+    <section>
+      <div class="section-heading-row">
+        <h2 class="section-title"><i class="fa-solid fa-triangle-exclamation"></i> Key Panic / Critical Values Snapshot</h2>
+        <a href="critical-alerts.html" class="btn-secondary"><i class="fa-solid fa-arrow-right"></i> Full 22-Analyte Searchable Registry</a>
+      </div>
       <div class="panic-table-card">
         <table>
           <thead>
@@ -112,7 +296,7 @@
             <tr>
               <td><strong>Hemoglobin (Hb)</strong></td>
               <td>12.0 - 16.0 g/dL</td>
-              <td class="critical-flag">&lt; 6.5 g/dL</td>
+              <td class="critical-flag">&lt; 6.0 g/dL</td>
               <td class="critical-flag">&gt; 20.0 g/dL</td>
               <td>Cross-check with clinical history of active bleeding; prepare sample for cross-matching if requested.</td>
             </tr>
@@ -123,7 +307,65 @@
   </main>
 
   <footer>
-    &copy; Swagato Bag. Laboratory Incharge & Medical Technologist.
+    &copy; Swagato Bag. Laboratory Incharge & Medical Technologist. Statutory BMW & Biosafety Reference.
   </footer>
+
+  <script>
+    const WASTE_RULES = [
+      { keys: ['cotton', 'swab', 'dressing', 'gauze', 'bandage', 'blood bag', 'anatomical', 'tissue', 'placenta', 'expired', 'reagent', 'chemical', 'culture', 'microbiology', 'agar'], bin: 'YELLOW BIN (Non-Chlorinated Bag)', color: '#fbbf24', note: 'Incineration / Plasma Pyrolysis. Fill up to ¾ max and seal with barcode label.' },
+      { keys: ['vacutainer', 'edta', 'tube', 'pipette', 'tip', 'urine', 'container', 'syringe', 'iv', 'tubing', 'catheter', 'glove', 'plastic'], bin: 'RED BIN (Non-Chlorinated Bag)', color: '#f87171', note: 'Autoclaving / Microwaving & Shredding (recyclable contaminated plastics — remove needles first).' },
+      { keys: ['needle', 'lancet', 'scalpel', 'blade', 'sharp', 'suture', 'stylet'], bin: 'WHITE TRANSLUCENT (Puncture-Proof)', color: '#e2e8f0', note: 'Autoclaving & Encapsulation / Foundry. Never recap needles; seal container at ¾ full.' },
+      { keys: ['glass', 'slide', 'coverslip', 'vial', 'ampoule', 'broken', 'implant', 'metallic'], bin: 'BLUE CARDBOARD BOX (Puncture-Proof)', color: '#60a5fa', note: 'Disinfect with 1% NaOCl / Autoclaving & Recycling.' },
+      { keys: ['paper', 'wrapper', 'packaging', 'box', 'cardboard', 'clean', 'general', 'food', 'mask wrapper'], bin: 'GENERAL WASTE (Black / Green Municipal)', color: '#94a3b8', note: 'Only uncontaminated, non-infectious general dry/wet waste.' }
+    ];
+
+    function lookupWaste() {
+      const q = document.getElementById('wasteSearch').value.trim().toLowerCase();
+      const box = document.getElementById('wasteResult');
+      if (!q) {
+        box.className = 'inline-result';
+        box.innerHTML = 'Type or pick a consumable above to see its required color bin and disposal note.';
+        return;
+      }
+      const match = WASTE_RULES.find(r => r.keys.some(k => q.includes(k) || k.includes(q)));
+      if (match) {
+        box.className = 'inline-result status-ok';
+        box.innerHTML = `<strong style="color:${match.color};">${match.bin}</strong><br>${match.note}`;
+      } else {
+        box.className = 'inline-result status-warn-box';
+        box.innerHTML = `<strong>No exact match for "${q}".</strong><br>If visibly contaminated with blood/body fluid, segregate into Yellow (absorbent/soiled) or Red (plastic). Escalate chemical/cytotoxic waste to the Lab Incharge.`;
+      }
+    }
+
+    function calcBleach() {
+      const c1 = parseFloat(document.getElementById('stockPct').value);
+      const c2 = parseFloat(document.getElementById('targetPct').value);
+      const v2 = parseFloat(document.getElementById('targetVol').value);
+      const box = document.getElementById('bleachResult');
+
+      if (isNaN(c1) || isNaN(c2) || isNaN(v2) || v2 <= 0) {
+        box.className = 'inline-result status-warn-box';
+        box.textContent = 'Enter a valid target volume in mL.';
+        return;
+      }
+      if (c2 > c1) {
+        box.className = 'inline-result status-crit-box';
+        box.textContent = 'Target strength cannot exceed stock bleach concentration.';
+        return;
+      }
+
+      const bleachMl = (c2 * v2) / c1;
+      const waterMl = v2 - bleachMl;
+      box.className = 'inline-result status-ok';
+      box.innerHTML = `
+        <strong>Mix fresh daily for ${v2.toFixed(0)} mL of ${c2}% NaOCl:</strong><br>
+        • Add <strong>${bleachMl.toFixed(1)} mL</strong> of ${c1}% stock sodium hypochlorite<br>
+        • Add <strong>${waterMl.toFixed(1)} mL</strong> of clean cold water (protect from sunlight)<br>
+        <span style="color: var(--text-muted); font-size:0.78rem;">Label with preparation date/time; discard unused solution after 24 hours.</span>
+      `;
+    }
+
+    window.addEventListener('DOMContentLoaded', calcBleach);
+  </script>
 </body>
 </html>

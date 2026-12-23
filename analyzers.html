@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Automated diagnostic analyzer specifications, interactive daily maintenance SOP checklists, calibration intervals, and troubleshooting guides." />
   <title>Diagnostic Instrumentation & Analyzer Protocols | Swagato Bag</title>
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -21,148 +22,394 @@
     <div class="nav-actions">
       <a href="dashboard.html" class="nav-btn"><i class="fa-solid fa-calculator"></i> Calculators</a>
       <a href="qc-matrix.html" class="nav-btn"><i class="fa-solid fa-chart-line"></i> QC Matrix</a>
-      <a href="index.html" class="nav-btn"><i class="fa-solid fa-arrow-left"></i> Portfolio</a>
+      <a href="safety-sop.html" class="nav-btn"><i class="fa-solid fa-shield-virus"></i> Safety SOP</a>
+      <a href="critical-alerts.html" class="nav-btn"><i class="fa-solid fa-triangle-exclamation"></i> Alerts</a>
+      <a href="index.html" class="nav-btn"><i class="fa-solid fa-house"></i> Home</a>
     </div>
   </header>
 
   <main class="container">
     <div class="hero-banner">
       <h1>Automated Diagnostic Platforms</h1>
-      <p>Operational principles, calibration parameters, throughput benchmarks, and daily maintenance checklists managed across Clinical Biochemistry, Hematology, Immunoassay, and HPLC departments.</p>
+      <p>Operational principles, calibration intervals, interactive daily maintenance SOP checklists (auto-saved by date), and rapid troubleshooting references across Clinical Biochemistry, Hematology, Immunoassay, and HPLC.</p>
     </div>
 
-    <div class="analyzers-grid">
-      <!-- Mindray BS240E -->
-      <div class="analyzer-card">
-        <div class="card-top">
-          <div>
-            <div class="analyzer-dept">Clinical Biochemistry</div>
-            <h2 class="analyzer-title">Mindray BS240E</h2>
-          </div>
-          <div class="analyzer-icon"><i class="fa-solid fa-flask-vial"></i></div>
+    <!-- Daily Maintenance Progress Bar & Export Controls -->
+    <div class="progress-summary">
+      <div class="progress-track-wrap">
+        <div class="progress-meta">
+          <span><i class="fa-solid fa-clipboard-check" style="color: var(--accent-emerald);"></i> Daily Maintenance Readiness — <span id="todayDateLabel"></span></span>
+          <span id="overallProgressText">0 / 24 checks (0%)</span>
         </div>
-        <ul class="spec-list">
-          <li><i class="fa-solid fa-check"></i> <strong>Throughput:</strong> Up to 200 tests/hour photometric</li>
-          <li><i class="fa-solid fa-check"></i> <strong>Methodology:</strong> End-point, Fixed-time, Kinetic, ISE</li>
-          <li><i class="fa-solid fa-check"></i> <strong>Wavelengths:</strong> 8 filters (340nm - 670nm)</li>
-          <li><i class="fa-solid fa-check"></i> <strong>Reagent Compartment:</strong> 24-hr onboard Peltier cooling (2-12°C)</li>
-        </ul>
-        <div class="sop-box">
-          <h4><i class="fa-solid fa-wrench"></i> Daily Incharge SOP</h4>
-          <p>Photometer gain verification, DI water blank baseline stability check, probe deproteinization wash, and 2-point liquid calibrator verification.</p>
+        <div class="progress-track">
+          <div id="overallProgressFill" class="progress-fill"></div>
         </div>
       </div>
-
-      <!-- Mindray CL900i -->
-      <div class="analyzer-card">
-        <div class="card-top">
-          <div>
-            <div class="analyzer-dept">Chemiluminescence (CLIA)</div>
-            <h2 class="analyzer-title">Mindray CL900i</h2>
-          </div>
-          <div class="analyzer-icon"><i class="fa-solid fa-dna"></i></div>
-        </div>
-        <ul class="spec-list">
-          <li><i class="fa-solid fa-check"></i> <strong>Throughput:</strong> Up to 180 tests/hour</li>
-          <li><i class="fa-solid fa-check"></i> <strong>Principle:</strong> ALP-AMPPD micron magnetic particle CLIA</li>
-          <li><i class="fa-solid fa-check"></i> <strong>Key Assays:</strong> Thyroid panel, Fertility, Cardiac, Ferritin</li>
-          <li><i class="fa-solid fa-check"></i> <strong>Reaction Time:</strong> Rapid first result in 15 minutes</li>
-        </ul>
-        <div class="sop-box">
-          <h4><i class="fa-solid fa-wrench"></i> Daily Incharge SOP</h4>
-          <p>Substrate probe wash, magnetic separation zone cleaning, liquid waste purge, and background luminescence noise measurement.</p>
-        </div>
-      </div>
-
-      <!-- Bio-Rad D-10 -->
-      <div class="analyzer-card">
-        <div class="card-top">
-          <div>
-            <div class="analyzer-dept">HPLC Glycated Hemoglobin</div>
-            <h2 class="analyzer-title">Bio-Rad D-10</h2>
-          </div>
-          <div class="analyzer-icon"><i class="fa-solid fa-vials"></i></div>
-        </div>
-        <ul class="spec-list">
-          <li><i class="fa-solid fa-check"></i> <strong>Principle:</strong> Cation-exchange HPLC separation</li>
-          <li><i class="fa-solid fa-check"></i> <strong>Cycle Time:</strong> 3 minutes per HbA1c determination</li>
-          <li><i class="fa-solid fa-check"></i> <strong>Variant Detection:</strong> Flags abnormal windows (HbS, HbC, HbD, HbE)</li>
-          <li><i class="fa-solid fa-check"></i> <strong>Certification:</strong> NGSP Certified & IFCC Traceable</li>
-        </ul>
-        <div class="sop-box">
-          <h4><i class="fa-solid fa-wrench"></i> Daily Incharge SOP</h4>
-          <p>Peak identification window review, column pressure check (operating within limits), buffer degassing baseline inspection, and dual-level whole blood calibrator run.</p>
-        </div>
-      </div>
-
-      <!-- Bensphera H33s -->
-      <div class="analyzer-card">
-        <div class="card-top">
-          <div>
-            <div class="analyzer-dept">Automated Hematology</div>
-            <h2 class="analyzer-title">Bensphera H33s</h2>
-          </div>
-          <div class="analyzer-icon"><i class="fa-solid fa-droplet"></i></div>
-        </div>
-        <ul class="spec-list">
-          <li><i class="fa-solid fa-check"></i> <strong>Parameters:</strong> 21 parameters with 3-part differential histograms</li>
-          <li><i class="fa-solid fa-check"></i> <strong>Principle:</strong> Electrical impedance and colorimetric cyanide-free Hb</li>
-          <li><i class="fa-solid fa-check"></i> <strong>Sample Volume:</strong> 9.0 µL micro-sampling EDTA whole blood</li>
-          <li><i class="fa-solid fa-check"></i> <strong>Throughput:</strong> 60 samples/hour</li>
-        </ul>
-        <div class="sop-box">
-          <h4><i class="fa-solid fa-wrench"></i> Daily Incharge SOP</h4>
-          <p>Background count check (RBC &lt; 0.02, WBC &lt; 0.2, PLT &lt; 10), high-voltage zap aperture unblocking, and prime cycle verification.</p>
-        </div>
-      </div>
-
-      <!-- Erba EM200 -->
-      <div class="analyzer-card">
-        <div class="card-top">
-          <div>
-            <div class="analyzer-dept">Clinical Chemistry</div>
-            <h2 class="analyzer-title">Erba EM200</h2>
-          </div>
-          <div class="analyzer-icon"><i class="fa-solid fa-gear"></i></div>
-        </div>
-        <ul class="spec-list">
-          <li><i class="fa-solid fa-check"></i> <strong>System:</strong> Discrete random-access automated analyzer</li>
-          <li><i class="fa-solid fa-check"></i> <strong>Cuvettes:</strong> Reusable quartz cuvettes with auto-wash station</li>
-          <li><i class="fa-solid fa-check"></i> <strong>Mixing:</strong> Dual Teflon-coated independent stirrers</li>
-          <li><i class="fa-solid fa-check"></i> <strong>Refrigeration:</strong> Onboard 30 reagent positions</li>
-        </ul>
-        <div class="sop-box">
-          <h4><i class="fa-solid fa-wrench"></i> Daily Incharge SOP</h4>
-          <p>Optical cuvette blank transmission mapping, waste bottle siphon inspection, syringe piston degas check, and multi-analyte calibrator alignment.</p>
-        </div>
-      </div>
-
-      <!-- Erba H360 & Maglumi 800 -->
-      <div class="analyzer-card">
-        <div class="card-top">
-          <div>
-            <div class="analyzer-dept">Immunoassay & Cell Counting</div>
-            <h2 class="analyzer-title">Erba H360 & Maglumi 800</h2>
-          </div>
-          <div class="analyzer-icon"><i class="fa-solid fa-square-poll-vertical"></i></div>
-        </div>
-        <ul class="spec-list">
-          <li><i class="fa-solid fa-check"></i> <strong>Maglumi 800:</strong> Flash CLIA with ABLAE chemiluminescence marker</li>
-          <li><i class="fa-solid fa-check"></i> <strong>Erba H360:</strong> 3-part CBC cell counter with floating discriminator</li>
-          <li><i class="fa-solid fa-check"></i> <strong>Menu:</strong> Tumor markers, Infectious diseases, Anemia markers</li>
-          <li><i class="fa-solid fa-check"></i> <strong>Data Export:</strong> RS232 unidirectional & bidirectional LIMS output</li>
-        </ul>
-        <div class="sop-box">
-          <h4><i class="fa-solid fa-wrench"></i> Daily Incharge SOP</h4>
-          <p>Reagent needle alignment check, tubing wash with system liquid, dark count rate test, and electronic transducer zero check.</p>
-        </div>
+      <div class="toolbar-actions">
+        <button type="button" class="btn-secondary" onclick="exportMaintenanceCSV()"><i class="fa-solid fa-file-csv"></i> Export Log</button>
+        <button type="button" class="btn-secondary" onclick="window.print()"><i class="fa-solid fa-print"></i> Print SOP</button>
+        <button type="button" class="btn-secondary btn-danger-ghost" onclick="resetTodayChecks()"><i class="fa-solid fa-rotate-left"></i> Reset Today</button>
       </div>
     </div>
+
+    <!-- Search & Department Filter -->
+    <div class="filter-bar">
+      <div class="search-box" id="analyzerSearchWrap">
+        <i class="fa-solid fa-magnifying-glass"></i>
+        <input type="text" id="analyzerSearch" placeholder="Search analyzer, assay, or principle (e.g. HbA1c, CLIA, Mindray)..." />
+        <button type="button" class="search-clear" id="clearAnalyzerSearch" aria-label="Clear search"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div class="category-pills">
+        <button type="button" class="cat-btn active" onclick="setDeptFilter('all', this)">All (6)</button>
+        <button type="button" class="cat-btn" onclick="setDeptFilter('biochem', this)">Biochemistry</button>
+        <button type="button" class="cat-btn" onclick="setDeptFilter('clia', this)">CLIA / Immunoassay</button>
+        <button type="button" class="cat-btn" onclick="setDeptFilter('hplc', this)">HPLC</button>
+        <button type="button" class="cat-btn" onclick="setDeptFilter('hem', this)">Hematology</button>
+      </div>
+    </div>
+
+    <div class="analyzers-grid" id="analyzersGrid"></div>
+    <div id="analyzerEmpty" class="empty-state" style="display: none;">No analyzers match your search filter.</div>
   </main>
 
   <footer>
     &copy; Swagato Bag. Laboratory Incharge & Medical Technologist.
   </footer>
+
+  <script>
+    const ANALYZERS = [
+      {
+        id: 'bs240e',
+        deptKey: 'biochem',
+        deptLabel: 'Clinical Biochemistry',
+        name: 'Mindray BS240E',
+        icon: 'fa-flask-vial',
+        freq: 'Daily QC · 2-Point Cal',
+        qcLink: 'qc-matrix.html',
+        specs: [
+          ['Throughput', 'Up to 200 tests/hour photometric'],
+          ['Methodology', 'End-point, Fixed-time, Kinetic, ISE'],
+          ['Wavelengths', '8 filters (340nm – 670nm)'],
+          ['Reagent Cooling', '24-hr onboard Peltier cooling (2–12°C)']
+        ],
+        checklist: [
+          'Photometer gain verification & lamp intensity check',
+          'DI water blank baseline stability check',
+          'Sample/reagent probe deproteinization wash',
+          '2-level IQC run accepted within ±2 SD'
+        ],
+        troubleshooting: [
+          ['High Blank Absorbance', 'Check DI water conductivity, clean reaction cuvettes, inspect lamp hours.'],
+          ['ISE Slope Drift', 'Prime calibrant A/B lines, clear air bubbles, verify electrode reference solution.'],
+          ['Carryover Flag', 'Enable extra wash cycle for bilirubin/lipid/CRP assays; inspect probe tip.']
+        ]
+      },
+      {
+        id: 'cl900i',
+        deptKey: 'clia',
+        deptLabel: 'Chemiluminescence (CLIA)',
+        name: 'Mindray CL900i',
+        icon: 'fa-dna',
+        freq: 'Daily QC · Per-Lot Cal',
+        qcLink: 'qc-matrix.html',
+        specs: [
+          ['Throughput', 'Up to 180 tests/hour'],
+          ['Principle', 'ALP-AMPPD micron magnetic particle CLIA'],
+          ['Key Assays', 'Thyroid panel, Fertility, Cardiac, Ferritin'],
+          ['Reaction Time', 'Rapid first result in 15 minutes']
+        ],
+        checklist: [
+          'Substrate bottle volume & expiry verification',
+          'Substrate probe wash & magnetic separation cleaning',
+          'Liquid waste container empty / purge cycle',
+          'Background luminescence dark-count check'
+        ],
+        troubleshooting: [
+          ['High Background RLU', 'Flush substrate line, verify dark-chamber seal, check substrate expiry/temp.'],
+          ['Low Precision / High CV%', 'Inspect pipette tip seating and check magnetic bead resuspension before run.'],
+          ['Cal Curve Failure', 'Verify calibrator reconstitution volume, storage temp, and rerun fresh aliquot.']
+        ]
+      },
+      {
+        id: 'd10',
+        deptKey: 'hplc',
+        deptLabel: 'HPLC Glycated Hemoglobin',
+        name: 'Bio-Rad D-10',
+        icon: 'fa-vials',
+        freq: 'Dual-Level Cal · Daily Check',
+        qcLink: 'qc-matrix.html',
+        specs: [
+          ['Principle', 'Cation-exchange HPLC separation'],
+          ['Cycle Time', '3 minutes per HbA1c determination'],
+          ['Variant Detection', 'Flags abnormal windows (HbS, HbC, HbD, HbE)'],
+          ['Certification', 'NGSP Certified & IFCC Traceable']
+        ],
+        checklist: [
+          'Column pressure check (within operating limits)',
+          'Elution Buffer 1, Buffer 2 & wash levels verified',
+          'Peak identification window & total area review',
+          'Dual-level whole blood control verified'
+        ],
+        troubleshooting: [
+          ['Abnormal High Pressure', 'Check waste line kinks, inspect inline filter, replace column if injection count exceeded.'],
+          ['Retention Time Shift', 'Verify buffer lot/temp (15–30°C) and run buffer degas/priming cycle.'],
+          ['Low Total Area (<1M)', 'Check sample dilution ratio, micro-clots in EDTA tube, or anemia (Hb < 7 g/dL).']
+        ]
+      },
+      {
+        id: 'h33s',
+        deptKey: 'hem',
+        deptLabel: 'Automated Hematology',
+        name: 'Bensphera H33s',
+        icon: 'fa-droplet',
+        freq: 'Daily Background · 3-Level QC',
+        qcLink: 'qc-matrix.html',
+        specs: [
+          ['Parameters', '21 parameters with 3-part differential histograms'],
+          ['Principle', 'Electrical impedance & cyanide-free colorimetric Hb'],
+          ['Sample Volume', '9.0 µL micro-sampling EDTA whole blood'],
+          ['Throughput', '60 samples/hour']
+        ],
+        checklist: [
+          'Background count pass (RBC < 0.02, WBC < 0.2, PLT < 10)',
+          'Prime cycle & reagent tubing bubble inspection',
+          'High-voltage zap / aperture check as required',
+          'Whole-blood control verified (WBC, RBC, Hb, PLT)'
+        ],
+        troubleshooting: [
+          ['High Background PLT', 'Run probe cleanser soak; inspect diluent lot for particulate contamination.'],
+          ['Clog / Aperture Error', 'Execute zap + flush cycle; check EDTA samples carefully for microclots.'],
+          ['Low PLT Flag', 'Always confirm on peripheral blood smear (PBS) to rule out EDTA platelet clumping.']
+        ]
+      },
+      {
+        id: 'em200',
+        deptKey: 'biochem',
+        deptLabel: 'Clinical Chemistry',
+        name: 'Erba EM200',
+        icon: 'fa-gear',
+        freq: 'Daily Cuvette Blank · Weekly Cal',
+        qcLink: 'qc-matrix.html',
+        specs: [
+          ['System', 'Discrete random-access automated analyzer'],
+          ['Cuvettes', 'Reusable quartz cuvettes with auto-wash station'],
+          ['Mixing', 'Dual Teflon-coated independent stirrers'],
+          ['Refrigeration', 'Onboard 30 reagent positions']
+        ],
+        checklist: [
+          'Optical cuvette blank transmission mapping',
+          'Waste bottle siphon & drain tube inspection',
+          'Syringe piston degas & leak check',
+          'Multi-analyte calibrator & IQC alignment verified'
+        ],
+        troubleshooting: [
+          ['Cuvette Blank Error', 'Run alkaline/acid wash program; replace scratched or cloudy quartz cuvette.'],
+          ['Imprecise Pipetting', 'Inspect syringe seal for wear/drips and degas system water tubing.'],
+          ['Negative Kinetic Slope', 'Verify substrate depletion on high-activity AST/ALT/LDH samples; dilute & rerun.']
+        ]
+      },
+      {
+        id: 'h360_maglumi',
+        deptKey: 'clia',
+        deptLabel: 'Immunoassay & Cell Counting',
+        name: 'Erba H360 & Maglumi 800',
+        icon: 'fa-square-poll-vertical',
+        freq: 'Daily Flush · Per-Lot Cal',
+        qcLink: 'qc-matrix.html',
+        specs: [
+          ['Maglumi 800', 'Flash CLIA with ABEI chemiluminescence marker'],
+          ['Erba H360', '3-part CBC cell counter with floating discriminator'],
+          ['Menu', 'Tumor markers, Infectious diseases, Anemia markers'],
+          ['Data Export', 'RS232 unidirectional & bidirectional LIMS output']
+        ],
+        checklist: [
+          'Reagent needle alignment & exterior wipe',
+          'Tubing wash with system liquid / starter check',
+          'Dark count rate test (Maglumi 800)',
+          'Electronic transducer zero & CBC background check'
+        ],
+        troubleshooting: [
+          ['Starter Solution Alarm', 'Prime starter 1 & 2 lines thoroughly; verify bottle expiration date.'],
+          ['LIMS Transmission Fail', 'Check RS232 cable seating, COM baud rate parity, and host ACK status.'],
+          ['Histogram Warning Flag', 'Review floating discriminator cutoffs and confirm differential on stained PBS.']
+        ]
+      }
+    ];
+
+    const todayKey = new Date().toISOString().slice(0, 10);
+    const STORAGE_KEY = `mdpl_maint_${todayKey}`;
+    let activeDept = 'all';
+
+    document.getElementById('todayDateLabel').textContent = new Date().toLocaleDateString('en-IN', {
+      day: '2-digit', month: 'short', year: 'numeric'
+    });
+
+    function getChecks() {
+      try {
+        return JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
+      } catch (e) {
+        return {};
+      }
+    }
+
+    function saveChecks(state) {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) { /* ignore */ }
+    }
+
+    function renderAnalyzers() {
+      const grid = document.getElementById('analyzersGrid');
+      const checks = getChecks();
+      const q = document.getElementById('analyzerSearch').value.trim().toLowerCase();
+      grid.innerHTML = '';
+
+      let visibleCount = 0;
+
+      ANALYZERS.forEach(a => {
+        const haystack = [
+          a.name, a.deptLabel, a.freq,
+          ...a.specs.flat(), ...a.checklist, ...a.troubleshooting.flat()
+        ].join(' ').toLowerCase();
+
+        const deptOk = activeDept === 'all' || a.deptKey === activeDept;
+        const searchOk = !q || haystack.includes(q);
+        if (!deptOk || !searchOk) return;
+
+        visibleCount++;
+        const doneCount = a.checklist.filter((_, idx) => checks[`${a.id}_${idx}`]).length;
+        const total = a.checklist.length;
+
+        const card = document.createElement('div');
+        card.className = 'analyzer-card';
+        card.innerHTML = `
+          <div class="card-top">
+            <div>
+              <div class="analyzer-dept">${a.deptLabel}</div>
+              <h2 class="analyzer-title">${a.name}</h2>
+              <span class="freq-pill"><i class="fa-regular fa-clock"></i> ${a.freq}</span>
+            </div>
+            <div class="analyzer-icon"><i class="fa-solid ${a.icon}"></i></div>
+          </div>
+
+          <ul class="spec-list">
+            ${a.specs.map(([k, v]) => `<li><i class="fa-solid fa-check"></i> <span><strong>${k}:</strong> ${v}</span></li>`).join('')}
+          </ul>
+
+          <div class="sop-box">
+            <div class="toolbar-row" style="margin-bottom: 0.25rem;">
+              <h4 style="margin-bottom:0;"><i class="fa-solid fa-wrench"></i> Daily Incharge SOP</h4>
+              <span id="count_${a.id}" style="font-size:0.76rem; color: var(--accent-cyan); font-weight:700; font-variant-numeric: tabular-nums;">${doneCount}/${total} done</span>
+            </div>
+            <ul class="checklist">
+              ${a.checklist.map((task, idx) => {
+                const key = `${a.id}_${idx}`;
+                const checked = !!checks[key];
+                return `
+                  <li>
+                    <label class="check-item ${checked ? 'done' : ''}">
+                      <input type="checkbox" ${checked ? 'checked' : ''} onchange="toggleCheck('${a.id}', '${key}', this)" />
+                      <span>${task}</span>
+                    </label>
+                  </li>`;
+              }).join('')}
+            </ul>
+          </div>
+
+          <details class="sop-accordion">
+            <summary><i class="fa-solid fa-life-ring" style="color: var(--accent-amber); margin-right: 0.35rem;"></i> Quick Troubleshooting Guide</summary>
+            <ul class="troubleshoot-list">
+              ${a.troubleshooting.map(([issue, fix]) => `<li><strong>${issue}:</strong> ${fix}</li>`).join('')}
+            </ul>
+          </details>
+        `;
+        grid.appendChild(card);
+      });
+
+      document.getElementById('analyzerEmpty').style.display = visibleCount === 0 ? 'block' : 'none';
+      updateOverallProgress();
+    }
+
+    function toggleCheck(analyzerId, key, inputEl) {
+      const checks = getChecks();
+      const checked = inputEl.checked;
+      if (checked) checks[key] = new Date().toISOString();
+      else delete checks[key];
+      saveChecks(checks);
+
+      const label = inputEl.closest('.check-item');
+      if (label) label.classList.toggle('done', checked);
+
+      const analyzer = ANALYZERS.find(a => a.id === analyzerId);
+      if (analyzer) {
+        const countEl = document.getElementById(`count_${analyzerId}`);
+        if (countEl) {
+          const doneCount = analyzer.checklist.filter((_, idx) => checks[`${analyzerId}_${idx}`]).length;
+          countEl.textContent = `${doneCount}/${analyzer.checklist.length} done`;
+        }
+      }
+      updateOverallProgress();
+    }
+
+    function updateOverallProgress() {
+      const checks = getChecks();
+      const total = ANALYZERS.reduce((sum, a) => sum + a.checklist.length, 0);
+      const done = ANALYZERS.reduce(
+        (sum, a) => sum + a.checklist.filter((_, idx) => checks[`${a.id}_${idx}`]).length,
+        0
+      );
+      const pct = total ? Math.round((done / total) * 100) : 0;
+      document.getElementById('overallProgressText').textContent = `${done} / ${total} checks (${pct}%)`;
+      const fill = document.getElementById('overallProgressFill');
+      fill.style.width = `${pct}%`;
+      fill.classList.toggle('complete', done === total && total > 0);
+    }
+
+    function resetTodayChecks() {
+      if (!confirm("Reset all daily maintenance checks for today?")) return;
+      saveChecks({});
+      renderAnalyzers();
+    }
+
+    function exportMaintenanceCSV() {
+      const checks = getChecks();
+      const lines = ['Date,Analyzer,Department,SOP Check Item,Status,Completed At'];
+      ANALYZERS.forEach(a => {
+        a.checklist.forEach((task, idx) => {
+          const ts = checks[`${a.id}_${idx}`] || '';
+          lines.push(`${todayKey},"${a.name}","${a.deptLabel}","${task}",${ts ? 'DONE' : 'PENDING'},"${ts}"`);
+        });
+      });
+      const blob = new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = `Daily_Maintenance_SOP_${todayKey}.csv`;
+      link.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function setDeptFilter(dept, btn) {
+      activeDept = dept;
+      document.querySelectorAll('.cat-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      renderAnalyzers();
+    }
+
+    const searchInput = document.getElementById('analyzerSearch');
+    const searchWrap = document.getElementById('analyzerSearchWrap');
+    searchInput.addEventListener('input', () => {
+      searchWrap.classList.toggle('has-value', searchInput.value.length > 0);
+      renderAnalyzers();
+    });
+    document.getElementById('clearAnalyzerSearch').addEventListener('click', () => {
+      searchInput.value = '';
+      searchWrap.classList.remove('has-value');
+      searchInput.focus();
+      renderAnalyzers();
+    });
+
+    window.addEventListener('DOMContentLoaded', renderAnalyzers);
+  </script>
 </body>
 </html>
-
