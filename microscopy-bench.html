@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Quick clinical pathology bench reference for urinalysis dipsticks, casts and crystals, stool microscopy, peripheral blood smear (PBS) morphology, and Gram staining." />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23070b14'/%3E%3Cpath d='M12 6h8v2h-1v6.2l5.4 9.1A2 2 0 0 1 22.7 26H9.3a2 2 0 0 1-1.7-2.7L13 14.2V8h-1V6zm3 2v6.8L10.8 22h10.4L17 14.8V8h-2z' fill='%2300f2fe'/%3E%3C/svg%3E" />
+  <title>Microscopy, Urinalysis & Gram Stain Bench Guide | Swagato Bag</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="page-microscopy">
+  <header>
+    <a href="index.html" class="brand">
+      <i class="fa-solid fa-bacterium"></i>
+      <span>Microscopy Bench Sheet</span>
+    </a>
+    <div class="nav-actions">
+      <a href="reference-ranges.html" class="nav-btn"><i class="fa-solid fa-book-medical"></i> Ref Ranges</a>
+      <a href="analyzers.html" class="nav-btn"><i class="fa-solid fa-microscope"></i> Analyzers</a>
+      <a href="safety-sop.html" class="nav-btn"><i class="fa-solid fa-shield-virus"></i> Safety SOP</a>
+      <a href="forms.html" class="nav-btn"><i class="fa-solid fa-print"></i> Forms</a>
+      <a href="index.html" class="nav-btn"><i class="fa-solid fa-house"></i> Home</a>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="hero-banner">
+      <div>
+        <h1>Urinalysis, PBS &amp; Gram Stain Bench Guide</h1>
+        <p>Rapid microscopy identification reference for urine sediment casts/crystals, stool examination, peripheral blood smear RBC morphology clues, and standard Gram staining procedure.</p>
+      </div>
+      <div class="toolbar-actions">
+        <div class="public-badge"><i class="fa-solid fa-earth-asia"></i> Open Bench Sheet</div>
+        <button type="button" class="btn-secondary" onclick="window.print()"><i class="fa-solid fa-print"></i> Print Sheet</button>
+      </div>
+    </div>
+
+    <div class="jump-pills">
+      <a href="#urine" class="jump-pill"><i class="fa-solid fa-flask"></i> Urinalysis &amp; Crystals</a>
+      <a href="#pbs" class="jump-pill"><i class="fa-solid fa-droplet"></i> PBS RBC Morphology</a>
+      <a href="#stool" class="jump-pill"><i class="fa-solid fa-vial"></i> Stool Microscopy</a>
+      <a href="#gram" class="jump-pill"><i class="fa-solid fa-bacteria"></i> Gram Stain Protocol</a>
+    </div>
+
+    <!-- Urinalysis Section -->
+    <section id="urine">
+      <h2 class="section-title"><i class="fa-solid fa-flask"></i> Urine Sediment — Key Crystals &amp; Casts</h2>
+      <div class="table-card">
+        <table>
+          <thead>
+            <tr>
+              <th>Element</th>
+              <th>Urine pH</th>
+              <th>Microscopic Appearance</th>
+              <th>Clinical Association</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td><strong>Calcium Oxalate</strong></td><td>Acidic / Neutral</td><td>Envelope-shaped (dihydrate) or dumbbell (monohydrate)</td><td>Normal diet, oxalate stones, ethylene glycol toxicity</td></tr>
+            <tr><td><strong>Uric Acid Crystals</strong></td><td>Acidic (&lt; 5.5)</td><td>Yellow-brown diamonds, rhomboids, rosettes</td><td>Gout, tumor lysis syndrome, acidic concentrated urine</td></tr>
+            <tr><td><strong>Triple Phosphate (Struvite)</strong></td><td>Alkaline (&gt; 7.0)</td><td>Colorless "coffin-lid" prisms</td><td>Urease-producing UTI (<em>Proteus</em>, <em>Klebsiella</em>), staghorn calculi</td></tr>
+            <tr><td><strong>Hyaline Casts</strong></td><td>Acidic</td><td>Clear, translucent cylinders (low light / dim condenser)</td><td>Normal after exercise, dehydration, fever</td></tr>
+            <tr><td><strong>RBC Casts</strong></td><td>Acidic</td><td>Matrix packed with RBCs / orange-red tinge</td><td>Acute glomerulonephritis, lupus nephritis (urgent!)</td></tr>
+            <tr><td><strong>WBC Casts</strong></td><td>Acidic</td><td>Cylindrical matrix with embedded neutrophils</td><td>Acute pyelonephritis, interstitial nephritis</td></tr>
+            <tr><td><strong>Granular / Waxy Casts</strong></td><td>Acidic</td><td>Coarse/fine dark granules; blunt notched waxy edges</td><td>ATN ("muddy brown"), advanced chronic kidney disease</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- PBS Morphology -->
+    <section id="pbs">
+      <h2 class="section-title"><i class="fa-solid fa-droplet"></i> Peripheral Blood Smear (PBS) — RBC Morphology</h2>
+      <div class="table-card">
+        <table>
+          <thead>
+            <tr>
+              <th>RBC Form</th>
+              <th>Shape Clue</th>
+              <th>Primary Causes to Consider</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td><strong>Target Cells (Codocytes)</strong></td><td>Bull's-eye central hemoglobin dot</td><td>Thalassemia, liver disease, HbC/HbE, post-splenectomy</td></tr>
+            <tr><td><strong>Schistocytes</strong></td><td>Fragmented helmet / triangle cells</td><td>MAHA, DIC, TTP/HUS, prosthetic valve hemolysis (urgent!)</td></tr>
+            <tr><td><strong>Spherocytes</strong></td><td>Small dense round RBCs, no central pallor</td><td>Hereditary spherocytosis, autoimmune hemolytic anemia (AIHA)</td></tr>
+            <tr><td><strong>Burr Cells (Echinocytes)</strong></td><td>Even, blunt scalloped projections</td><td>Uremia / kidney disease, dehydration, EDTA drying artifact</td></tr>
+            <tr><td><strong>Spur Cells (Acanthocytes)</strong></td><td>Irregular, sharp spiked projections</td><td>Severe liver disease, abetalipoproteinemia</td></tr>
+            <tr><td><strong>Sickle Cells (Drepanocytes)</strong></td><td>Crescent / banana-shaped RBCs</td><td>Sickle cell disease (confirm with Bio-Rad D-10 HPLC)</td></tr>
+            <tr><td><strong>Teardrop Cells (Dacrocytes)</strong></td><td>Pear / teardrop contour</td><td>Myelofibrosis, thalassemia, severe iron deficiency</td></tr>
+            <tr><td><strong>Hypersegmented Neutrophil</strong></td><td>&ge; 6 nuclear lobes (or &gt;5% with 5 lobes)</td><td>Megaloblastic anemia (Vitamin B12 or Folate deficiency)</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Stool Microscopy -->
+    <section id="stool">
+      <h2 class="section-title"><i class="fa-solid fa-vial"></i> Stool Microscopy Quick Reference</h2>
+      <div class="portal-grid">
+        <div class="utility-card">
+          <h3><i class="fa-solid fa-droplet"></i> Wet Mount (Saline)</h3>
+          <p class="helper">Check motility immediately on fresh unrefrigerated sample (&lt; 30 min for trophozoites).</p>
+          <ul class="spec-list">
+            <li><i class="fa-solid fa-check"></i> <span><strong>Pus Cells &amp; RBCs:</strong> Invasive bacterial/amoebic dysentery</span></li>
+            <li><i class="fa-solid fa-check"></i> <span><strong><em>Giardia</em> Trophozoite:</strong> Pear-shaped, "falling leaf" motility</span></li>
+            <li><i class="fa-solid fa-check"></i> <span><strong><em>E. histolytica</em> Troph.:</strong> Active pseudopodia, ingested RBCs</span></li>
+          </ul>
+        </div>
+        <div class="utility-card">
+          <h3><i class="fa-solid fa-eye"></i> Iodine Mount (Lugol's)</h3>
+          <p class="helper">Highlights nuclei and glycogen vacuoles inside protozoan cysts and helminth ova.</p>
+          <ul class="spec-list">
+            <li><i class="fa-solid fa-check"></i> <span><strong><em>E. histolytica</em> Cyst:</strong> 1–4 nuclei, cigar-shaped chromatoid bars</span></li>
+            <li><i class="fa-solid fa-check"></i> <span><strong><em>Giardia</em> Cyst:</strong> Oval, 4 nuclei, central axostyle</span></li>
+            <li><i class="fa-solid fa-check"></i> <span><strong><em>Ascaris</em> Egg:</strong> Thick mamillated brown outer coat</span></li>
+          </ul>
+        </div>
+        <div class="utility-card">
+          <h3><i class="fa-solid fa-circle-info"></i> Occult Blood &amp; pH</h3>
+          <p class="helper">Avoid iron supplements, red meat, &amp; NSAIDs 48 hrs before guaiac-based FOBT.</p>
+          <ul class="spec-list">
+            <li><i class="fa-solid fa-check"></i> <span><strong>Reducing Substances:</strong> Lactose intolerance (especially infants)</span></li>
+            <li><i class="fa-solid fa-check"></i> <span><strong>Fat Globules:</strong> Sudan III stain for steatorrhea/malabsorption</span></li>
+            <li><i class="fa-solid fa-check"></i> <span><strong>Mucus / Charcot-Leyden:</strong> Allergic/parasitic inflammation</span></li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- Gram Stain Protocol -->
+    <section id="gram">
+      <h2 class="section-title"><i class="fa-solid fa-bacteria"></i> Standard Gram Stain Protocol</h2>
+      <div class="protocol-grid">
+        <div class="protocol-step">
+          <div class="step-num">1</div>
+          <h4>Crystal Violet (Primary)</h4>
+          <p>Flood heat-fixed smear for <strong>60 sec</strong>. Rinse gently with indirect tap water.</p>
+        </div>
+        <div class="protocol-step">
+          <div class="step-num">2</div>
+          <h4>Gram's Iodine (Mordant)</h4>
+          <p>Flood for <strong>60 sec</strong> to lock CV-I complex inside thick peptidoglycan. Rinse gently.</p>
+        </div>
+        <div class="protocol-step">
+          <div class="step-num">3</div>
+          <h4>Acetone / Alcohol (Decolorize)</h4>
+          <p>Tilt slide &amp; wash briefly (<strong>5–15 sec</strong>) until runoff runs nearly clear. Rinse immediately!</p>
+        </div>
+        <div class="protocol-step">
+          <div class="step-num">4</div>
+          <h4>Safranin (Counterstain)</h4>
+          <p>Flood for <strong>30–60 sec</strong>, rinse gently, blot dry, examine under <strong>100× oil immersion</strong>.</p>
+        </div>
+      </div>
+      <div class="utility-grid" style="margin-top: 1.25rem;">
+        <div class="utility-card">
+          <h3><i class="fa-solid fa-circle" style="color:#6366f1;"></i> Gram-Positive (Purple / Violet)</h3>
+          <p class="helper">Cocci in clusters: <em>Staphylococcus</em> · Cocci in chains/pairs: <em>Streptococcus / Pneumococcus</em> · Rods: <em>Bacillus, Corynebacterium, Clostridium</em>.</p>
+        </div>
+        <div class="utility-card">
+          <h3><i class="fa-solid fa-circle" style="color:#f43f5e;"></i> Gram-Negative (Pink / Red)</h3>
+          <p class="helper">Rods/Bacilli: <em>E. coli, Klebsiella, Pseudomonas, Proteus, Salmonella</em> · Diplococci: <em>Neisseria</em> · Coccobacilli: <em>Haemophilus</em>.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    &copy; Swagato Bag. Laboratory Incharge &amp; Medical Technologist. Clinical Microscopy Bench Reference.
+  </footer>
+</body>
+</html>

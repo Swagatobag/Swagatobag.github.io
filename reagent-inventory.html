@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Clinical laboratory reagent, calibrator, and control lot tracker with expiry warnings, open-vial stability, reorder thresholds, and CSV export." />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23070b14'/%3E%3Cpath d='M12 6h8v2h-1v6.2l5.4 9.1A2 2 0 0 1 22.7 26H9.3a2 2 0 0 1-1.7-2.7L13 14.2V8h-1V6zm3 2v6.8L10.8 22h10.4L17 14.8V8h-2z' fill='%2300f2fe'/%3E%3C/svg%3E" />
+  <title>Reagent & Lot Inventory Tracker | Swagato Bag</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="page-inventory">
+  <div id="authCheckOverlay">
+    <div class="spinner"></div>
+    <p style="color: var(--text-muted); font-size: 0.9rem;">Verifying lab portal credentials...</p>
+  </div>
+
+  <header>
+    <div class="brand">
+      <i class="fa-solid fa-boxes-stacked"></i>
+      <span>Reagent &amp; Lot Inventory</span>
+    </div>
+    <div class="nav-actions">
+      <a href="dashboard.html" class="nav-btn"><i class="fa-solid fa-calculator"></i> Calculators</a>
+      <a href="qc-matrix.html" class="nav-btn"><i class="fa-solid fa-chart-line"></i> QC Matrix</a>
+      <a href="temp-log.html" class="nav-btn"><i class="fa-solid fa-temperature-low"></i> Temp Log</a>
+      <a href="shift-handover.html" class="nav-btn"><i class="fa-solid fa-clipboard-list"></i> Handover</a>
+      <a href="index.html" class="nav-btn"><i class="fa-solid fa-house"></i> Home</a>
+      <button id="logoutBtn" class="nav-btn btn-logout" title="Sign Out"><i class="fa-solid fa-power-off"></i></button>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="hero-banner">
+      <div>
+        <h1>Reagent, Calibrator &amp; Lot Tracker</h1>
+        <p>Monitor onboard and reserve reagent kits, lot numbers, open-vial stability, storage temperatures, expiry alerts, and reorder levels across all 6 analyzers. Data saves locally in your browser.</p>
+      </div>
+      <div class="toolbar-actions">
+        <button type="button" class="btn-secondary" onclick="exportInventoryCSV()"><i class="fa-solid fa-file-csv"></i> Export CSV</button>
+        <button type="button" class="btn-secondary" onclick="window.print()"><i class="fa-solid fa-print"></i> Print</button>
+      </div>
+    </div>
+
+    <!-- KPI Summary Strip -->
+    <div class="kpi-strip">
+      <div class="kpi-tile">
+        <span class="kpi-label">Total Lots</span>
+        <span class="kpi-val" id="kpiTotal">0</span>
+        <span class="kpi-sub">Active tracked items</span>
+      </div>
+      <div class="kpi-tile">
+        <span class="kpi-label">In Good Standing</span>
+        <span class="kpi-val kpi-good" id="kpiOk">0</span>
+        <span class="kpi-sub">&gt; 30 days &amp; stocked</span>
+      </div>
+      <div class="kpi-tile">
+        <span class="kpi-label">Expiring (&le; 30d)</span>
+        <span class="kpi-val kpi-warn" id="kpiExpiring">0</span>
+        <span class="kpi-sub">Prioritize consumption</span>
+      </div>
+      <div class="kpi-tile">
+        <span class="kpi-label">Expired / Critical</span>
+        <span class="kpi-val kpi-bad" id="kpiExpired">0</span>
+        <span class="kpi-sub">Quarantine immediately</span>
+      </div>
+      <div class="kpi-tile">
+        <span class="kpi-label">Low Stock</span>
+        <span class="kpi-val kpi-warn" id="kpiLow">0</span>
+        <span class="kpi-sub">At or below reorder qty</span>
+      </div>
+    </div>
+
+    <!-- Add Reagent Form -->
+    <div class="qc-panel">
+      <div class="panel-header">
+        <h2><i class="fa-solid fa-plus-circle"></i> Add Reagent / Consumable Lot</h2>
+        <button type="button" class="btn-secondary" onclick="loadStarterInventory()"><i class="fa-solid fa-wand-magic-sparkles"></i> Load Starter List</button>
+      </div>
+      <div class="form-grid">
+        <div class="form-group">
+          <label for="invName">Reagent / Kit Name</label>
+          <input type="text" id="invName" placeholder="e.g. Glucose HK R1/R2" />
+        </div>
+        <div class="form-group">
+          <label for="invAnalyzer">Analyzer</label>
+          <select id="invAnalyzer">
+            <option>Mindray BS240E</option>
+            <option>Mindray CL900i</option>
+            <option>Bio-Rad D-10</option>
+            <option>Bensphera H33s</option>
+            <option>Erba EM200</option>
+            <option>Erba H360 / Maglumi 800</option>
+            <option>General Lab</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="invLot">Lot Number</label>
+          <input type="text" id="invLot" placeholder="e.g. LOT-2026-A4" />
+        </div>
+        <div class="form-group">
+          <label for="invTemp">Storage Temp</label>
+          <select id="invTemp">
+            <option value="2–8°C">2–8°C (Fridge)</option>
+            <option value="15–25°C">15–25°C (Room)</option>
+            <option value="-20°C">-20°C (Freezer)</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="invQty">Stock Qty (Kits/Bottles)</label>
+          <input type="number" id="invQty" min="0" value="3" />
+        </div>
+        <div class="form-group">
+          <label for="invMin">Reorder Level</label>
+          <input type="number" id="invMin" min="0" value="2" />
+        </div>
+        <div class="form-group">
+          <label for="invExpiry">Expiry Date</label>
+          <input type="date" id="invExpiry" />
+        </div>
+        <div class="form-group">
+          <label for="invOpenStability">Open-Vial Stability</label>
+          <input type="text" id="invOpenStability" placeholder="e.g. 28 days onboard" />
+        </div>
+        <div class="form-group">
+          <button type="button" class="action-btn" onclick="addLot()"><i class="fa-solid fa-plus"></i> Save Lot</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Filter Bar -->
+    <div class="filter-bar">
+      <div class="search-box" id="invSearchWrap">
+        <i class="fa-solid fa-magnifying-glass"></i>
+        <input type="text" id="invSearch" placeholder="Search reagent, lot number, or analyzer..." />
+        <button type="button" class="search-clear" id="clearInvSearch" aria-label="Clear search"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div class="category-pills">
+        <button type="button" class="cat-btn active" onclick="setStatusFilter('all', this)">All</button>
+        <button type="button" class="cat-btn" onclick="setStatusFilter('ok', this)">OK</button>
+        <button type="button" class="cat-btn" onclick="setStatusFilter('expiring', this)">Expiring &le;30d</button>
+        <button type="button" class="cat-btn" onclick="setStatusFilter('expired', this)">Expired</button>
+        <button type="button" class="cat-btn" onclick="setStatusFilter('low', this)">Low Stock</button>
+      </div>
+      <span id="invCount" class="result-count">0 items</span>
+    </div>
+
+    <!-- Inventory Table -->
+    <div class="table-card">
+      <table>
+        <thead>
+          <tr>
+            <th>Reagent / Kit</th>
+            <th>Analyzer</th>
+            <th>Lot #</th>
+            <th>Storage</th>
+            <th>Qty / Min</th>
+            <th>Expiry</th>
+            <th>Open Stability</th>
+            <th>Status</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody id="invBody"></tbody>
+      </table>
+      <div id="invEmpty" class="empty-state" style="display:none;">No inventory lots match your current filter.</div>
+    </div>
+  </main>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <footer>
+    &copy; Swagato Bag. Laboratory Incharge &amp; Medical Technologist. Reagent &amp; Lot Control Register.
+  </footer>
+
+  <script>
+    const INV_KEY = 'mdpl_reagent_inventory_v1';
+    let statusFilter = 'all';
+
+    function esc(s) {
+      return String(s || '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      setTimeout(() => t.classList.remove('show'), 2400);
+    }
+
+    function addDays(days) {
+      const d = new Date();
+      d.setDate(d.getDate() + days);
+      return d.toISOString().slice(0, 10);
+    }
+
+    function getDefaultStarter() {
+      return [
+        { name: 'Glucose HK Reagent Kit', analyzer: 'Mindray BS240E', lot: 'GLU-2601', temp: '2–8°C', qty: 4, min: 2, expiry: addDays(140), openStab: '30 days onboard' },
+        { name: 'Creatinine Jaffe Kit', analyzer: 'Mindray BS240E', lot: 'CRE-2602', temp: '2–8°C', qty: 1, min: 2, expiry: addDays(95), openStab: '21 days onboard' },
+        { name: 'TSH CLIA Reagent Pack', analyzer: 'Mindray CL900i', lot: 'TSH-8812', temp: '2–8°C', qty: 2, min: 1, expiry: addDays(22), openStab: '28 days onboard' },
+        { name: 'D-10 HbA1c Elution Buffer 1', analyzer: 'Bio-Rad D-10', lot: 'D10-B19', temp: '15–25°C', qty: 3, min: 2, expiry: addDays(180), openStab: '60 days opened' },
+        { name: 'Hematology Diluent 20L', analyzer: 'Bensphera H33s', lot: 'DIL-4410', temp: '15–25°C', qty: 2, min: 2, expiry: addDays(200), openStab: '60 days opened' },
+        { name: 'Serum Multi-Calibrator', analyzer: 'Erba EM200', lot: 'CAL-9901', temp: '-20°C', qty: 1, min: 1, expiry: addDays(-5), openStab: '7 days recon.' }
+      ];
+    }
+
+    function getItems() {
+      try {
+        const raw = localStorage.getItem(INV_KEY);
+        if (!raw) {
+          const starter = getDefaultStarter();
+          localStorage.setItem(INV_KEY, JSON.stringify(starter));
+          return starter;
+        }
+        return JSON.parse(raw);
+      } catch (e) {
+        return getDefaultStarter();
+      }
+    }
+
+    function saveItems(list) {
+      try { localStorage.setItem(INV_KEY, JSON.stringify(list)); } catch (e) {}
+    }
+
+    function getStatusInfo(item) {
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
+      const exp = new Date(item.expiry + 'T00:00:00');
+      const diffDays = Math.ceil((exp - today) / 86400000);
+      const isExpired = !isNaN(diffDays) && diffDays < 0;
+      const isExpiring = !isNaN(diffDays) && diffDays >= 0 && diffDays <= 30;
+      const isLow = item.qty <= item.min;
+
+      return { diffDays, isExpired, isExpiring, isLow };
+    }
+
+    function renderInventory() {
+      const items = getItems();
+      const q = document.getElementById('invSearch').value.trim().toLowerCase();
+      const tbody = document.getElementById('invBody');
+      tbody.innerHTML = '';
+
+      let okCount = 0, expCount = 0, expiredCount = 0, lowCount = 0, shown = 0;
+
+      items.forEach((item, idx) => {
+        const st = getStatusInfo(item);
+        if (st.isExpired) expiredCount++;
+        else if (st.isExpiring) expCount++;
+        if (st.isLow) lowCount++;
+        if (!st.isExpired && !st.isExpiring && !st.isLow) okCount++;
+
+        const matchQ = !q || [item.name, item.analyzer, item.lot, item.temp].join(' ').toLowerCase().includes(q);
+        const matchS =
+          statusFilter === 'all' ||
+          (statusFilter === 'ok' && !st.isExpired && !st.isExpiring && !st.isLow) ||
+          (statusFilter === 'expiring' && st.isExpiring) ||
+          (statusFilter === 'expired' && st.isExpired) ||
+          (statusFilter === 'low' && st.isLow);
+
+        if (!matchQ || !matchS) return;
+        shown++;
+
+        let badges = '';
+        if (st.isExpired) badges += `<span class="rule-badge badge-reject">Expired</span> `;
+        else if (st.isExpiring) badges += `<span class="rule-badge badge-warn">${st.diffDays}d left</span> `;
+        if (st.isLow) badges += `<span class="rule-badge badge-warn">Low Stock</span>`;
+        if (!badges) badges = `<span class="rule-badge badge-pass">OK</span>`;
+
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td><strong>${esc(item.name)}</strong></td>
+          <td>${esc(item.analyzer)}</td>
+          <td><code>${esc(item.lot)}</code></td>
+          <td>${esc(item.temp)}</td>
+          <td><strong>${item.qty}</strong> / ${item.min}</td>
+          <td>${esc(item.expiry)}</td>
+          <td style="font-size:0.82rem; color: var(--text-muted);">${esc(item.openStab || '—')}</td>
+          <td>${badges}</td>
+          <td>
+            <div style="display:flex; gap:0.3rem; align-items:center;">
+              <button type="button" class="btn-icon-sm" title="Use 1 unit" onclick="adjustQty(${idx}, -1)"><i class="fa-solid fa-minus"></i></button>
+              <button type="button" class="btn-icon-sm" title="Receive 1 unit" onclick="adjustQty(${idx}, 1)"><i class="fa-solid fa-plus"></i></button>
+              <button type="button" class="btn-icon-sm" title="Delete lot" onclick="deleteLot(${idx})"><i class="fa-solid fa-trash-can"></i></button>
+            </div>
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+
+      document.getElementById('kpiTotal').textContent = items.length;
+      document.getElementById('kpiOk').textContent = okCount;
+      document.getElementById('kpiExpiring').textContent = expCount;
+      document.getElementById('kpiExpired').textContent = expiredCount;
+      document.getElementById('kpiLow').textContent = lowCount;
+      document.getElementById('invCount').textContent = `${shown} of ${items.length} lots`;
+      document.getElementById('invEmpty').style.display = shown === 0 ? 'block' : 'none';
+    }
+
+    function addLot() {
+      const name = document.getElementById('invName').value.trim();
+      const lot = document.getElementById('invLot').value.trim();
+      const expiry = document.getElementById('invExpiry').value;
+      const qty = parseInt(document.getElementById('invQty').value, 10);
+      const min = parseInt(document.getElementById('invMin').value, 10);
+      if (!name || !lot || !expiry || isNaN(qty)) {
+        showToast('Enter Reagent Name, Lot #, Qty, and Expiry Date.');
+        return;
+      }
+      const list = getItems();
+      list.unshift({
+        name,
+        analyzer: document.getElementById('invAnalyzer').value,
+        lot,
+        temp: document.getElementById('invTemp').value,
+        qty: Math.max(0, qty),
+        min: Math.max(0, isNaN(min) ? 1 : min),
+        expiry,
+        openStab: document.getElementById('invOpenStability').value.trim()
+      });
+      saveItems(list);
+      document.getElementById('invName').value = '';
+      document.getElementById('invLot').value = '';
+      document.getElementById('invOpenStability').value = '';
+      renderInventory();
+      showToast('Reagent lot saved.');
+    }
+
+    function adjustQty(idx, delta) {
+      const list = getItems();
+      if (!list[idx]) return;
+      list[idx].qty = Math.max(0, list[idx].qty + delta);
+      saveItems(list);
+      renderInventory();
+    }
+
+    function deleteLot(idx) {
+      const list = getItems();
+      list.splice(idx, 1);
+      saveItems(list);
+      renderInventory();
+    }
+
+    function loadStarterInventory() {
+      if (!confirm('Replace current list with starter reagent inventory samples?')) return;
+      saveItems(getDefaultStarter());
+      renderInventory();
+      showToast('Starter inventory loaded.');
+    }
+
+    function setStatusFilter(val, btn) {
+      statusFilter = val;
+      document.querySelectorAll('.cat-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      renderInventory();
+    }
+
+    function exportInventoryCSV() {
+      const list = getItems();
+      const lines = ['Reagent,Analyzer,Lot,Storage Temp,Qty,Reorder Min,Expiry,Open Stability,Status'];
+      list.forEach(item => {
+        const st = getStatusInfo(item);
+        const status = st.isExpired ? 'EXPIRED' : st.isExpiring ? `EXPIRING (${st.diffDays}d)` : st.isLow ? 'LOW STOCK' : 'OK';
+        lines.push(`"${item.name}","${item.analyzer}","${item.lot}","${item.temp}",${item.qty},${item.min},${item.expiry},"${item.openStab || ''}",${status}`);
+      });
+      const blob = new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `Reagent_Inventory_${new Date().toISOString().slice(0, 10)}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    const invSearch = document.getElementById('invSearch');
+    const invSearchWrap = document.getElementById('invSearchWrap');
+    invSearch.addEventListener('input', () => {
+      invSearchWrap.classList.toggle('has-value', invSearch.value.length > 0);
+      renderInventory();
+    });
+    document.getElementById('clearInvSearch').addEventListener('click', () => {
+      invSearch.value = '';
+      invSearchWrap.classList.remove('has-value');
+      invSearch.focus();
+      renderInventory();
+    });
+
+    document.getElementById('invExpiry').value = addDays(180);
+    window.addEventListener('DOMContentLoaded', renderInventory);
+  </script>
+
+  <script type="module">
+    import { auth } from "./firebase-config.js";
+    import { onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
+
+    const overlay = document.getElementById("authCheckOverlay");
+    onAuthStateChanged(auth, (user) => {
+      if (user) overlay.style.display = "none";
+      else window.location.replace("index.html");
+    });
+    document.getElementById("logoutBtn").addEventListener("click", async () => {
+      await signOut(auth);
+      window.location.replace("index.html");
+    });
+  </script>
+</body>
+</html>

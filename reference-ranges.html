@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Searchable clinical laboratory biological reference intervals by age, sex, and sample type across Biochemistry, Hematology, Coagulation, CLIA, and Diabetes." />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23070b14'/%3E%3Cpath d='M12 6h8v2h-1v6.2l5.4 9.1A2 2 0 0 1 22.7 26H9.3a2 2 0 0 1-1.7-2.7L13 14.2V8h-1V6zm3 2v6.8L10.8 22h10.4L17 14.8V8h-2z' fill='%2300f2fe'/%3E%3C/svg%3E" />
+  <title>Biological Reference Intervals | Clinical Directory</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="page-refs">
+  <header>
+    <a href="index.html" class="brand">
+      <i class="fa-solid fa-book-medical"></i>
+      <span>Reference Intervals</span>
+    </a>
+    <div class="nav-actions">
+      <a href="critical-alerts.html" class="nav-btn"><i class="fa-solid fa-triangle-exclamation"></i> Panic Alerts</a>
+      <a href="sample-rejection.html" class="nav-btn"><i class="fa-solid fa-ban"></i> Rejection Guide</a>
+      <a href="microscopy-bench.html" class="nav-btn"><i class="fa-solid fa-bacterium"></i> Microscopy</a>
+      <a href="patient-prep.html" class="nav-btn"><i class="fa-solid fa-person-circle-check"></i> Patient Prep</a>
+      <a href="index.html" class="nav-btn"><i class="fa-solid fa-house"></i> Home</a>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="hero-banner">
+      <div>
+        <h1>Master Biological Reference Intervals</h1>
+        <p>Standard adult and pediatric reference ranges organized by department, sex, specimen matrix, and pre-analytical notes. Always verify against your specific reagent kit insert and validated lab population.</p>
+      </div>
+      <div class="toolbar-actions">
+        <div class="public-badge"><i class="fa-solid fa-earth-asia"></i> Open Reference</div>
+        <button type="button" class="btn-secondary" onclick="window.print()"><i class="fa-solid fa-print"></i> Print Chart</button>
+      </div>
+    </div>
+
+    <div class="filter-bar">
+      <div class="search-box" id="refSearchWrap">
+        <i class="fa-solid fa-magnifying-glass"></i>
+        <input type="text" id="refSearch" placeholder="Search test, tube, or department (e.g. TSH, Creatinine, HbA1c, Ferritin)..." />
+        <button type="button" class="search-clear" id="clearRefSearch" aria-label="Clear search"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div class="category-pills">
+        <button type="button" class="cat-btn active" onclick="setRefCat('all', this)">All</button>
+        <button type="button" class="cat-btn" onclick="setRefCat('biochem', this)">Biochemistry</button>
+        <button type="button" class="cat-btn" onclick="setRefCat('hem', this)">Hematology</button>
+        <button type="button" class="cat-btn" onclick="setRefCat('coag', this)">Coagulation</button>
+        <button type="button" class="cat-btn" onclick="setRefCat('clia', this)">CLIA / Thyroid</button>
+        <button type="button" class="cat-btn" onclick="setRefCat('diabetes', this)">Diabetes</button>
+      </div>
+      <span id="refCount" class="result-count">0 tests</span>
+    </div>
+
+    <div class="table-card">
+      <table>
+        <thead>
+          <tr>
+            <th>Dept</th>
+            <th>Analyte</th>
+            <th>Adult Male</th>
+            <th>Adult Female</th>
+            <th>Pediatric / Note</th>
+            <th>Sample &amp; Pre-Analytical Note</th>
+          </tr>
+        </thead>
+        <tbody id="refBody"></tbody>
+      </table>
+      <div id="refEmpty" class="empty-state" style="display:none;">No reference intervals match your search.</div>
+    </div>
+  </main>
+
+  <footer>
+    &copy; Swagato Bag. Laboratory Incharge &amp; Medical Technologist. Reference Intervals Directory.
+  </footer>
+
+  <script>
+    const REFS = [
+      // Biochemistry
+      { cat: 'biochem', b: 'dept-biochem', dept: 'Biochem', name: 'Serum Creatinine', m: '0.7–1.3 mg/dL', f: '0.6–1.1 mg/dL', ped: '0.3–0.7 mg/dL (Child)', note: 'Serum/SST · Affected by muscle mass & hydration' },
+      { cat: 'biochem', b: 'dept-biochem', dept: 'Biochem', name: 'Blood Urea', m: '15–40 mg/dL', f: '15–40 mg/dL', ped: '10–35 mg/dL', note: 'Serum/SST · BUN = Urea ÷ 2.14' },
+      { cat: 'biochem', b: 'dept-biochem', dept: 'Biochem', name: 'Serum Uric Acid', m: '3.5–7.2 mg/dL', f: '2.6–6.0 mg/dL', ped: '2.0–5.5 mg/dL', note: 'Serum/SST · Separate promptly' },
+      { cat: 'biochem', b: 'dept-biochem', dept: 'Biochem', name: 'Total Bilirubin', m: '0.2–1.2 mg/dL', f: '0.2–1.2 mg/dL', ped: 'Neonate < 12 mg/dL (day-dep.)', note: 'Serum · Protect from direct light' },
+      { cat: 'biochem', b: 'dept-biochem', dept: 'Biochem', name: 'Direct Bilirubin', m: '0.0–0.3 mg/dL', f: '0.0–0.3 mg/dL', ped: '0.0–0.4 mg/dL', note: 'Serum · Light-sensitive' },
+      { cat: 'biochem', b: 'dept-biochem', dept: 'Biochem', name: 'AST (SGOT)', m: '10–40 U/L', f: '10–35 U/L', ped: '15–55 U/L', note: 'Serum · Avoid hemolysis (falsely ↑)' },
+      { cat: 'biochem', b: 'dept-biochem', dept: 'Biochem', name: 'ALT (SGPT)', m: '10–45 U/L', f: '7–35 U/L', ped: '10–40 U/L', note: 'Serum · More liver-specific than AST' },
+      { cat: 'biochem', b: 'dept-biochem', dept: 'Biochem', name: 'Alkaline Phosphatase (ALP)', m: '40–130 U/L', f: '35–105 U/L', ped: 'Up to 350 U/L (growth)', note: 'Serum · Elevated in bone growth & pregnancy' },
+      { cat: 'biochem', b: 'dept-biochem', dept: 'Biochem', name: 'Total Protein / Albumin', m: '6.4–8.3 / 3.5–5.2 g/dL', f: '6.4–8.3 / 3.5–5.2 g/dL', ped: '6.0–8.0 / 3.5–5.0 g/dL', note: 'Serum · Prolonged tourniquet ↑ protein' },
+      { cat: 'biochem', b: 'dept-biochem', dept: 'Biochem', name: 'Sodium (Na⁺)', m: '136–145 mEq/L', f: '136–145 mEq/L', ped: '135–145 mEq/L', note: 'Serum / Li-Heparin · Avoid IV-line draw' },
+      { cat: 'biochem', b: 'dept-biochem', dept: 'Biochem', name: 'Potassium (K⁺)', m: '3.5–5.1 mEq/L', f: '3.5–5.1 mEq/L', ped: '3.4–4.7 mEq/L', note: 'Serum · Avoid fist clenching & hemolysis' },
+      { cat: 'biochem', b: 'dept-biochem', dept: 'Biochem', name: 'Chloride (Cl⁻)', m: '98–107 mEq/L', f: '98–107 mEq/L', ped: '98–106 mEq/L', note: 'Serum / Li-Heparin' },
+      { cat: 'biochem', b: 'dept-biochem', dept: 'Biochem', name: 'Total Calcium', m: '8.5–10.5 mg/dL', f: '8.5–10.5 mg/dL', ped: '8.8–10.8 mg/dL', note: 'Serum · Adjust with albumin if < 4.0 g/dL' },
+      { cat: 'biochem', b: 'dept-biochem', dept: 'Biochem', name: 'Total Cholesterol', m: '< 200 mg/dL (Desirable)', f: '< 200 mg/dL (Desirable)', ped: '< 170 mg/dL', note: '9–12 hr fasting preferred' },
+      { cat: 'biochem', b: 'dept-biochem', dept: 'Biochem', name: 'HDL / LDL / TG', m: 'HDL >40 · LDL <100 · TG <150', f: 'HDL >50 · LDL <100 · TG <150', ped: 'TG < 90–130 mg/dL', note: 'Fasting lipid panel (mg/dL)' },
+
+      // Diabetes
+      { cat: 'diabetes', b: 'dept-biochem', dept: 'Diabetes', name: 'Fasting Plasma Glucose (FPG)', m: '70–99 mg/dL', f: '70–99 mg/dL', ped: '70–99 mg/dL', note: 'Grey NaF tube · 8–10 hr fast · DM ≥ 126' },
+      { cat: 'diabetes', b: 'dept-biochem', dept: 'Diabetes', name: '2-Hr Postprandial Glucose', m: '< 140 mg/dL', f: '< 140 mg/dL', ped: '< 140 mg/dL', note: 'Grey NaF tube · 2 hrs after meal start' },
+      { cat: 'diabetes', b: 'dept-biochem', dept: 'Diabetes', name: 'HbA1c (HPLC / NGSP)', m: '< 5.7% (Normal)', f: '< 5.7% (Normal)', ped: 'Prediabetes 5.7–6.4%', note: 'EDTA · Bio-Rad D-10 · DM ≥ 6.5%' },
+
+      // Hematology
+      { cat: 'hem', b: 'dept-hem', dept: 'Hematology', name: 'Hemoglobin (Hb)', m: '13.5–17.5 g/dL', f: '12.0–15.5 g/dL', ped: '11.0–14.0 (Child) · 14–20 (NB)', note: 'EDTA · Mix 8–10× gently' },
+      { cat: 'hem', b: 'dept-hem', dept: 'Hematology', name: 'Total WBC (TLC)', m: '4,000–11,000 /µL', f: '4,000–11,000 /µL', ped: '5,000–15,000 (Child)', note: 'EDTA · Check smear if flags appear' },
+      { cat: 'hem', b: 'dept-hem', dept: 'Hematology', name: 'Platelet Count', m: '150–450 ×10³/µL', f: '150–450 ×10³/µL', ped: '150–450 ×10³/µL', note: 'EDTA · Confirm low counts on PBS' },
+      { cat: 'hem', b: 'dept-hem', dept: 'Hematology', name: 'RBC Count', m: '4.5–5.9 ×10⁶/µL', f: '4.1–5.1 ×10⁶/µL', ped: '4.0–5.2 ×10⁶/µL', note: 'EDTA · Used for MCV & Mentzer Index' },
+      { cat: 'hem', b: 'dept-hem', dept: 'Hematology', name: 'PCV / Hematocrit', m: '40–52 %', f: '36–48 %', ped: '34–42 % (Child)', note: 'EDTA · Rule of Three: PCV ≈ 3 × Hb' },
+      { cat: 'hem', b: 'dept-hem', dept: 'Hematology', name: 'MCV / MCH / MCHC', m: '80–100 fL · 27–33 pg · 32–36 g/dL', f: '80–100 fL · 27–33 pg · 32–36 g/dL', ped: '75–95 fL (Child)', note: 'EDTA · MCHC > 37 check cold agglutinins' },
+      { cat: 'hem', b: 'dept-hem', dept: 'Hematology', name: 'ESR (Westergren)', m: '0–15 mm/hr', f: '0–20 mm/hr', ped: '0–10 mm/hr', note: 'EDTA/Citrate · Process within 2–4 hrs' },
+
+      // Coagulation
+      { cat: 'coag', b: 'dept-coag', dept: 'Coagulation', name: 'Prothrombin Time (PT)', m: '11.0–13.5 sec', f: '11.0–13.5 sec', ped: '11.0–14.0 sec', note: 'Light Blue 3.2% Citrate · Exact 9:1 fill' },
+      { cat: 'coag', b: 'dept-coag', dept: 'Coagulation', name: 'INR', m: '0.8–1.2', f: '0.8–1.2', ped: 'Therapeutic: 2.0–3.0', note: 'Calculated from PT, MNPT & ISI' },
+      { cat: 'coag', b: 'dept-coag', dept: 'Coagulation', name: 'aPTT', m: '25–35 sec', f: '25–35 sec', ped: '26–38 sec', note: 'Light Blue Citrate · Reject if clotted/QNS' },
+      { cat: 'coag', b: 'dept-coag', dept: 'Coagulation', name: 'D-Dimer', m: '< 0.50 µg/mL FEU', f: '< 0.50 µg/mL FEU', ped: 'Age-adjusted > 50 yrs', note: 'Light Blue Citrate · Process promptly' },
+
+      // CLIA / Thyroid
+      { cat: 'clia', b: 'dept-abg', dept: 'CLIA', name: 'TSH (3rd Gen)', m: '0.4–4.2 µIU/mL', f: '0.4–4.2 µIU/mL', ped: 'Pregnancy T1: 0.1–2.5', note: 'Serum · Morning draw reduces diurnal drift' },
+      { cat: 'clia', b: 'dept-abg', dept: 'CLIA', name: 'Free T4 (FT4)', m: '0.8–1.8 ng/dL', f: '0.8–1.8 ng/dL', ped: '0.9–2.0 ng/dL', note: 'Serum · Biotin supplements can interfere' },
+      { cat: 'clia', b: 'dept-abg', dept: 'CLIA', name: 'Free T3 (FT3)', m: '2.3–4.2 pg/mL', f: '2.3–4.2 pg/mL', ped: '2.5–5.0 pg/mL', note: 'Serum · CL900i / Maglumi 800' },
+      { cat: 'clia', b: 'dept-abg', dept: 'CLIA', name: 'Serum Ferritin', m: '30–400 ng/mL', f: '15–150 ng/mL', ped: '7–140 ng/mL', note: 'Serum · Acute-phase reactant (↑ in infection)' },
+      { cat: 'clia', b: 'dept-abg', dept: 'CLIA', name: 'Vitamin B12', m: '200–900 pg/mL', f: '200–900 pg/mL', ped: '200–900 pg/mL', note: 'Serum · Protect from light' },
+      { cat: 'clia', b: 'dept-abg', dept: 'CLIA', name: '25-OH Vitamin D', m: '30–100 ng/mL (Suff.)', f: '30–100 ng/mL (Suff.)', ped: 'Deficient < 20 ng/mL', note: 'Serum · Insufficient: 20–29 ng/mL' }
+    ];
+
+    let activeCat = 'all';
+
+    function renderRefs() {
+      const q = document.getElementById('refSearch').value.trim().toLowerCase();
+      const body = document.getElementById('refBody');
+      body.innerHTML = '';
+
+      const filtered = REFS.filter(r => {
+        const catOk = activeCat === 'all' || r.cat === activeCat;
+        const txtOk = !q || [r.dept, r.name, r.m, r.f, r.ped, r.note].join(' ').toLowerCase().includes(q);
+        return catOk && txtOk;
+      });
+
+      filtered.forEach(r => {
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td><span class="dept-badge ${r.b}">${r.dept}</span></td>
+          <td><strong>${r.name}</strong></td>
+          <td>${r.m}</td>
+          <td>${r.f}</td>
+          <td style="font-size:0.84rem; color: var(--text-secondary);">${r.ped}</td>
+          <td style="font-size:0.82rem; color: var(--text-muted);">${r.note}</td>
+        `;
+        body.appendChild(tr);
+      });
+
+      document.getElementById('refCount').textContent = `${filtered.length} of ${REFS.length} tests`;
+      document.getElementById('refEmpty').style.display = filtered.length === 0 ? 'block' : 'none';
+    }
+
+    function setRefCat(cat, btn) {
+      activeCat = cat;
+      document.querySelectorAll('.cat-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      renderRefs();
+    }
+
+    const search = document.getElementById('refSearch');
+    const wrap = document.getElementById('refSearchWrap');
+    search.addEventListener('input', () => {
+      wrap.classList.toggle('has-value', search.value.length > 0);
+      renderRefs();
+    });
+    document.getElementById('clearRefSearch').addEventListener('click', () => {
+      search.value = '';
+      wrap.classList.remove('has-value');
+      search.focus();
+      renderRefs();
+    });
+
+    window.addEventListener('DOMContentLoaded', renderRefs);
+  </script>
+</body>
+</html>

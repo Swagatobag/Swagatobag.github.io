@@ -2773,3 +2773,318 @@ details.sop-accordion[open] summary::after {
     display: none !important;
   }
 }
+
+/* 21. Extended Styles for Operations, Reference & Printable Form Pages
+   -------------------------------------------------------------------------- */
+
+/* Sub-section heading inside home module directory */
+.module-group-label {
+  font-size: 0.78rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--text-muted);
+  margin: 1.5rem 0 0.75rem;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.module-group-label i {
+  color: var(--accent-cyan);
+}
+
+.portal-grid-5 {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1.05rem;
+}
+
+@media (max-width: 900px) {
+  .portal-grid-5 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 560px) {
+  .portal-grid-5 {
+    grid-template-columns: 1fr;
+  }
+}
+
+.portal-badge-lock {
+  font-size: 0.68rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  padding: 0.16rem 0.5rem;
+  border-radius: var(--radius-pill);
+  background: var(--tint-amber);
+  color: #fbbf24;
+  width: fit-content;
+}
+
+.portal-badge-open {
+  font-size: 0.68rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  padding: 0.16rem 0.5rem;
+  border-radius: var(--radius-pill);
+  background: var(--tint-emerald);
+  color: #34d399;
+  width: fit-content;
+}
+
+/* Form textareas & inline form card */
+.form-group textarea {
+  width: 100%;
+  background: rgba(255, 255, 255, 0.035);
+  border: 1px solid var(--card-border);
+  border-radius: 10px;
+  padding: 0.68rem 0.85rem;
+  color: #fff;
+  font-size: 0.9rem;
+  outline: none;
+  resize: vertical;
+  min-height: 70px;
+  transition: border-color var(--transition-fast), background-color var(--transition-fast);
+}
+
+.form-group textarea:focus {
+  border-color: var(--accent-cyan);
+  background: rgba(0, 242, 254, 0.04);
+}
+
+/* Status Selector Pills (Shift Handover Analyzer Status) */
+.status-toggle-group {
+  display: flex;
+  gap: 0.45rem;
+  flex-wrap: wrap;
+}
+
+.status-opt {
+  padding: 0.3rem 0.7rem;
+  border-radius: var(--radius-pill);
+  font-size: 0.75rem;
+  font-weight: 700;
+  border: 1px solid var(--card-border);
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--text-muted);
+  cursor: pointer;
+  transition: all var(--transition-fast);
+}
+
+.status-opt.active-op {
+  background: var(--tint-emerald);
+  border-color: rgba(16, 185, 129, 0.45);
+  color: #34d399;
+}
+
+.status-opt.active-deg {
+  background: var(--tint-amber);
+  border-color: rgba(245, 158, 11, 0.45);
+  color: #fbbf24;
+}
+
+.status-opt.active-down {
+  background: var(--tint-rose);
+  border-color: rgba(244, 63, 94, 0.5);
+  color: #fda4af;
+}
+
+/* HIL Visual Swatch Bars (Sample Rejection Guide) */
+.hil-bar {
+  height: 18px;
+  border-radius: 6px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  margin: 0.4rem 0 0.6rem;
+}
+
+.hil-hemolysis {
+  background: linear-gradient(90deg, #fef08a 0%, #fca5a5 35%, #ef4444 70%, #7f1d1d 100%);
+}
+
+.hil-icterus {
+  background: linear-gradient(90deg, #fef9c3 0%, #fde047 35%, #eab308 70%, #854d0e 100%);
+}
+
+.hil-lipemia {
+  background: linear-gradient(90deg, #fef3c7 0%, #e5e7eb 40%, #f8fafc 75%, #ffffff 100%);
+}
+
+/* Section Jump Pills (Microscopy & Reference pages) */
+.jump-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.55rem;
+}
+
+.jump-pill {
+  padding: 0.42rem 0.9rem;
+  border-radius: var(--radius-pill);
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid var(--card-border);
+  color: var(--text-secondary);
+  font-size: 0.82rem;
+  font-weight: 600;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  transition: all var(--transition-fast);
+}
+
+.jump-pill:hover {
+  background: var(--tint-cyan);
+  border-color: var(--card-border-hover);
+  color: var(--accent-cyan);
+}
+
+/* Language Toggle Pill (Patient Prep) */
+.lang-toggle {
+  display: inline-flex;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid var(--card-border);
+  border-radius: var(--radius-pill);
+  padding: 0.22rem;
+  gap: 0.2rem;
+}
+
+.lang-btn {
+  padding: 0.35rem 0.9rem;
+  border-radius: var(--radius-pill);
+  border: none;
+  background: transparent;
+  color: var(--text-muted);
+  font-size: 0.82rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all var(--transition-fast);
+}
+
+.lang-btn.active {
+  background: var(--accent-gradient);
+  color: #050a14;
+}
+
+/* Printable Blank A4 Form Preview (forms.html) */
+.print-sheet {
+  display: none;
+  background: #fff;
+  color: #111827;
+  padding: 1.5rem;
+  border-radius: 12px;
+  border: 1px solid #cbd5e1;
+}
+
+.print-sheet.active-preview {
+  display: block;
+}
+
+.print-sheet-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  border-bottom: 2px solid #0f172a;
+  padding-bottom: 0.75rem;
+  margin-bottom: 1rem;
+  gap: 1rem;
+}
+
+.print-sheet-header h2 {
+  font-family: var(--font-display);
+  font-size: 1.25rem;
+  color: #0f172a;
+  margin: 0;
+}
+
+.print-sheet-header p {
+  font-size: 0.82rem;
+  color: #475569;
+  margin-top: 0.2rem;
+}
+
+.print-meta-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+  font-size: 0.84rem;
+  color: #1e293b;
+}
+
+.print-line-field {
+  border-bottom: 1px solid #64748b;
+  padding-bottom: 0.25rem;
+}
+
+.print-sheet table {
+  border-collapse: collapse;
+  width: 100%;
+  font-size: 0.8rem;
+}
+
+.print-sheet th,
+.print-sheet td {
+  border: 1px solid #94a3b8 !important;
+  color: #0f172a !important;
+  padding: 0.42rem 0.5rem !important;
+  background: transparent !important;
+}
+
+.print-sheet th {
+  background: #e2e8f0 !important;
+  font-weight: 700;
+}
+
+.print-sig-row {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 2rem;
+  padding-top: 0.5rem;
+  gap: 2rem;
+  font-size: 0.82rem;
+  color: #334155;
+}
+
+.print-sig-box {
+  flex: 1;
+  border-top: 1px solid #475569;
+  padding-top: 0.35rem;
+  text-align: center;
+}
+
+@media print {
+  .page-forms .hero-banner,
+  .page-forms .analyzers-grid,
+  .page-forms .toolbar-row,
+  .page-forms footer {
+    display: none !important;
+  }
+
+  .page-forms .print-sheet.active-preview {
+    display: block !important;
+    border: none !important;
+    padding: 0 !important;
+    border-radius: 0 !important;
+  }
+
+  .page-forms .print-sheet:not(.active-preview) {
+    display: none !important;
+  }
+}
+
+/* Preformatted handover / WhatsApp summary box */
+.summary-pre {
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid var(--card-border);
+  border-radius: 12px;
+  padding: 1rem;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 0.8rem;
+  line-height: 1.55;
+  color: var(--text-secondary);
+  white-space: pre-wrap;
+  word-break: break-word;
+}

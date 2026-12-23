@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Pre-analytical specimen acceptance and rejection guide with HIL interference swatches, rejection criteria, copyable rejection slip generator, and CSV log." />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23070b14'/%3E%3Cpath d='M12 6h8v2h-1v6.2l5.4 9.1A2 2 0 0 1 22.7 26H9.3a2 2 0 0 1-1.7-2.7L13 14.2V8h-1V6zm3 2v6.8L10.8 22h10.4L17 14.8V8h-2z' fill='%2300f2fe'/%3E%3C/svg%3E" />
+  <title>Specimen Acceptance & Rejection Guide | Swagato Bag</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="page-rejection">
+  <header>
+    <a href="index.html" class="brand">
+      <i class="fa-solid fa-ban" style="color: var(--accent-amber);"></i>
+      <span>Specimen Rejection Guide</span>
+    </a>
+    <div class="nav-actions">
+      <a href="safety-sop.html" class="nav-btn"><i class="fa-solid fa-shield-virus"></i> Safety SOP</a>
+      <a href="reference-ranges.html" class="nav-btn"><i class="fa-solid fa-book-medical"></i> Ref Ranges</a>
+      <a href="patient-prep.html" class="nav-btn"><i class="fa-solid fa-person-circle-check"></i> Patient Prep</a>
+      <a href="forms.html" class="nav-btn"><i class="fa-solid fa-print"></i> Forms</a>
+      <a href="index.html" class="nav-btn"><i class="fa-solid fa-house"></i> Home</a>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="hero-banner">
+      <div>
+        <h1>Pre-Analytical Acceptance &amp; Rejection Guide</h1>
+        <p>Standardized criteria to prevent erroneous reporting before analysis: HIL serum interference index, clotting/QNS rules, wrong-tube rejections, and a copyable Specimen Rejection Notice generator.</p>
+      </div>
+      <div class="toolbar-actions">
+        <div class="public-badge"><i class="fa-solid fa-earth-asia"></i> Open Bench Guide</div>
+        <button type="button" class="btn-secondary" onclick="window.print()"><i class="fa-solid fa-print"></i> Print Guide</button>
+      </div>
+    </div>
+
+    <!-- HIL Visual Interference Index -->
+    <section>
+      <h2 class="section-title"><i class="fa-solid fa-eye-dropper"></i> Serum Visual Interference Guide (HIL)</h2>
+      <div class="portal-grid">
+        <div class="utility-card">
+          <h3><i class="fa-solid fa-droplet" style="color:#f87171;"></i> Hemolysis (H)</h3>
+          <div class="hil-bar hil-hemolysis"></div>
+          <p class="helper">Pink to dark cherry-red serum/plasma from RBC rupture (small needle, vigorous shaking, delayed spin).</p>
+          <p style="font-size:0.82rem; color: var(--text-secondary);"><strong>Severely Affected:</strong> K⁺ (↑↑), LDH (↑↑), AST (↑), Magnesium (↑), Phosphate (↑), Direct Bilirubin, Troponin (kit-dependent).</p>
+        </div>
+        <div class="utility-card">
+          <h3><i class="fa-solid fa-sun" style="color:#fbbf24;"></i> Icterus (I)</h3>
+          <div class="hil-bar hil-icterus"></div>
+          <p class="helper">Deep yellow to dark brown/amber serum due to elevated bilirubin (&gt; 2.5 mg/dL visually apparent).</p>
+          <p style="font-size:0.82rem; color: var(--text-secondary);"><strong>Severely Affected:</strong> Creatinine (Jaffe ↓), Cholesterol (↓), Triglycerides (↓), Uric Acid, Total Protein. Consider enzymatic method / dilution.</p>
+        </div>
+        <div class="utility-card">
+          <h3><i class="fa-solid fa-cloud" style="color:#e2e8f0;"></i> Lipemia (L)</h3>
+          <div class="hil-bar hil-lipemia"></div>
+          <p class="helper">Hazy, turbid, or milky serum caused by chylomicrons/high triglycerides (non-fasting draw, IV lipid infusion).</p>
+          <p style="font-size:0.82rem; color: var(--text-secondary);"><strong>Severely Affected:</strong> Pseudohyponatremia (indirect ISE ↓), Friedewald LDL (invalid &gt;400), Hb/MCHC (↑), Amylase, Total Bilirubin. Ultracentrifuge if needed.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Core Rejection Criteria Table -->
+    <section>
+      <h2 class="section-title"><i class="fa-solid fa-circle-xmark" style="color: var(--accent-rose);"></i> Mandatory Rejection Criteria &amp; Action</h2>
+      <div class="table-card">
+        <table>
+          <thead>
+            <tr>
+              <th>Code</th>
+              <th>Rejection Reason</th>
+              <th>Affected Samples / Tests</th>
+              <th>Lab Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td><strong>R-01</strong></td><td>Unlabeled / Mislabelled Tube</td><td>All specimens (zero tolerance)</td><td>Reject immediately. Never relabel a patient sample post-draw; request fresh recollection.</td></tr>
+            <tr><td><strong>R-02</strong></td><td>Clotted Anticoagulated Sample</td><td>EDTA (CBC, HbA1c), Citrate (PT/INR, aPTT), Heparin</td><td>Reject — causes falsely ↓ platelets &amp; consumed clotting factors. Inspect with wooden stick / rim.</td></tr>
+            <tr><td><strong>R-03</strong></td><td>QNS / Underfilled Citrate Tube</td><td>Light Blue 3.2% Citrate (below fill arrow)</td><td>Reject — excess citrate falsely prolongs PT/INR and aPTT (must maintain strict 9:1 ratio).</td></tr>
+            <tr><td><strong>R-04</strong></td><td>Gross Hemolysis (H ≥ 2+)</td><td>K⁺, AST, LDH, Mg²⁺, Coagulation, Troponin</td><td>Reject impacted analytes; run unaffected tests only with documented HIL comment.</td></tr>
+            <tr><td><strong>R-05</strong></td><td>Wrong Anticoagulant / Tube</td><td>e.g. EDTA blood poured into serum/glucose tube</td><td>Reject — EDTA contamination causes impossible K⁺ (&gt;10) &amp; Ca²⁺ (&lt;2).</td></tr>
+            <tr><td><strong>R-06</strong></td><td>Delayed Transport / Stability</td><td>Glucose (no NaF &gt;2h), Ammonia (not iced), ABG (&gt;30m)</td><td>Flag/reject due to glycolysis, ammonia rise, or O₂/CO₂/pH shift.</td></tr>
+            <tr><td><strong>R-07</strong></td><td>Leaking / Broken Container</td><td>Urine, sputum, blood tubes in transit</td><td>Biosafety containment; discard safely &amp; request fresh specimen in sealed bag.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Rejection Slip Generator + Log -->
+    <div class="utility-grid">
+      <div class="utility-card">
+        <h3><i class="fa-solid fa-file-circle-xmark"></i> Specimen Rejection Notice Generator</h3>
+        <p class="helper">Generate and copy a standardized pre-analytical rejection message for the ordering ward or phlebotomy team.</p>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="rjId">Sample / Patient ID</label>
+            <input type="text" id="rjId" placeholder="e.g. MDPL-4120" oninput="previewRejection()" />
+          </div>
+          <div class="form-group">
+            <label for="rjTest">Requested Test(s)</label>
+            <input type="text" id="rjTest" placeholder="e.g. PT/INR, Potassium" oninput="previewRejection()" />
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group" style="flex: 1.45;">
+            <label for="rjCode">Rejection Reason</label>
+            <select id="rjCode" onchange="previewRejection()">
+              <option value="R-01 Unlabeled / Mislabelled specimen">R-01 — Unlabeled / Mislabelled</option>
+              <option value="R-02 Clotted anticoagulated specimen">R-02 — Clotted Sample</option>
+              <option value="R-03 QNS / Underfilled citrate tube (< 9:1)">R-03 — QNS / Underfilled Citrate</option>
+              <option value="R-04 Grossly hemolyzed specimen">R-04 — Gross Hemolysis</option>
+              <option value="R-05 Wrong tube / EDTA contamination suspected">R-05 — Wrong Tube / Contamination</option>
+              <option value="R-06 Delayed transport / exceeded stability">R-06 — Delayed Transport</option>
+              <option value="R-07 Leaking / damaged container">R-07 — Leaking / Damaged</option>
+            </select>
+          </div>
+          <div class="form-group" style="flex: 1;">
+            <label for="rjWard">Ward / Collection Center</label>
+            <input type="text" id="rjWard" placeholder="e.g. OPD / Ward 2" oninput="previewRejection()" />
+          </div>
+        </div>
+        <div id="rjPreview" class="summary-pre"></div>
+        <button type="button" class="action-btn" onclick="logAndCopyRejection()"><i class="fa-regular fa-copy"></i> Save Log &amp; Copy Notice</button>
+      </div>
+
+      <div class="utility-card">
+        <div class="toolbar-row">
+          <h3><i class="fa-solid fa-clock-rotate-left"></i> Rejection Log</h3>
+          <div class="toolbar-actions">
+            <button type="button" class="btn-secondary" onclick="exportRjCSV()"><i class="fa-solid fa-file-csv"></i> CSV</button>
+            <button type="button" class="btn-secondary btn-danger-ghost" onclick="clearRjLog()"><i class="fa-solid fa-trash"></i></button>
+          </div>
+        </div>
+        <div style="overflow-x:auto;">
+          <table>
+            <thead>
+              <tr>
+                <th>Time</th>
+                <th>ID / Test</th>
+                <th>Reason</th>
+                <th>Remove</th>
+              </tr>
+            </thead>
+            <tbody id="rjBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <footer>
+    &copy; Swagato Bag. Laboratory Incharge &amp; Medical Technologist. Pre-Analytical Quality Reference.
+  </footer>
+
+  <script>
+    const RJ_KEY = 'mdpl_rejection_log_v1';
+
+    function esc(s) {
+      return String(s || '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    }
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      setTimeout(() => t.classList.remove('show'), 2400);
+    }
+
+    function buildNotice() {
+      const id = document.getElementById('rjId').value.trim() || '[Sample ID]';
+      const test = document.getElementById('rjTest').value.trim() || '[Test]';
+      const reason = document.getElementById('rjCode').value;
+      const ward = document.getElementById('rjWard').value.trim() || '[Ward/Center]';
+      const time = new Date().toLocaleString('en-IN', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit', hour12: false });
+      return `SPECIMEN REJECTION NOTICE\nID: ${id} | Test: ${test}\nSource: ${ward} | Time: ${time}\nReason: ${reason}\nAction Required: Please recollect a fresh properly labeled specimen and resend to the lab immediately.`;
+    }
+
+    function previewRejection() {
+      document.getElementById('rjPreview').textContent = buildNotice();
+    }
+
+    function getLog() {
+      try { return JSON.parse(localStorage.getItem(RJ_KEY) || '[]'); } catch (e) { return []; }
+    }
+    function saveLog(l) {
+      try { localStorage.setItem(RJ_KEY, JSON.stringify(l)); } catch (e) {}
+    }
+
+    function renderLog() {
+      const list = getLog();
+      const body = document.getElementById('rjBody');
+      body.innerHTML = '';
+      if (!list.length) {
+        body.innerHTML = '<tr><td colspan="4" class="empty-state">No rejections logged yet.</td></tr>';
+        return;
+      }
+      list.forEach((r, i) => {
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td style="font-size:0.78rem; color: var(--text-muted);">${esc(r.time)}</td>
+          <td><strong>${esc(r.id)}</strong><br><span style="font-size:0.78rem; color: var(--text-muted);">${esc(r.test)}</span></td>
+          <td style="font-size:0.8rem;">${esc(r.reason)}</td>
+          <td><button type="button" class="btn-icon-sm" onclick="delRj(${i})"><i class="fa-solid fa-trash-can"></i></button></td>
+        `;
+        body.appendChild(tr);
+      });
+    }
+
+    function logAndCopyRejection() {
+      const id = document.getElementById('rjId').value.trim();
+      const test = document.getElementById('rjTest').value.trim();
+      const reason = document.getElementById('rjCode').value;
+      const ward = document.getElementById('rjWard').value.trim() || '—';
+      if (!id || !test) {
+        showToast('Enter Sample ID and Requested Test.');
+        return;
+      }
+      const time = new Date().toLocaleString('en-IN', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit', hour12: false });
+      const list = getLog();
+      list.unshift({ time, id, test, ward, reason });
+      saveLog(list);
+      renderLog();
+
+      if (navigator.clipboard) {
+        navigator.clipboard.writeText(buildNotice()).then(() => showToast('Logged & notice copied!')).catch(() => showToast('Rejection logged.'));
+      } else {
+        showToast('Rejection logged.');
+      }
+    }
+
+    function delRj(i) { const l = getLog(); l.splice(i, 1); saveLog(l); renderLog(); }
+    function clearRjLog() {
+      if (!getLog().length || !confirm('Clear all rejection log entries?')) return;
+      saveLog([]); renderLog();
+    }
+    function exportRjCSV() {
+      const list = getLog();
+      if (!list.length) { showToast('No entries to export.'); return; }
+      const lines = ['Time,Sample ID,Test,Ward,Reason'];
+      list.forEach(r => lines.push(`"${r.time}","${r.id}","${r.test}","${r.ward}","${r.reason}"`));
+      const blob = new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url; a.download = `Specimen_Rejections_${new Date().toISOString().slice(0, 10)}.csv`;
+      a.click(); URL.revokeObjectURL(url);
+    }
+
+    window.addEventListener('DOMContentLoaded', () => { previewRejection(); renderLog(); });
+  </script>
+</body>
+</html>

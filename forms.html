@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Printable blank A4 laboratory clipboard forms: Daily Maintenance Sheet, Panic Call Register, Monthly Cold-Chain Chart, Spill Report, PEP Form, and Sample Rejection Slip." />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23070b14'/%3E%3Cpath d='M12 6h8v2h-1v6.2l5.4 9.1A2 2 0 0 1 22.7 26H9.3a2 2 0 0 1-1.7-2.7L13 14.2V8h-1V6zm3 2v6.8L10.8 22h10.4L17 14.8V8h-2z' fill='%2300f2fe'/%3E%3C/svg%3E" />
+  <title>Printable Lab Forms & Templates Hub | Swagato Bag</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="page-forms">
+  <header>
+    <a href="index.html" class="brand">
+      <i class="fa-solid fa-print"></i>
+      <span>Printable Lab Forms</span>
+    </a>
+    <div class="nav-actions">
+      <a href="analyzers.html" class="nav-btn"><i class="fa-solid fa-microscope"></i> Analyzers</a>
+      <a href="safety-sop.html" class="nav-btn"><i class="fa-solid fa-shield-virus"></i> Safety SOP</a>
+      <a href="critical-alerts.html" class="nav-btn"><i class="fa-solid fa-triangle-exclamation"></i> Alerts</a>
+      <a href="sample-rejection.html" class="nav-btn"><i class="fa-solid fa-ban"></i> Rejection</a>
+      <a href="index.html" class="nav-btn"><i class="fa-solid fa-house"></i> Home</a>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="hero-banner">
+      <div>
+        <h1>Printable Blank A4 Lab Forms Hub</h1>
+        <p>Select any NABL-style clipboard form below to preview and print cleanly on A4 paper (only the selected blank form prints — no dark backgrounds or navigation bars).</p>
+      </div>
+      <div class="public-badge"><i class="fa-solid fa-file-lines"></i> 6 Print-Ready Forms</div>
+    </div>
+
+    <div class="analyzers-grid">
+      <div class="analyzer-card">
+        <div class="card-top">
+          <div><div class="analyzer-dept">Instrumentation</div><h2 class="analyzer-title">Daily Maintenance Log</h2></div>
+          <div class="analyzer-icon"><i class="fa-solid fa-wrench"></i></div>
+        </div>
+        <p class="helper" style="font-size:0.86rem; color: var(--text-muted);">Monthly grid for recording daily startup checks, cleaning, calibration, and Incharge sign-off per analyzer.</p>
+        <div class="toolbar-actions" style="margin-top:auto;">
+          <button type="button" class="btn-secondary" onclick="showForm('formMaint')"><i class="fa-solid fa-eye"></i> Preview</button>
+          <button type="button" class="action-btn" style="width:auto;" onclick="printForm('formMaint')"><i class="fa-solid fa-print"></i> Print A4</button>
+        </div>
+      </div>
+
+      <div class="analyzer-card">
+        <div class="card-top">
+          <div><div class="analyzer-dept">NABL Critical Alerts</div><h2 class="analyzer-title">Panic Call Register</h2></div>
+          <div class="analyzer-icon"><i class="fa-solid fa-phone-volume"></i></div>
+        </div>
+        <p class="helper" style="font-size:0.86rem; color: var(--text-muted);">Verbal notification register with Patient ID, analyte value, call time, clinician name, and read-back signature.</p>
+        <div class="toolbar-actions" style="margin-top:auto;">
+          <button type="button" class="btn-secondary" onclick="showForm('formPanic')"><i class="fa-solid fa-eye"></i> Preview</button>
+          <button type="button" class="action-btn" style="width:auto;" onclick="printForm('formPanic')"><i class="fa-solid fa-print"></i> Print A4</button>
+        </div>
+      </div>
+
+      <div class="analyzer-card">
+        <div class="card-top">
+          <div><div class="analyzer-dept">Cold-Chain Audit</div><h2 class="analyzer-title">Monthly Temp Chart</h2></div>
+          <div class="analyzer-icon"><i class="fa-solid fa-temperature-low"></i></div>
+        </div>
+        <p class="helper" style="font-size:0.86rem; color: var(--text-muted);">Days 1–31 Morning / Evening log sheet for reagent fridge (2–8°C), freezer (-20°C), incubator, or room temp.</p>
+        <div class="toolbar-actions" style="margin-top:auto;">
+          <button type="button" class="btn-secondary" onclick="showForm('formTemp')"><i class="fa-solid fa-eye"></i> Preview</button>
+          <button type="button" class="action-btn" style="width:auto;" onclick="printForm('formTemp')"><i class="fa-solid fa-print"></i> Print A4</button>
+        </div>
+      </div>
+
+      <div class="analyzer-card">
+        <div class="card-top">
+          <div><div class="analyzer-dept">Biosafety SOP</div><h2 class="analyzer-title">Blood Spill Report</h2></div>
+          <div class="analyzer-icon"><i class="fa-solid fa-hand-sparkles"></i></div>
+        </div>
+        <p class="helper" style="font-size:0.86rem; color: var(--text-muted);">Incident log confirming spill volume, location, PPE worn, 1% NaOCl 20-min decontamination, and disposal.</p>
+        <div class="toolbar-actions" style="margin-top:auto;">
+          <button type="button" class="btn-secondary" onclick="showForm('formSpill')"><i class="fa-solid fa-eye"></i> Preview</button>
+          <button type="button" class="action-btn" style="width:auto;" onclick="printForm('formSpill')"><i class="fa-solid fa-print"></i> Print A4</button>
+        </div>
+      </div>
+
+      <div class="analyzer-card">
+        <div class="card-top">
+          <div><div class="analyzer-dept">Occupational Safety</div><h2 class="analyzer-title">Needlestick / PEP Form</h2></div>
+          <div class="analyzer-icon"><i class="fa-solid fa-kit-medical"></i></div>
+        </div>
+        <p class="helper" style="font-size:0.86rem; color: var(--text-muted);">Exposure report capturing first-aid timestamp, source/exposed baseline status, and 2-hour PEP referral.</p>
+        <div class="toolbar-actions" style="margin-top:auto;">
+          <button type="button" class="btn-secondary" onclick="showForm('formPep')"><i class="fa-solid fa-eye"></i> Preview</button>
+          <button type="button" class="action-btn" style="width:auto;" onclick="printForm('formPep')"><i class="fa-solid fa-print"></i> Print A4</button>
+        </div>
+      </div>
+
+      <div class="analyzer-card">
+        <div class="card-top">
+          <div><div class="analyzer-dept">Pre-Analytical</div><h2 class="analyzer-title">Sample Rejection Slip</h2></div>
+          <div class="analyzer-icon"><i class="fa-solid fa-ban"></i></div>
+        </div>
+        <p class="helper" style="font-size:0.86rem; color: var(--text-muted);">Standard rejection register with R-01 to R-07 reason codes, ward notified, and recollection verification.</p>
+        <div class="toolbar-actions" style="margin-top:auto;">
+          <button type="button" class="btn-secondary" onclick="showForm('formReject')"><i class="fa-solid fa-eye"></i> Preview</button>
+          <button type="button" class="action-btn" style="width:auto;" onclick="printForm('formReject')"><i class="fa-solid fa-print"></i> Print A4</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Preview Header Control -->
+    <div class="toolbar-row" id="previewControls" style="display:none; margin-top: 1rem;">
+      <span style="color: var(--accent-cyan); font-weight: 700; font-size: 0.9rem;"><i class="fa-solid fa-file-lines"></i> Blank A4 Form Preview</span>
+      <div class="toolbar-actions">
+        <button type="button" class="action-btn" style="width:auto;" onclick="window.print()"><i class="fa-solid fa-print"></i> Print This Form</button>
+        <button type="button" class="btn-secondary" onclick="hidePreview()"><i class="fa-solid fa-xmark"></i> Close Preview</button>
+      </div>
+    </div>
+
+    <!-- Printable Blank Sheets -->
+    <div id="formMaint" class="print-sheet"></div>
+    <div id="formPanic" class="print-sheet"></div>
+    <div id="formTemp" class="print-sheet"></div>
+    <div id="formSpill" class="print-sheet"></div>
+    <div id="formPep" class="print-sheet"></div>
+    <div id="formReject" class="print-sheet"></div>
+  </main>
+
+  <footer>
+    &copy; Swagato Bag. Laboratory Incharge &amp; Medical Technologist. Printable Blank Forms Hub.
+  </footer>
+
+  <script>
+    function rows(count, cols) {
+      return Array.from({ length: count }, (_, i) =>
+        `<tr><td>${i + 1}</td>${'<td>&nbsp;</td>'.repeat(cols - 1)}</tr>`
+      ).join('');
+    }
+
+    function buildForms() {
+      document.getElementById('formMaint').innerHTML = `
+        <div class="print-sheet-header">
+          <div><h2>DAILY ANALYZER MAINTENANCE LOG</h2><p>Department / Laboratory Quality Record (ISO 15189)</p></div>
+          <div style="text-align:right; font-size:0.8rem;">Doc ID: LAB-SOP-M01<br>Month / Year: ___________</div>
+        </div>
+        <div class="print-meta-row">
+          <div class="print-line-field"><strong>Analyzer Model:</strong></div>
+          <div class="print-line-field"><strong>Serial #:</strong></div>
+          <div class="print-line-field"><strong>Department:</strong></div>
+        </div>
+        <table>
+          <thead><tr><th>Day</th><th>Startup / Blank</th><th>Probe / Clean</th><th>IQC Status</th><th>Calibration</th><th>Tech Sign</th><th>Remarks</th></tr></thead>
+          <tbody>${rows(16, 7)}</tbody>
+        </table>
+        <div class="print-sig-row"><div class="print-sig-box">Prepared By (Tech)</div><div class="print-sig-box">Reviewed By (Lab Incharge)</div></div>
+      `;
+
+      document.getElementById('formPanic').innerHTML = `
+        <div class="print-sheet-header">
+          <div><h2>CRITICAL / PANIC VALUE NOTIFICATION REGISTER</h2><p>Mandatory Verbal Escalation &amp; Read-Back Record (Target &le; 15 min)</p></div>
+          <div style="text-align:right; font-size:0.8rem;">Doc ID: LAB-QMS-C02<br>Month / Year: ___________</div>
+        </div>
+        <table>
+          <thead><tr><th>#</th><th>Date / Time</th><th>Patient / ID</th><th>Analyte &amp; Value</th><th>Rerun OK?</th><th>Notified Doctor / Ward</th><th>Read-Back (Y/N)</th><th>Staff Sign</th></tr></thead>
+          <tbody>${rows(14, 8)}</tbody>
+        </table>
+        <div class="print-sig-row"><div class="print-sig-box">Monthly Audit By (Lab Incharge)</div><div class="print-sig-box">Date &amp; Stamp</div></div>
+      `;
+
+      document.getElementById('formTemp').innerHTML = `
+        <div class="print-sheet-header">
+          <div><h2>MONTHLY COLD-CHAIN &amp; TEMPERATURE LOG</h2><p>Reagent Fridge (2–8°C) / Freezer (-20°C) / Incubator (37°C) / Room (15–25°C)</p></div>
+          <div style="text-align:right; font-size:0.8rem;">Doc ID: LAB-ENV-T03<br>Month / Year: ___________</div>
+        </div>
+        <div class="print-meta-row">
+          <div class="print-line-field"><strong>Equipment / Unit:</strong></div>
+          <div class="print-line-field"><strong>Acceptable Range:</strong></div>
+          <div class="print-line-field"><strong>Thermometer ID:</strong></div>
+        </div>
+        <table>
+          <thead><tr><th>Day</th><th>AM Reading</th><th>AM Sign</th><th>PM Reading</th><th>PM Sign</th><th>Excursion / Corrective Action</th></tr></thead>
+          <tbody>${rows(16, 6)}</tbody>
+        </table>
+        <div class="print-sig-row"><div class="print-sig-box">Verified By (Lab Incharge)</div><div class="print-sig-box">Month End Sign-Off</div></div>
+      `;
+
+      document.getElementById('formSpill').innerHTML = `
+        <div class="print-sheet-header">
+          <div><h2>BLOOD &amp; BODY FLUID SPILL INCIDENT REPORT</h2><p>Biosafety &amp; BMW Containment Documentation</p></div>
+          <div style="text-align:right; font-size:0.8rem;">Doc ID: LAB-SAFE-S04</div>
+        </div>
+        <div class="print-meta-row">
+          <div class="print-line-field"><strong>Date &amp; Time:</strong></div>
+          <div class="print-line-field"><strong>Exact Location:</strong></div>
+          <div class="print-line-field"><strong>Fluid / Volume:</strong></div>
+        </div>
+        <table>
+          <thead><tr><th>Checklist Step</th><th>Yes</th><th>No</th><th>Notes / Remarks</th></tr></thead>
+          <tbody>
+            <tr><td>Area cordoned off &amp; caution sign displayed</td><td>☐</td><td>☐</td><td>&nbsp;</td></tr>
+            <tr><td>Full PPE donned (double gloves, mask, shield, gown)</td><td>☐</td><td>☐</td><td>&nbsp;</td></tr>
+            <tr><td>Absorbent towels applied from edges inward</td><td>☐</td><td>☐</td><td>&nbsp;</td></tr>
+            <tr><td>Fresh 1% NaOCl applied (20 min contact time)</td><td>☐</td><td>☐</td><td>&nbsp;</td></tr>
+            <tr><td>Waste disposed into Yellow / Sharps White-Blue bin</td><td>☐</td><td>☐</td><td>&nbsp;</td></tr>
+            <tr><td>Hand hygiene performed &amp; area cleaned with detergent</td><td>☐</td><td>☐</td><td>&nbsp;</td></tr>
+          </tbody>
+        </table>
+        <div style="margin-top:1rem; font-size:0.84rem;"><strong>Description / Preventive Action:</strong><br><div style="border:1px solid #94a3b8; height:70px; margin-top:0.4rem;"></div></div>
+        <div class="print-sig-row"><div class="print-sig-box">Reported By (Name &amp; Sign)</div><div class="print-sig-box">Lab Incharge / ICO</div></div>
+      `;
+
+      document.getElementById('formPep').innerHTML = `
+        <div class="print-sheet-header">
+          <div><h2>NEEDLESTICK / SHARPS EXPOSURE REPORT (PEP)</h2><p>Occupational Safety &amp; Post-Exposure Prophylaxis Record</p></div>
+          <div style="text-align:right; font-size:0.8rem;">Doc ID: LAB-SAFE-P05</div>
+        </div>
+        <div class="print-meta-row">
+          <div class="print-line-field"><strong>Date &amp; Time of Exposure:</strong></div>
+          <div class="print-line-field"><strong>Staff Name / Role:</strong></div>
+          <div class="print-line-field"><strong>Source ID (if known):</strong></div>
+        </div>
+        <table>
+          <thead><tr><th>Action Item</th><th>Completed Time</th><th>Remarks</th></tr></thead>
+          <tbody>
+            <tr><td>Washed with soap &amp; running water (DO NOT squeeze/suck)</td><td>&nbsp;</td><td>&nbsp;</td></tr>
+            <tr><td>Mucous membrane flushed 15 min (if splash exposure)</td><td>&nbsp;</td><td>&nbsp;</td></tr>
+            <tr><td>Lab Incharge &amp; Infection Control notified</td><td>&nbsp;</td><td>&nbsp;</td></tr>
+            <tr><td>Baseline testing initiated (HIV, HBsAg, Anti-HCV)</td><td>&nbsp;</td><td>&nbsp;</td></tr>
+            <tr><td>Physician / PEP evaluation (target &le; 2 hours)</td><td>&nbsp;</td><td>&nbsp;</td></tr>
+          </tbody>
+        </table>
+        <div class="print-sig-row"><div class="print-sig-box">Exposed Staff Signature</div><div class="print-sig-box">Medical Officer / ICO</div></div>
+      `;
+
+      document.getElementById('formReject').innerHTML = `
+        <div class="print-sheet-header">
+          <div><h2>SPECIMEN REJECTION REGISTER</h2><p>Codes: R-01 Unlabeled · R-02 Clotted · R-03 QNS Citrate · R-04 Hemolyzed · R-05 Wrong Tube · R-06 Delayed · R-07 Leaking</p></div>
+          <div style="text-align:right; font-size:0.8rem;">Doc ID: LAB-PRE-R06<br>Month / Year: ___________</div>
+        </div>
+        <table>
+          <thead><tr><th>#</th><th>Date / Time</th><th>Patient / ID</th><th>Test(s)</th><th>Code</th><th>Ward Informed</th><th>Recollected?</th><th>Tech Sign</th></tr></thead>
+          <tbody>${rows(14, 8)}</tbody>
+        </table>
+        <div class="print-sig-row"><div class="print-sig-box">Monthly Review (Lab Incharge)</div><div class="print-sig-box">Total Rejections: _____</div></div>
+      `;
+    }
+
+    function showForm(id) {
+      document.querySelectorAll('.print-sheet').forEach(s => s.classList.remove('active-preview'));
+      const target = document.getElementById(id);
+      target.classList.add('active-preview');
+      document.getElementById('previewControls').style.display = 'flex';
+      target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    function hidePreview() {
+      document.querySelectorAll('.print-sheet').forEach(s => s.classList.remove('active-preview'));
+      document.getElementById('previewControls').style.display = 'none';
+    }
+
+    function printForm(id) {
+      showForm(id);
+      setTimeout(() => window.print(), 120);
+    }
+
+    window.addEventListener('DOMContentLoaded', buildForms);
+  </script>
+</body>
+</html>

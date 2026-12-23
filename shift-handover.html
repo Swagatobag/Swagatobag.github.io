@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="End-of-shift laboratory handover sheet tracking analyzer uptime, downtime tickets, pending reruns, critical callbacks, and copyable WhatsApp/LIMS summaries." />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23070b14'/%3E%3Cpath d='M12 6h8v2h-1v6.2l5.4 9.1A2 2 0 0 1 22.7 26H9.3a2 2 0 0 1-1.7-2.7L13 14.2V8h-1V6zm3 2v6.8L10.8 22h10.4L17 14.8V8h-2z' fill='%2300f2fe'/%3E%3C/svg%3E" />
+  <title>Shift Handover & Equipment Log | Swagato Bag</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="page-handover">
+  <div id="authCheckOverlay">
+    <div class="spinner"></div>
+    <p style="color: var(--text-muted); font-size: 0.9rem;">Verifying lab portal credentials...</p>
+  </div>
+
+  <header>
+    <div class="brand">
+      <i class="fa-solid fa-clipboard-list"></i>
+      <span>Shift Handover &amp; Downtime</span>
+    </div>
+    <div class="nav-actions">
+      <a href="analyzers.html" class="nav-btn"><i class="fa-solid fa-microscope"></i> Analyzers</a>
+      <a href="reagent-inventory.html" class="nav-btn"><i class="fa-solid fa-boxes-stacked"></i> Inventory</a>
+      <a href="temp-log.html" class="nav-btn"><i class="fa-solid fa-temperature-low"></i> Temp Log</a>
+      <a href="tat-monitor.html" class="nav-btn"><i class="fa-solid fa-stopwatch"></i> TAT</a>
+      <a href="index.html" class="nav-btn"><i class="fa-solid fa-house"></i> Home</a>
+      <button id="logoutBtn" class="nav-btn btn-logout" title="Sign Out"><i class="fa-solid fa-power-off"></i></button>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="hero-banner">
+      <div>
+        <h1>Shift Handover &amp; Analyzer Status Log</h1>
+        <p>Structured briefing sheet for shift transitions: analyzer operational status, downtime/service tickets, pending reruns, critical callbacks, and instant WhatsApp/LIMS handover summary generation.</p>
+      </div>
+      <div class="toolbar-actions">
+        <button type="button" class="btn-secondary" onclick="copySummary()"><i class="fa-regular fa-copy"></i> Copy Summary</button>
+        <button type="button" class="btn-secondary" onclick="window.print()"><i class="fa-solid fa-print"></i> Print Sheet</button>
+      </div>
+    </div>
+
+    <!-- Shift Meta -->
+    <div class="qc-panel">
+      <div class="form-grid">
+        <div class="form-group">
+          <label for="shDate">Shift Date</label>
+          <input type="date" id="shDate" oninput="updateSummary()" />
+        </div>
+        <div class="form-group">
+          <label for="shType">Shift</label>
+          <select id="shType" onchange="updateSummary()">
+            <option value="Morning (08:00–14:00)">Morning (08:00–14:00)</option>
+            <option value="Evening (14:00–20:00)">Evening (14:00–20:00)</option>
+            <option value="Night (20:00–08:00)">Night (20:00–08:00)</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="shFrom">Handing Over (Staff)</label>
+          <input type="text" id="shFrom" placeholder="e.g. Swagato Bag" oninput="updateSummary()" />
+        </div>
+        <div class="form-group">
+          <label for="shTo">Receiving (Staff)</label>
+          <input type="text" id="shTo" placeholder="Incoming technologist" oninput="updateSummary()" />
+        </div>
+      </div>
+    </div>
+
+    <!-- Analyzer Status Cards -->
+    <section>
+      <h2 class="section-title"><i class="fa-solid fa-server"></i> Live Analyzer Operational Status</h2>
+      <div class="analyzers-grid" id="analyzerStatusGrid"></div>
+    </section>
+
+    <!-- Pending Work & Summary Preview -->
+    <div class="utility-grid">
+      <div class="utility-card">
+        <h3><i class="fa-solid fa-list-check"></i> Pending Items &amp; Handover Notes</h3>
+        <div class="form-group">
+          <label for="shReruns">Pending Reruns / Dilutions / PBS Reviews</label>
+          <textarea id="shReruns" placeholder="e.g. MDPL-4091 — Platelet smear review pending&#10;MDPL-4098 — Lipemic lipid repeat" oninput="updateSummary()"></textarea>
+        </div>
+        <div class="form-group">
+          <label for="shCallbacks">Pending Critical Value Callbacks</label>
+          <textarea id="shCallbacks" placeholder="e.g. None — all panic alerts notified with read-back" oninput="updateSummary()"></textarea>
+        </div>
+        <div class="form-group">
+          <label for="shNotes">Reagent / Housekeeping / Vendor Notes</label>
+          <textarea id="shNotes" placeholder="e.g. Check CL900i substrate before morning run; Bio-Rad engineer scheduled 11:00 AM" oninput="updateSummary()"></textarea>
+        </div>
+        <div class="toolbar-actions">
+          <button type="button" class="action-btn" onclick="saveHandoverSnapshot()"><i class="fa-solid fa-floppy-disk"></i> Save Handover to History</button>
+        </div>
+      </div>
+
+      <div class="utility-card">
+        <h3><i class="fa-solid fa-message"></i> Copyable Shift Briefing Preview</h3>
+        <p class="helper">Ready to paste into WhatsApp, email, or your LIMS shift register.</p>
+        <div id="summaryPreview" class="summary-pre"></div>
+        <button type="button" class="btn-secondary" onclick="copySummary()"><i class="fa-regular fa-copy"></i> Copy to Clipboard</button>
+      </div>
+    </div>
+
+    <!-- Saved Shift History -->
+    <div class="log-card">
+      <div class="toolbar-row" style="margin-bottom:1rem;">
+        <h3 style="font-family: var(--font-display); font-size: 1.15rem; color:#fff;">
+          <i class="fa-solid fa-clock-rotate-left" style="color: var(--accent-cyan);"></i> Saved Shift Handover History
+        </h3>
+        <button type="button" class="btn-secondary btn-danger-ghost" onclick="clearHistory()"><i class="fa-solid fa-trash"></i> Clear History</button>
+      </div>
+      <table>
+        <thead>
+          <tr>
+            <th>Date / Shift</th>
+            <th>Staff</th>
+            <th>Status Summary</th>
+            <th>Pending Highlights</th>
+            <th>Remove</th>
+          </tr>
+        </thead>
+        <tbody id="historyBody"></tbody>
+      </table>
+    </div>
+  </main>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <footer>
+    &copy; Swagato Bag. Laboratory Incharge &amp; Medical Technologist. Shift Transition Register.
+  </footer>
+
+  <script>
+    const STATUS_KEY = 'mdpl_handover_status_v1';
+    const HIST_KEY = 'mdpl_handover_history_v1';
+    const ANALYZER_LIST = [
+      'Mindray BS240E',
+      'Mindray CL900i',
+      'Bio-Rad D-10',
+      'Bensphera H33s',
+      'Erba EM200',
+      'Erba H360 & Maglumi 800'
+    ];
+
+    function esc(s) {
+      return String(s || '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    }
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      setTimeout(() => t.classList.remove('show'), 2400);
+    }
+
+    function getStatuses() {
+      try {
+        const raw = localStorage.getItem(STATUS_KEY);
+        if (raw) return JSON.parse(raw);
+      } catch (e) {}
+      const init = {};
+      ANALYZER_LIST.forEach(a => { init[a] = { status: 'Operational', note: '' }; });
+      return init;
+    }
+
+    function saveStatuses(obj) {
+      try { localStorage.setItem(STATUS_KEY, JSON.stringify(obj)); } catch (e) {}
+    }
+
+    function renderStatusCards() {
+      const grid = document.getElementById('analyzerStatusGrid');
+      const st = getStatuses();
+      grid.innerHTML = '';
+
+      ANALYZER_LIST.forEach((name, idx) => {
+        const cur = st[name] || { status: 'Operational', note: '' };
+        const card = document.createElement('div');
+        card.className = 'analyzer-card';
+        card.style.padding = '1.25rem';
+        card.innerHTML = `
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:0.5rem;">
+            <strong style="font-family:var(--font-display); font-size:1.02rem; color:#fff;">${name}</strong>
+          </div>
+          <div class="status-toggle-group">
+            <button type="button" class="status-opt ${cur.status === 'Operational' ? 'active-op' : ''}" onclick="setAnalyzerStatus(${idx}, 'Operational')">Operational</button>
+            <button type="button" class="status-opt ${cur.status === 'Degraded' ? 'active-deg' : ''}" onclick="setAnalyzerStatus(${idx}, 'Degraded')">Degraded</button>
+            <button type="button" class="status-opt ${cur.status === 'Down' ? 'active-down' : ''}" onclick="setAnalyzerStatus(${idx}, 'Down')">Down</button>
+          </div>
+          <div class="form-group" style="margin:0;">
+            <input type="text" value="${esc(cur.note)}" placeholder="Ticket # / downtime note (optional)" oninput="setAnalyzerNote(${idx}, this.value)" />
+          </div>
+        `;
+        grid.appendChild(card);
+      });
+    }
+
+    function setAnalyzerStatus(idx, status) {
+      const name = ANALYZER_LIST[idx];
+      const st = getStatuses();
+      st[name] = { ...(st[name] || {}), status };
+      saveStatuses(st);
+      renderStatusCards();
+      updateSummary();
+    }
+
+    function setAnalyzerNote(idx, note) {
+      const name = ANALYZER_LIST[idx];
+      const st = getStatuses();
+      st[name] = { ...(st[name] || { status: 'Operational' }), note };
+      saveStatuses(st);
+      updateSummary();
+    }
+
+    function buildSummaryText() {
+      const date = document.getElementById('shDate').value || new Date().toISOString().slice(0, 10);
+      const shift = document.getElementById('shType').value;
+      const from = document.getElementById('shFrom').value.trim() || '—';
+      const to = document.getElementById('shTo').value.trim() || '—';
+      const reruns = document.getElementById('shReruns').value.trim() || 'None';
+      const callbacks = document.getElementById('shCallbacks').value.trim() || 'None pending';
+      const notes = document.getElementById('shNotes').value.trim() || 'None';
+      const st = getStatuses();
+
+      const lines = [
+        `MDPL LAB SHIFT HANDOVER`,
+        `Date: ${date} | Shift: ${shift}`,
+        `From: ${from} -> To: ${to}`,
+        ``,
+        `ANALYZER STATUS:`
+      ];
+      ANALYZER_LIST.forEach(a => {
+        const cur = st[a] || { status: 'Operational', note: '' };
+        lines.push(`- ${a}: ${cur.status}${cur.note ? ' (' + cur.note + ')' : ''}`);
+      });
+      lines.push('', `PENDING RERUNS / PBS:`, reruns, '', `CRITICAL CALLBACKS:`, callbacks, '', `NOTES / VENDOR:`, notes);
+      return lines.join('\n');
+    }
+
+    function updateSummary() {
+      document.getElementById('summaryPreview').textContent = buildSummaryText();
+    }
+
+    function copySummary() {
+      const text = buildSummaryText();
+      if (navigator.clipboard) {
+        navigator.clipboard.writeText(text).then(() => showToast('Handover summary copied!')).catch(() => showToast('Unable to copy.'));
+      } else {
+        showToast('Clipboard unavailable.');
+      }
+    }
+
+    function getHistory() {
+      try { return JSON.parse(localStorage.getItem(HIST_KEY) || '[]'); } catch (e) { return []; }
+    }
+    function saveHistory(list) {
+      try { localStorage.setItem(HIST_KEY, JSON.stringify(list)); } catch (e) {}
+    }
+
+    function saveHandoverSnapshot() {
+      const st = getStatuses();
+      const issues = ANALYZER_LIST.filter(a => st[a] && st[a].status !== 'Operational');
+      const statusSummary = issues.length ? issues.map(a => `${a}: ${st[a].status}`).join(', ') : 'All 6 Operational';
+      const entry = {
+        date: document.getElementById('shDate').value || new Date().toISOString().slice(0, 10),
+        shift: document.getElementById('shType').value,
+        staff: `${document.getElementById('shFrom').value.trim() || '—'} → ${document.getElementById('shTo').value.trim() || '—'}`,
+        statusSummary,
+        pending: document.getElementById('shReruns').value.trim() || document.getElementById('shCallbacks').value.trim() || 'None'
+      };
+      const hist = getHistory();
+      hist.unshift(entry);
+      saveHistory(hist);
+      renderHistory();
+      showToast('Shift handover saved to history.');
+    }
+
+    function renderHistory() {
+      const body = document.getElementById('historyBody');
+      const hist = getHistory();
+      body.innerHTML = '';
+      if (!hist.length) {
+        body.innerHTML = '<tr><td colspan="5" class="empty-state">No shift handovers saved yet.</td></tr>';
+        return;
+      }
+      hist.forEach((h, i) => {
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td><strong>${esc(h.date)}</strong><br><span style="font-size:0.78rem; color: var(--text-muted);">${esc(h.shift)}</span></td>
+          <td>${esc(h.staff)}</td>
+          <td>${h.statusSummary === 'All 6 Operational' ? '<span class="rule-badge badge-pass">All 6 Operational</span>' : `<span class="rule-badge badge-warn">${esc(h.statusSummary)}</span>`}</td>
+          <td style="font-size:0.83rem; color: var(--text-secondary);">${esc(h.pending)}</td>
+          <td><button type="button" class="btn-icon-sm" onclick="delHistory(${i})"><i class="fa-solid fa-trash-can"></i></button></td>
+        `;
+        body.appendChild(tr);
+      });
+    }
+
+    function delHistory(i) { const h = getHistory(); h.splice(i, 1); saveHistory(h); renderHistory(); }
+    function clearHistory() {
+      if (!getHistory().length) return;
+      if (!confirm('Clear all saved shift handover snapshots?')) return;
+      saveHistory([]);
+      renderHistory();
+    }
+
+    document.getElementById('shDate').value = new Date().toISOString().slice(0, 10);
+    window.addEventListener('DOMContentLoaded', () => {
+      renderStatusCards();
+      updateSummary();
+      renderHistory();
+    });
+  </script>
+
+  <script type="module">
+    import { auth } from "./firebase-config.js";
+    import { onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
+    const overlay = document.getElementById("authCheckOverlay");
+    onAuthStateChanged(auth, (user) => {
+      if (user) overlay.style.display = "none";
+      else window.location.replace("index.html");
+    });
+    document.getElementById("logoutBtn").addEventListener("click", async () => {
+      await signOut(auth);
+      window.location.replace("index.html");
+    });
+  </script>
+</body>
+</html>

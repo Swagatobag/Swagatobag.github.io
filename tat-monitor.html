@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Laboratory Turnaround Time (TAT) monitor for STAT and routine samples with SLA compliance tracking, Chart.js summary, and CSV export." />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23070b14'/%3E%3Cpath d='M12 6h8v2h-1v6.2l5.4 9.1A2 2 0 0 1 22.7 26H9.3a2 2 0 0 1-1.7-2.7L13 14.2V8h-1V6zm3 2v6.8L10.8 22h10.4L17 14.8V8h-2z' fill='%2300f2fe'/%3E%3C/svg%3E" />
+  <title>TAT & Sample Throughput Monitor | Swagato Bag</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="page-tat">
+  <div id="authCheckOverlay">
+    <div class="spinner"></div>
+    <p style="color: var(--text-muted); font-size: 0.9rem;">Verifying lab portal credentials...</p>
+  </div>
+
+  <header>
+    <div class="brand">
+      <i class="fa-solid fa-stopwatch"></i>
+      <span>TAT &amp; Throughput Monitor</span>
+    </div>
+    <div class="nav-actions">
+      <a href="dashboard.html" class="nav-btn"><i class="fa-solid fa-calculator"></i> Calculators</a>
+      <a href="qc-matrix.html" class="nav-btn"><i class="fa-solid fa-chart-line"></i> QC Matrix</a>
+      <a href="reagent-inventory.html" class="nav-btn"><i class="fa-solid fa-boxes-stacked"></i> Inventory</a>
+      <a href="shift-handover.html" class="nav-btn"><i class="fa-solid fa-clipboard-list"></i> Handover</a>
+      <a href="index.html" class="nav-btn"><i class="fa-solid fa-house"></i> Home</a>
+      <button id="logoutBtn" class="nav-btn btn-logout" title="Sign Out"><i class="fa-solid fa-power-off"></i></button>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="hero-banner">
+      <div>
+        <h1>Turnaround Time (TAT) &amp; SLA Monitor</h1>
+        <p>Log sample receipt to report verification timestamps for STAT and Routine panels. Automatically compares actual TAT against target SLA benchmarks (STAT &le; 45 min, Routine &le; 240 min, CLIA &le; 180 min).</p>
+      </div>
+      <div class="toolbar-actions">
+        <button type="button" class="btn-secondary" onclick="exportTATCSV()"><i class="fa-solid fa-file-csv"></i> Export CSV</button>
+        <button type="button" class="btn-secondary" onclick="window.print()"><i class="fa-solid fa-print"></i> Print</button>
+      </div>
+    </div>
+
+    <div class="kpi-strip">
+      <div class="kpi-tile">
+        <span class="kpi-label">Samples Logged</span>
+        <span class="kpi-val" id="kpiTatCount">0</span>
+        <span class="kpi-sub">Tracked runs</span>
+      </div>
+      <div class="kpi-tile">
+        <span class="kpi-label">Overall SLA Met</span>
+        <span class="kpi-val kpi-good" id="kpiSlaPct">—</span>
+        <span class="kpi-sub">Within target time</span>
+      </div>
+      <div class="kpi-tile">
+        <span class="kpi-label">Avg STAT TAT</span>
+        <span class="kpi-val" id="kpiStatAvg">—</span>
+        <span class="kpi-sub">Target &le; 45 min</span>
+      </div>
+      <div class="kpi-tile">
+        <span class="kpi-label">Avg Routine TAT</span>
+        <span class="kpi-val" id="kpiRoutineAvg">—</span>
+        <span class="kpi-sub">Target &le; 240 min</span>
+      </div>
+      <div class="kpi-tile">
+        <span class="kpi-label">Breached SLA</span>
+        <span class="kpi-val kpi-bad" id="kpiBreached">0</span>
+        <span class="kpi-sub">Review bottleneck</span>
+      </div>
+    </div>
+
+    <div class="qc-panel">
+      <div class="panel-header">
+        <h2><i class="fa-solid fa-plus-circle"></i> Record Sample Turnaround</h2>
+      </div>
+      <div class="form-grid">
+        <div class="form-group">
+          <label for="tatId">Sample / Accession ID</label>
+          <input type="text" id="tatId" placeholder="e.g. MDPL-5104" />
+        </div>
+        <div class="form-group">
+          <label for="tatPriority">Category / SLA Target</label>
+          <select id="tatPriority">
+            <option value="STAT|45">STAT (Target ≤ 45 min)</option>
+            <option value="Routine|240">Routine Biochem/CBC (≤ 240 min)</option>
+            <option value="CLIA|180">CLIA / Hormones (≤ 180 min)</option>
+            <option value="HPLC|120">HbA1c / HPLC (≤ 120 min)</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="tatTest">Test / Panel</label>
+          <input type="text" id="tatTest" placeholder="e.g. K⁺ / Troponin I" />
+        </div>
+        <div class="form-group">
+          <label for="tatStart">Receipt Time</label>
+          <input type="time" id="tatStart" value="09:00" />
+        </div>
+        <div class="form-group">
+          <label for="tatEnd">Verified Time</label>
+          <input type="time" id="tatEnd" value="09:35" />
+        </div>
+        <div class="form-group">
+          <button type="button" class="action-btn" onclick="addTAT()"><i class="fa-solid fa-plus"></i> Log TAT</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="chart-card">
+      <div class="panel-header" style="border:none; margin-bottom:0.5rem; padding-bottom:0;">
+        <h2><i class="fa-solid fa-chart-column"></i> Actual TAT vs SLA Target (minutes)</h2>
+      </div>
+      <div class="chart-wrapper" style="height: 290px;">
+        <canvas id="tatChart"></canvas>
+      </div>
+    </div>
+
+    <div class="table-card">
+      <table>
+        <thead>
+          <tr>
+            <th>Sample ID</th>
+            <th>Category</th>
+            <th>Test / Panel</th>
+            <th>Receipt → Verified</th>
+            <th>Actual TAT</th>
+            <th>SLA Target</th>
+            <th>Status</th>
+            <th>Remove</th>
+          </tr>
+        </thead>
+        <tbody id="tatBody"></tbody>
+      </table>
+    </div>
+  </main>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <footer>
+    &copy; Swagato Bag. Laboratory Incharge &amp; Medical Technologist. TAT Quality Indicator Log.
+  </footer>
+
+  <script>
+    const TAT_KEY = 'mdpl_tat_v1';
+    let tatChart = null;
+
+    function esc(s) {
+      return String(s || '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    }
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      setTimeout(() => t.classList.remove('show'), 2400);
+    }
+
+    function minutesBetween(start, end) {
+      const [sh, sm] = start.split(':').map(Number);
+      const [eh, em] = end.split(':').map(Number);
+      let diff = (eh * 60 + em) - (sh * 60 + sm);
+      if (diff < 0) diff += 1440; // overnight rollover
+      return diff;
+    }
+
+    function getSeed() {
+      return [
+        { id: 'S-101', cat: 'STAT', target: 45, test: 'Potassium (K⁺)', start: '08:15', end: '08:47', mins: 32 },
+        { id: 'S-102', cat: 'STAT', target: 45, test: 'Troponin I', start: '09:10', end: '10:02', mins: 52 },
+        { id: 'S-103', cat: 'Routine', target: 240, test: 'CBC + LFT', start: '09:00', end: '11:40', mins: 160 },
+        { id: 'S-104', cat: 'CLIA', target: 180, test: 'TSH / FT4', start: '10:00', end: '12:15', mins: 135 },
+        { id: 'S-105', cat: 'HPLC', target: 120, test: 'HbA1c (D-10)', start: '10:30', end: '11:38', mins: 68 }
+      ];
+    }
+
+    function getEntries() {
+      try {
+        const raw = localStorage.getItem(TAT_KEY);
+        if (raw) return JSON.parse(raw);
+      } catch (e) {}
+      const s = getSeed();
+      try { localStorage.setItem(TAT_KEY, JSON.stringify(s)); } catch (e) {}
+      return s;
+    }
+    function saveEntries(list) {
+      try { localStorage.setItem(TAT_KEY, JSON.stringify(list)); } catch (e) {}
+    }
+
+    function initChart() {
+      tatChart = new Chart(document.getElementById('tatChart').getContext('2d'), {
+        type: 'bar',
+        data: {
+          labels: [],
+          datasets: [
+            { label: 'Actual TAT (min)', data: [], backgroundColor: [], borderRadius: 6 },
+            { label: 'SLA Target (min)', data: [], backgroundColor: 'rgba(148, 163, 184, 0.35)', borderRadius: 6 }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          scales: {
+            y: { beginAtZero: true, grid: { color: 'rgba(255,255,255,0.05)' }, ticks: { color: '#94a3b8' } },
+            x: { grid: { display: false }, ticks: { color: '#94a3b8' } }
+          },
+          plugins: { legend: { labels: { color: '#cbd5e1' } } }
+        }
+      });
+    }
+
+    function renderTAT() {
+      const list = getEntries();
+      const body = document.getElementById('tatBody');
+      body.innerHTML = '';
+
+      let met = 0, breached = 0;
+      const statArr = [], routArr = [];
+
+      list.forEach((item, idx) => {
+        const ok = item.mins <= item.target;
+        if (ok) met++; else breached++;
+        if (item.cat === 'STAT') statArr.push(item.mins);
+        if (item.cat === 'Routine') routArr.push(item.mins);
+
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td><strong>${esc(item.id)}</strong></td>
+          <td>${esc(item.cat)}</td>
+          <td>${esc(item.test)}</td>
+          <td style="font-size:0.84rem; color: var(--text-muted);">${esc(item.start)} → ${esc(item.end)}</td>
+          <td><strong>${item.mins} min</strong></td>
+          <td>&le; ${item.target} min</td>
+          <td>${ok ? '<span class="rule-badge badge-pass">Within SLA</span>' : '<span class="rule-badge badge-reject">Breached</span>'}</td>
+          <td><button type="button" class="btn-icon-sm" onclick="delTAT(${idx})"><i class="fa-solid fa-trash-can"></i></button></td>
+        `;
+        body.appendChild(tr);
+      });
+
+      if (!list.length) {
+        body.innerHTML = '<tr><td colspan="8" class="empty-state">No TAT records logged yet.</td></tr>';
+      }
+
+      document.getElementById('kpiTatCount').textContent = list.length;
+      document.getElementById('kpiSlaPct').textContent = list.length ? `${Math.round((met / list.length) * 100)}%` : '—';
+      document.getElementById('kpiStatAvg').textContent = statArr.length ? `${Math.round(statArr.reduce((a, b) => a + b, 0) / statArr.length)} min` : '—';
+      document.getElementById('kpiRoutineAvg').textContent = routArr.length ? `${Math.round(routArr.reduce((a, b) => a + b, 0) / routArr.length)} min` : '—';
+      document.getElementById('kpiBreached').textContent = breached;
+
+      const slice = list.slice(0, 10).reverse();
+      tatChart.data.labels = slice.map(i => `${i.id} (${i.cat})`);
+      tatChart.data.datasets[0].data = slice.map(i => i.mins);
+      tatChart.data.datasets[0].backgroundColor = slice.map(i => i.mins <= i.target ? 'rgba(16, 185, 129, 0.8)' : 'rgba(244, 63, 94, 0.85)');
+      tatChart.data.datasets[1].data = slice.map(i => i.target);
+      tatChart.update();
+    }
+
+    function addTAT() {
+      const id = document.getElementById('tatId').value.trim();
+      const test = document.getElementById('tatTest').value.trim();
+      const [cat, targetStr] = document.getElementById('tatPriority').value.split('|');
+      const target = parseInt(targetStr, 10);
+      const start = document.getElementById('tatStart').value;
+      const end = document.getElementById('tatEnd').value;
+      if (!id || !test || !start || !end) {
+        showToast('Fill Sample ID, Test, Receipt, and Verified times.');
+        return;
+      }
+      const mins = minutesBetween(start, end);
+      const list = getEntries();
+      list.unshift({ id, cat, target, test, start, end, mins });
+      saveEntries(list);
+      document.getElementById('tatId').value = '';
+      document.getElementById('tatTest').value = '';
+      renderTAT();
+      showToast(mins <= target ? `Logged: ${mins} min (Within SLA)` : `Logged: ${mins} min (SLA BREACHED)`);
+    }
+
+    function delTAT(idx) {
+      const list = getEntries();
+      list.splice(idx, 1);
+      saveEntries(list);
+      renderTAT();
+    }
+
+    function exportTATCSV() {
+      const list = getEntries();
+      const lines = ['Sample ID,Category,Test,Receipt,Verified,Actual TAT (min),SLA Target (min),Status'];
+      list.forEach(i => {
+        lines.push(`"${i.id}","${i.cat}","${i.test}",${i.start},${i.end},${i.mins},${i.target},${i.mins <= i.target ? 'WITHIN SLA' : 'BREACHED'}`);
+      });
+      const blob = new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `TAT_Monitor_${new Date().toISOString().slice(0, 10)}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    window.addEventListener('DOMContentLoaded', () => { initChart(); renderTAT(); });
+  </script>
+
+  <script type="module">
+    import { auth } from "./firebase-config.js";
+    import { onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
+    const overlay = document.getElementById("authCheckOverlay");
+    onAuthStateChanged(auth, (user) => {
+      if (user) overlay.style.display = "none";
+      else window.location.replace("index.html");
+    });
+    document.getElementById("logoutBtn").addEventListener("click", async () => {
+      await signOut(auth);
+      window.location.replace("index.html");
+    });
+  </script>
+</body>
+</html>
