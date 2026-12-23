@@ -3,6 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Portfolio and clinical laboratory workspace of Swagato Bag, Laboratory Incharge at MDPL (DMLT) — calculators, Westgard QC matrix, analyzer SOPs, BMW safety, and NABL panic alerts." />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23070b14'/%3E%3Cpath d='M12 6h8v2h-1v6.2l5.4 9.1A2 2 0 0 1 22.7 26H9.3a2 2 0 0 1-1.7-2.7L13 14.2V8h-1V6zm3 2v6.8L10.8 22h10.4L17 14.8V8h-2z' fill='%2300f2fe'/%3E%3C/svg%3E" />
   <title>Swagato Bag | Laboratory Incharge & Medical Technologist</title>
   
   <!-- Fonts & Icons -->
@@ -45,27 +47,32 @@
         <a href="dashboard.html" class="portal-tile">
           <i class="fa-solid fa-calculator portal-tile-icon"></i>
           <h3>Clinical Calculators</h3>
-          <p>8 diagnostic formulas (INR, BUN/Cr, ABG pH, eGFR 2021, Lipids, Osmolality, Ca, RBC indices).</p>
+          <p>13 diagnostic &amp; lab math tools (INR, eGFR, Anion Gap, De Ritis, Mentzer, Unit Converter, Dilution).</p>
         </a>
         <a href="qc-matrix.html" class="portal-tile">
           <i class="fa-solid fa-chart-line portal-tile-icon"></i>
           <h3>QC Matrix (Westgard)</h3>
-          <p>Interactive Levey-Jennings visualizer with 6 multi-rule error checks for Mindray & Bio-Rad.</p>
+          <p>Levey-Jennings chart with 6 Westgard rules, Sigma metrics, Bias%, CV%, and CSV audit export.</p>
         </a>
         <a href="analyzers.html" class="portal-tile">
           <i class="fa-solid fa-microscope portal-tile-icon"></i>
           <h3>Analyzer Protocols</h3>
-          <p>Operating principles, throughput metrics, and daily maintenance SOP checklists.</p>
+          <p>6 diagnostic platforms with interactive daily SOP checklists and troubleshooting guides.</p>
         </a>
         <a href="safety-sop.html" class="portal-tile">
           <i class="fa-solid fa-shield-virus portal-tile-icon"></i>
-          <h3>Safety & BMW SOP</h3>
-          <p>Statutory color-coded bio-waste segregation and panic value escalation matrices.</p>
+          <h3>Safety &amp; BMW SOP</h3>
+          <p>BMW waste sorter, 1% NaOCl dilution calculator, spill/PEP SOPs, and CLSI order of draw.</p>
+        </a>
+        <a href="critical-alerts.html" class="portal-tile">
+          <i class="fa-solid fa-triangle-exclamation portal-tile-icon" style="color: var(--accent-rose);"></i>
+          <h3>Critical Panic Alerts</h3>
+          <p>22 NABL panic ranges, instant value checker, read-back call log, and LIMS stamp copy.</p>
         </a>
         <a href="credentials.html" class="portal-tile">
           <i class="fa-solid fa-certificate portal-tile-icon"></i>
           <h3>Verified Credentials</h3>
-          <p>DMLT academic distinction record, state faculty qualifications, and reference contact.</p>
+          <p>DMLT distinction record, competency matrix, downloadable brief, and reference contacts.</p>
         </a>
       </div>
     </section>
@@ -78,11 +85,11 @@
       </div>
       <div class="stat-card">
         <div class="stat-number" data-target="66">0</div>
-        <div class="stat-label">Academic Distinction (%)</div>
+        <div class="stat-label">Academic Distinction (DMLT)</div>
       </div>
       <div class="stat-card">
         <div class="stat-number" data-target="100">0</div>
-        <div class="stat-label">% QC & Safety Adherence</div>
+        <div class="stat-label">QC &amp; Safety Adherence</div>
       </div>
     </div>
 
@@ -162,18 +169,32 @@
             <span>Hematology Cell Counter</span>
           </div>
         </a>
+        <a href="analyzers.html" class="analyzer-pill">
+          <i class="fa-solid fa-gear"></i>
+          <div class="analyzer-text">
+            <h4>Erba EM200</h4>
+            <span>Clinical Chemistry</span>
+          </div>
+        </a>
+        <a href="analyzers.html" class="analyzer-pill">
+          <i class="fa-solid fa-square-poll-vertical"></i>
+          <div class="analyzer-text">
+            <h4>Erba H360 &amp; Maglumi 800</h4>
+            <span>CBC &amp; Flash CLIA</span>
+          </div>
+        </a>
       </div>
     </section>
 
     <footer>
-      &copy; Swagato Bag. Laboratory Incharge & Medical Technologist.
+      &copy; Swagato Bag. Laboratory Incharge &amp; Medical Technologist.
     </footer>
   </div>
 
   <!-- Auth Modal -->
-  <div id="authModal" class="auth-overlay">
+  <div id="authModal" class="auth-overlay" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
     <div class="auth-box">
-      <button id="closeAuthBtn" class="auth-close"><i class="fa-solid fa-xmark"></i></button>
+      <button id="closeAuthBtn" class="auth-close" aria-label="Close login modal"><i class="fa-solid fa-xmark"></i></button>
 
       <div id="userProfileView" class="user-profile-box">
         <div style="font-size: 2.2rem; color: var(--accent-emerald); margin-bottom: 0.8rem;"><i class="fa-solid fa-circle-check"></i></div>
@@ -326,6 +347,7 @@
 
     closeAuthBtn.addEventListener('click', () => authModal.classList.remove('active'));
     authModal.addEventListener('click', (e) => { if (e.target === authModal) authModal.classList.remove('active'); });
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') authModal.classList.remove('active'); });
 
     tabLogin.addEventListener('click', () => {
       tabSwitcher.classList.remove('register-mode');

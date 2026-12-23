@@ -3,6 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="13 verified clinical laboratory calculators and lab math utilities: PT/INR, BUN/Cr, ABG, eGFR 2021, Friedewald Lipids, Osmolality, Corrected Calcium, RBC Indices, Anion Gap, De Ritis, Mentzer, Unit Converter, and C1V1=C2V2 Dilution." />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23070b14'/%3E%3Cpath d='M12 6h8v2h-1v6.2l5.4 9.1A2 2 0 0 1 22.7 26H9.3a2 2 0 0 1-1.7-2.7L13 14.2V8h-1V6zm3 2v6.8L10.8 22h10.4L17 14.8V8h-2z' fill='%2300f2fe'/%3E%3C/svg%3E" />
   <title>Lab Clinical Workspace | Swagato Bag</title>
 
   <!-- Fonts & Icons -->
@@ -32,8 +34,13 @@
         <i class="fa-solid fa-circle-user"></i>
         <span id="userEmailTag">Loading...</span>
       </div>
-      <a href="index.html" class="btn-return"><i class="fa-solid fa-arrow-left"></i> Portfolio</a>
-      <button id="logoutBtn" class="btn-logout"><i class="fa-solid fa-power-off"></i> Sign Out</button>
+      <a href="qc-matrix.html" class="nav-btn"><i class="fa-solid fa-chart-line"></i> QC Matrix</a>
+      <a href="analyzers.html" class="nav-btn"><i class="fa-solid fa-microscope"></i> Analyzers</a>
+      <a href="safety-sop.html" class="nav-btn"><i class="fa-solid fa-shield-virus"></i> Safety SOP</a>
+      <a href="critical-alerts.html" class="nav-btn"><i class="fa-solid fa-triangle-exclamation"></i> Alerts</a>
+      <a href="credentials.html" class="nav-btn"><i class="fa-solid fa-certificate"></i> Credentials</a>
+      <a href="index.html" class="btn-return"><i class="fa-solid fa-house"></i> Home</a>
+      <button id="logoutBtn" class="btn-logout" title="Sign Out"><i class="fa-solid fa-power-off"></i></button>
     </div>
   </header>
 
@@ -41,247 +48,534 @@
   <main class="dashboard-container">
     <div class="welcome-banner">
       <div class="welcome-text">
-        <h2>Clinical Decision & Laboratory Calculators</h2>
-        <p>Verified clinical algorithms for coagulation, renal staging, lipid profiles, osmolality, electrolytes, and automated hematology cross-checks.</p>
+        <h2>Clinical Decision &amp; Laboratory Calculators</h2>
+        <p>13 verified algorithms for coagulation, renal staging, acid-base, lipid panels, electrolytes, liver/hematology indices, unit conversions, and bench dilution math.</p>
+      </div>
+      <div class="toolbar-actions">
+        <button type="button" class="btn-secondary" onclick="window.print()"><i class="fa-solid fa-print"></i> Print Sheet</button>
+        <button type="button" class="btn-secondary btn-danger-ghost" onclick="resetAllCalculators()"><i class="fa-solid fa-rotate-left"></i> Reset Inputs</button>
       </div>
     </div>
 
-    <div class="calculators-grid">
+    <!-- Search & Category Filter -->
+    <div class="filter-bar" style="margin-bottom: 1.75rem;">
+      <div class="search-box" id="calcSearchWrap">
+        <i class="fa-solid fa-magnifying-glass"></i>
+        <input type="text" id="calcSearch" placeholder="Search calculators (e.g. INR, eGFR, Anion Gap, Dilution, Glucose)..." />
+        <button type="button" class="search-clear" id="clearCalcSearch" aria-label="Clear search"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div class="category-pills">
+        <button type="button" class="cat-btn active" onclick="setCalcCategory('all', this)">All (13)</button>
+        <button type="button" class="cat-btn" onclick="setCalcCategory('coag', this)">Coagulation</button>
+        <button type="button" class="cat-btn" onclick="setCalcCategory('renal', this)">Renal &amp; ABG</button>
+        <button type="button" class="cat-btn" onclick="setCalcCategory('metabolic', this)">Metabolic &amp; LFT</button>
+        <button type="button" class="cat-btn" onclick="setCalcCategory('hem', this)">Hematology</button>
+        <button type="button" class="cat-btn" onclick="setCalcCategory('math', this)">Lab Math</button>
+      </div>
+      <span id="calcCount" class="result-count">13 of 13 tools</span>
+    </div>
+
+    <div class="calculators-grid" id="calculatorsGrid">
 
       <!-- 1. INR CALCULATOR -->
-      <div class="calc-card">
+      <div class="calc-card" data-cat="coag">
         <div class="calc-header">
           <div class="calc-icon"><i class="fa-solid fa-stopwatch-20"></i></div>
-          <h3>Prothrombin Time & INR</h3>
+          <h3>Prothrombin Time &amp; INR</h3>
         </div>
         <div class="form-group">
-          <label>Patient PT (seconds)</label>
+          <label for="patientPT">Patient PT (seconds)</label>
           <input type="number" id="patientPT" step="0.1" placeholder="e.g. 18.5" />
         </div>
         <div class="form-row">
           <div class="form-group">
-            <label>MNPT Control (sec)</label>
+            <label for="controlPT">MNPT Control (sec)</label>
             <input type="number" id="controlPT" step="0.1" value="12.0" />
           </div>
           <div class="form-group">
-            <label>Reagent ISI</label>
+            <label for="reagentISI">Reagent ISI</label>
             <input type="number" id="reagentISI" step="0.01" value="1.0" />
           </div>
         </div>
-        <button class="calc-btn" onclick="calculateINR()">Compute INR</button>
+        <button type="button" class="calc-btn" onclick="calculateINR()">Compute INR</button>
 
         <div id="inrResult" class="result-box">
           <div class="result-value" id="inrVal">--</div>
           <div class="result-note" id="inrInterpretation"></div>
-          <span class="status-pill" id="inrBadge"></span>
+          <div class="result-footer">
+            <span class="status-pill" id="inrBadge"></span>
+            <button type="button" class="btn-copy-result" onclick="copyResult('inrVal', 'inrInterpretation')"><i class="fa-regular fa-copy"></i> Copy</button>
+          </div>
         </div>
       </div>
 
       <!-- 2. BUN & BUN/CREATININE RATIO -->
-      <div class="calc-card">
+      <div class="calc-card" data-cat="renal">
         <div class="calc-header">
           <div class="calc-icon"><i class="fa-solid fa-vial"></i></div>
-          <h3>BUN & Azotemia Ratio</h3>
+          <h3>BUN &amp; Azotemia Ratio</h3>
         </div>
         <div class="form-group">
-          <label>Serum Urea (mg/dL)</label>
+          <label for="ureaInput">Serum Urea (mg/dL)</label>
           <input type="number" id="ureaInput" step="0.1" placeholder="e.g. 45" />
         </div>
         <div class="form-group">
-          <label>Serum Creatinine (mg/dL)</label>
+          <label for="creatInput">Serum Creatinine (mg/dL)</label>
           <input type="number" id="creatInput" step="0.01" placeholder="e.g. 1.2" />
         </div>
-        <button class="calc-btn" onclick="calculateBUN()">Compute BUN & Ratio</button>
+        <button type="button" class="calc-btn" onclick="calculateBUN()">Compute BUN &amp; Ratio</button>
 
         <div id="bunResult" class="result-box">
           <div class="result-value" id="bunVal">--</div>
           <div class="result-note" id="bunNote"></div>
-          <span class="status-pill" id="bunBadge"></span>
+          <div class="result-footer">
+            <span class="status-pill" id="bunBadge"></span>
+            <button type="button" class="btn-copy-result" onclick="copyResult('bunVal', 'bunNote')"><i class="fa-regular fa-copy"></i> Copy</button>
+          </div>
         </div>
       </div>
 
       <!-- 3. BLOOD GAS pH & ACID-BASE -->
-      <div class="calc-card">
+      <div class="calc-card" data-cat="renal">
         <div class="calc-header">
           <div class="calc-icon"><i class="fa-solid fa-heart-pulse"></i></div>
           <h3>Blood Gas pH Analysis</h3>
         </div>
         <div class="form-group">
-          <label>Blood pH (Normal: 7.35 - 7.45)</label>
+          <label for="phInput">Blood pH (Normal: 7.35 - 7.45)</label>
           <input type="number" id="phInput" step="0.01" placeholder="e.g. 7.28" />
         </div>
         <div class="form-row">
           <div class="form-group">
-            <label>pCO₂ (mmHg)</label>
+            <label for="pco2Input">pCO₂ (mmHg)</label>
             <input type="number" id="pco2Input" step="0.1" placeholder="e.g. 52" />
           </div>
           <div class="form-group">
-            <label>HCO₃⁻ (mEq/L)</label>
+            <label for="hco3Input">HCO₃⁻ (mEq/L)</label>
             <input type="number" id="hco3Input" step="0.1" placeholder="e.g. 24" />
           </div>
         </div>
-        <button class="calc-btn" onclick="calculateABG()">Interpret Acid-Base</button>
+        <button type="button" class="calc-btn" onclick="calculateABG()">Interpret Acid-Base</button>
 
         <div id="abgResult" class="result-box">
           <div class="result-value" id="abgVal" style="font-size: 1.05rem;">--</div>
           <div class="result-note" id="abgNote"></div>
-          <span class="status-pill" id="abgBadge"></span>
+          <div class="result-footer">
+            <span class="status-pill" id="abgBadge"></span>
+            <button type="button" class="btn-copy-result" onclick="copyResult('abgVal', 'abgNote')"><i class="fa-regular fa-copy"></i> Copy</button>
+          </div>
         </div>
       </div>
 
       <!-- 4. eGFR (CKD-EPI 2021 RACE-FREE) -->
-      <div class="calc-card">
+      <div class="calc-card" data-cat="renal">
         <div class="calc-header">
           <div class="calc-icon"><i class="fa-solid fa-calculator"></i></div>
           <h3>eGFR (CKD-EPI 2021)</h3>
         </div>
         <div class="form-group">
-          <label>Serum Creatinine (mg/dL)</label>
+          <label for="egfrCreat">Serum Creatinine (mg/dL)</label>
           <input type="number" id="egfrCreat" step="0.01" placeholder="e.g. 1.1" />
         </div>
         <div class="form-row">
           <div class="form-group">
-            <label>Age (years)</label>
+            <label for="egfrAge">Age (years)</label>
             <input type="number" id="egfrAge" placeholder="e.g. 45" />
           </div>
           <div class="form-group">
-            <label>Biological Sex</label>
+            <label for="egfrSex">Biological Sex</label>
             <select id="egfrSex">
               <option value="male">Male</option>
               <option value="female">Female</option>
             </select>
           </div>
         </div>
-        <button class="calc-btn" onclick="calculateEGFR()">Compute eGFR</button>
+        <button type="button" class="calc-btn" onclick="calculateEGFR()">Compute eGFR</button>
 
         <div id="egfrResult" class="result-box">
           <div class="result-value" id="egfrVal">--</div>
           <div class="result-note" id="egfrNote"></div>
-          <span class="status-pill" id="egfrBadge"></span>
+          <div class="result-footer">
+            <span class="status-pill" id="egfrBadge"></span>
+            <button type="button" class="btn-copy-result" onclick="copyResult('egfrVal', 'egfrNote')"><i class="fa-regular fa-copy"></i> Copy</button>
+          </div>
         </div>
       </div>
 
       <!-- 5. FRIEDEWALD LIPID EQUATION -->
-      <div class="calc-card">
+      <div class="calc-card" data-cat="metabolic">
         <div class="calc-header">
           <div class="calc-icon"><i class="fa-solid fa-droplet"></i></div>
           <h3>Friedewald Lipid Panel</h3>
         </div>
         <div class="form-group">
-          <label>Total Cholesterol (mg/dL)</label>
+          <label for="tcInput">Total Cholesterol (mg/dL)</label>
           <input type="number" id="tcInput" step="1" placeholder="e.g. 210" />
         </div>
         <div class="form-row">
           <div class="form-group">
-            <label>HDL-C (mg/dL)</label>
+            <label for="hdlInput">HDL-C (mg/dL)</label>
             <input type="number" id="hdlInput" step="1" placeholder="e.g. 48" />
           </div>
           <div class="form-group">
-            <label>Triglycerides (mg/dL)</label>
+            <label for="tgInput">Triglycerides (mg/dL)</label>
             <input type="number" id="tgInput" step="1" placeholder="e.g. 165" />
           </div>
         </div>
-        <button class="calc-btn" onclick="calculateLipid()">Compute LDL-C & VLDL</button>
+        <button type="button" class="calc-btn" onclick="calculateLipid()">Compute LDL-C &amp; VLDL</button>
 
         <div id="lipidResult" class="result-box">
           <div class="result-value" id="lipidVal">--</div>
           <div class="result-note" id="lipidNote"></div>
-          <span class="status-pill" id="lipidBadge"></span>
+          <div class="result-footer">
+            <span class="status-pill" id="lipidBadge"></span>
+            <button type="button" class="btn-copy-result" onclick="copyResult('lipidVal', 'lipidNote')"><i class="fa-regular fa-copy"></i> Copy</button>
+          </div>
         </div>
       </div>
 
       <!-- 6. SERUM OSMOLALITY & OSMOLAL GAP -->
-      <div class="calc-card">
+      <div class="calc-card" data-cat="renal">
         <div class="calc-header">
           <div class="calc-icon"><i class="fa-solid fa-flask"></i></div>
-          <h3>Osmolality & Osmolal Gap</h3>
+          <h3>Osmolality &amp; Osmolal Gap</h3>
         </div>
         <div class="form-row">
           <div class="form-group">
-            <label>Sodium (Na⁺ mEq/L)</label>
+            <label for="naInput">Sodium (Na⁺ mEq/L)</label>
             <input type="number" id="naInput" step="0.5" placeholder="e.g. 140" />
           </div>
           <div class="form-group">
-            <label>Glucose (mg/dL)</label>
+            <label for="gluInput">Glucose (mg/dL)</label>
             <input type="number" id="gluInput" step="1" placeholder="e.g. 95" />
           </div>
         </div>
         <div class="form-row">
           <div class="form-group">
-            <label>BUN (mg/dL)</label>
+            <label for="osmoBunInput">BUN (mg/dL)</label>
             <input type="number" id="osmoBunInput" step="0.5" placeholder="e.g. 18" />
           </div>
           <div class="form-group">
-            <label>Measured Osmolality (opt)</label>
+            <label for="measOsmoInput">Measured (opt)</label>
             <input type="number" id="measOsmoInput" step="1" placeholder="mOsm/kg" />
           </div>
         </div>
-        <button class="calc-btn" onclick="calculateOsmolality()">Compute Osmolality</button>
+        <button type="button" class="calc-btn" onclick="calculateOsmolality()">Compute Osmolality</button>
 
         <div id="osmoResult" class="result-box">
           <div class="result-value" id="osmoVal">--</div>
           <div class="result-note" id="osmoNote"></div>
-          <span class="status-pill" id="osmoBadge"></span>
+          <div class="result-footer">
+            <span class="status-pill" id="osmoBadge"></span>
+            <button type="button" class="btn-copy-result" onclick="copyResult('osmoVal', 'osmoNote')"><i class="fa-regular fa-copy"></i> Copy</button>
+          </div>
         </div>
       </div>
 
       <!-- 7. CORRECTED CALCIUM -->
-      <div class="calc-card">
+      <div class="calc-card" data-cat="metabolic">
         <div class="calc-header">
           <div class="calc-icon"><i class="fa-solid fa-bone"></i></div>
           <h3>Corrected Calcium</h3>
         </div>
         <div class="form-group">
-          <label>Measured Total Calcium (mg/dL)</label>
+          <label for="caInput">Measured Total Calcium (mg/dL)</label>
           <input type="number" id="caInput" step="0.1" placeholder="e.g. 8.2" />
         </div>
         <div class="form-group">
-          <label>Serum Albumin (g/dL)</label>
+          <label for="albInput">Serum Albumin (g/dL)</label>
           <input type="number" id="albInput" step="0.1" placeholder="e.g. 2.6" />
         </div>
-        <button class="calc-btn" onclick="calculateCorrectedCa()">Adjust for Albumin</button>
+        <button type="button" class="calc-btn" onclick="calculateCorrectedCa()">Adjust for Albumin</button>
 
         <div id="caResult" class="result-box">
           <div class="result-value" id="caVal">--</div>
           <div class="result-note" id="caNote"></div>
-          <span class="status-pill" id="caBadge"></span>
+          <div class="result-footer">
+            <span class="status-pill" id="caBadge"></span>
+            <button type="button" class="btn-copy-result" onclick="copyResult('caVal', 'caNote')"><i class="fa-regular fa-copy"></i> Copy</button>
+          </div>
         </div>
       </div>
 
       <!-- 8. RBC INDICES VALIDATION -->
-      <div class="calc-card">
+      <div class="calc-card" data-cat="hem">
         <div class="calc-header">
           <div class="calc-icon"><i class="fa-solid fa-microscope"></i></div>
           <h3>RBC Indices Analyzer Check</h3>
         </div>
         <div class="form-row">
           <div class="form-group">
-            <label>Hemoglobin (g/dL)</label>
+            <label for="hbInput">Hemoglobin (g/dL)</label>
             <input type="number" id="hbInput" step="0.1" placeholder="e.g. 13.5" />
           </div>
           <div class="form-group">
-            <label>Hematocrit / PCV (%)</label>
+            <label for="hctInput">Hematocrit / PCV (%)</label>
             <input type="number" id="hctInput" step="0.1" placeholder="e.g. 40.5" />
           </div>
         </div>
         <div class="form-group">
-          <label>RBC Count (10⁶ / µL or millions/cu.mm)</label>
+          <label for="rbcInput">RBC Count (10⁶ / µL)</label>
           <input type="number" id="rbcInput" step="0.01" placeholder="e.g. 4.65" />
         </div>
-        <button class="calc-btn" onclick="calculateRBCIndices()">Verify Cell Counter</button>
+        <button type="button" class="calc-btn" onclick="calculateRBCIndices()">Verify Cell Counter</button>
 
         <div id="rbcResult" class="result-box">
           <div class="result-value" id="rbcVal" style="font-size: 1.05rem;">--</div>
           <div class="result-note" id="rbcNote"></div>
-          <span class="status-pill" id="rbcBadge"></span>
+          <div class="result-footer">
+            <span class="status-pill" id="rbcBadge"></span>
+            <button type="button" class="btn-copy-result" onclick="copyResult('rbcVal', 'rbcNote')"><i class="fa-regular fa-copy"></i> Copy</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 9. ANION GAP (NEW) -->
+      <div class="calc-card" data-cat="renal">
+        <div class="calc-header">
+          <div class="calc-icon"><i class="fa-solid fa-scale-balanced"></i></div>
+          <h3>Serum Anion Gap</h3>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="agNa">Sodium Na⁺ (mEq/L)</label>
+            <input type="number" id="agNa" step="0.5" placeholder="e.g. 140" />
+          </div>
+          <div class="form-group">
+            <label for="agCl">Chloride Cl⁻ (mEq/L)</label>
+            <input type="number" id="agCl" step="0.5" placeholder="e.g. 102" />
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="agHco3">Bicarb HCO₃⁻ (mEq/L)</label>
+            <input type="number" id="agHco3" step="0.5" placeholder="e.g. 24" />
+          </div>
+          <div class="form-group">
+            <label for="agAlb">Albumin g/dL (opt)</label>
+            <input type="number" id="agAlb" step="0.1" placeholder="e.g. 4.0" />
+          </div>
+        </div>
+        <button type="button" class="calc-btn" onclick="calculateAnionGap()">Compute Anion Gap</button>
+
+        <div id="agResult" class="result-box">
+          <div class="result-value" id="agVal">--</div>
+          <div class="result-note" id="agNote"></div>
+          <div class="result-footer">
+            <span class="status-pill" id="agBadge"></span>
+            <button type="button" class="btn-copy-result" onclick="copyResult('agVal', 'agNote')"><i class="fa-regular fa-copy"></i> Copy</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 10. DE RITIS RATIO (AST / ALT) (NEW) -->
+      <div class="calc-card" data-cat="metabolic">
+        <div class="calc-header">
+          <div class="calc-icon"><i class="fa-solid fa-kit-medical"></i></div>
+          <h3>De Ritis Ratio (AST / ALT)</h3>
+        </div>
+        <div class="form-group">
+          <label for="astInput">AST / SGOT (U/L)</label>
+          <input type="number" id="astInput" step="1" placeholder="e.g. 88" />
+        </div>
+        <div class="form-group">
+          <label for="altInput">ALT / SGPT (U/L)</label>
+          <input type="number" id="altInput" step="1" placeholder="e.g. 42" />
+        </div>
+        <button type="button" class="calc-btn" onclick="calculateDeRitis()">Compute AST/ALT Ratio</button>
+
+        <div id="drResult" class="result-box">
+          <div class="result-value" id="drVal">--</div>
+          <div class="result-note" id="drNote"></div>
+          <div class="result-footer">
+            <span class="status-pill" id="drBadge"></span>
+            <button type="button" class="btn-copy-result" onclick="copyResult('drVal', 'drNote')"><i class="fa-regular fa-copy"></i> Copy</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 11. MENTZER INDEX (NEW) -->
+      <div class="calc-card" data-cat="hem">
+        <div class="calc-header">
+          <div class="calc-icon"><i class="fa-solid fa-circle-nodes"></i></div>
+          <h3>Mentzer Index (MCV / RBC)</h3>
+        </div>
+        <div class="form-group">
+          <label for="mentzerMCV">MCV (fL) — typically &lt; 80</label>
+          <input type="number" id="mentzerMCV" step="0.1" placeholder="e.g. 68.5" />
+        </div>
+        <div class="form-group">
+          <label for="mentzerRBC">RBC Count (10⁶ / µL)</label>
+          <input type="number" id="mentzerRBC" step="0.01" placeholder="e.g. 5.65" />
+        </div>
+        <button type="button" class="calc-btn" onclick="calculateMentzer()">Screen Microcytosis</button>
+
+        <div id="mentzerResult" class="result-box">
+          <div class="result-value" id="mentzerVal">--</div>
+          <div class="result-note" id="mentzerNote"></div>
+          <div class="result-footer">
+            <span class="status-pill" id="mentzerBadge"></span>
+            <button type="button" class="btn-copy-result" onclick="copyResult('mentzerVal', 'mentzerNote')"><i class="fa-regular fa-copy"></i> Copy</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 12. CLINICAL UNIT CONVERTER (NEW) -->
+      <div class="calc-card" data-cat="math">
+        <div class="calc-header">
+          <div class="calc-icon"><i class="fa-solid fa-right-left"></i></div>
+          <h3>Clinical Unit Converter</h3>
+        </div>
+        <div class="form-group">
+          <label for="convAnalyte">Analyte</label>
+          <select id="convAnalyte" onchange="updateConvLabels()">
+            <option value="glucose">Glucose (mg/dL ↔ mmol/L)</option>
+            <option value="creatinine">Creatinine (mg/dL ↔ µmol/L)</option>
+            <option value="urea">Urea (mg/dL ↔ mmol/L)</option>
+            <option value="bun">BUN (mg/dL ↔ mmol/L)</option>
+            <option value="bilirubin">Total Bilirubin (mg/dL ↔ µmol/L)</option>
+            <option value="cholesterol">Cholesterol / LDL / HDL (mg/dL ↔ mmol/L)</option>
+            <option value="triglycerides">Triglycerides (mg/dL ↔ mmol/L)</option>
+            <option value="calcium">Calcium (mg/dL ↔ mmol/L)</option>
+            <option value="hemoglobin">Hemoglobin (g/dL ↔ g/L)</option>
+          </select>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="convDir">Direction</label>
+            <select id="convDir" onchange="convertUnit()">
+              <option value="toSI">Conventional → SI</option>
+              <option value="toConv">SI → Conventional</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="convValue" id="convValueLabel">Value (mg/dL)</label>
+            <input type="number" id="convValue" step="0.01" placeholder="e.g. 100" oninput="convertUnit()" />
+          </div>
+        </div>
+        <button type="button" class="calc-btn" onclick="convertUnit()">Convert Units</button>
+
+        <div id="convResult" class="result-box">
+          <div class="result-value" id="convVal">--</div>
+          <div class="result-note" id="convNote"></div>
+          <div class="result-footer">
+            <span class="status-pill status-normal" id="convBadge">Verified Factor</span>
+            <button type="button" class="btn-copy-result" onclick="copyResult('convVal', 'convNote')"><i class="fa-regular fa-copy"></i> Copy</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 13. REAGENT / SERIAL DILUTION (C1V1 = C2V2) (NEW) -->
+      <div class="calc-card" data-cat="math">
+        <div class="calc-header">
+          <div class="calc-icon"><i class="fa-solid fa-vials"></i></div>
+          <h3>Dilution Calculator (C₁V₁ = C₂V₂)</h3>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="dilC1">Stock Conc. (C₁)</label>
+            <input type="number" id="dilC1" step="0.01" placeholder="e.g. 10" />
+          </div>
+          <div class="form-group">
+            <label for="dilC2">Target Conc. (C₂)</label>
+            <input type="number" id="dilC2" step="0.01" placeholder="e.g. 1" />
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="dilV2">Final Volume (V₂)</label>
+            <input type="number" id="dilV2" step="0.1" placeholder="e.g. 100" />
+          </div>
+          <div class="form-group">
+            <label for="dilUnit">Volume Unit</label>
+            <select id="dilUnit">
+              <option value="mL">mL</option>
+              <option value="µL">µL</option>
+              <option value="L">L</option>
+            </select>
+          </div>
+        </div>
+        <button type="button" class="calc-btn" onclick="calculateDilution()">Compute Volumes</button>
+
+        <div id="dilResult" class="result-box">
+          <div class="result-value" id="dilVal">--</div>
+          <div class="result-note" id="dilNote"></div>
+          <div class="result-footer">
+            <span class="status-pill" id="dilBadge"></span>
+            <button type="button" class="btn-copy-result" onclick="copyResult('dilVal', 'dilNote')"><i class="fa-regular fa-copy"></i> Copy</button>
+          </div>
         </div>
       </div>
 
     </div>
+
+    <div id="calcEmpty" class="empty-state" style="display: none;">No calculators match your search filter.</div>
   </main>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <footer>
+    &copy; Swagato Bag. Laboratory Incharge &amp; Medical Technologist. Clinical Decision Support Reference.
+  </footer>
 
   <!-- CALCULATOR LOGIC SCRIPTS -->
   <script>
+    let activeCalcCat = 'all';
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      setTimeout(() => t.classList.remove('show'), 2400);
+    }
+
+    function copyResult(valId, noteId) {
+      const val = document.getElementById(valId).textContent.trim();
+      const note = document.getElementById(noteId).textContent.trim();
+      const text = `${val}${note ? ' — ' + note : ''}`;
+      if (navigator.clipboard) {
+        navigator.clipboard.writeText(text).then(() => showToast('Result copied to clipboard!')).catch(() => showToast('Unable to copy'));
+      } else {
+        showToast(val);
+      }
+    }
+
+    function setCalcCategory(cat, btn) {
+      activeCalcCat = cat;
+      document.querySelectorAll('.cat-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      filterCalculators();
+    }
+
+    function filterCalculators() {
+      const query = document.getElementById('calcSearch').value.trim().toLowerCase();
+      const cards = document.querySelectorAll('#calculatorsGrid .calc-card');
+      let shown = 0;
+
+      cards.forEach(card => {
+        const catOk = activeCalcCat === 'all' || card.getAttribute('data-cat') === activeCalcCat;
+        const textOk = !query || card.textContent.toLowerCase().includes(query);
+        const visible = catOk && textOk;
+        card.style.display = visible ? '' : 'none';
+        if (visible) shown++;
+      });
+
+      document.getElementById('calcCount').textContent = `${shown} of ${cards.length} tools`;
+      document.getElementById('calcEmpty').style.display = shown === 0 ? 'block' : 'none';
+    }
+
+    function resetAllCalculators() {
+      document.querySelectorAll('#calculatorsGrid input').forEach(inp => {
+        if (inp.id === 'controlPT') inp.value = '12.0';
+        else if (inp.id === 'reagentISI') inp.value = '1.0';
+        else inp.value = '';
+      });
+      document.querySelectorAll('#calculatorsGrid .result-box').forEach(box => {
+        box.style.display = 'none';
+      });
+      showToast('All calculator inputs reset.');
+    }
+
     // 1. PT / INR
     function calculateINR() {
       const pPT = parseFloat(document.getElementById('patientPT').value);
@@ -293,7 +587,7 @@
       const badge = document.getElementById('inrBadge');
 
       if (!pPT || !cPT || !isi) {
-        alert("Please enter valid positive numbers for PT, Control PT, and ISI.");
+        showToast("Enter valid positive PT, Control PT, and ISI values.");
         return;
       }
 
@@ -305,18 +599,18 @@
         badge.className = "status-pill status-warning";
         badge.textContent = "Low INR";
         noteEl.textContent = "Increased risk of thromboembolism.";
-      } else if (inr >= 0.8 && inr <= 1.2) {
+      } else if (inr <= 1.2) {
         badge.className = "status-pill status-normal";
         badge.textContent = "Normal Range";
         noteEl.textContent = "Normal baseline coagulation in non-anticoagulated patients.";
-      } else if (inr > 1.2 && inr <= 3.0) {
+      } else if (inr <= 3.0) {
         badge.className = "status-pill status-normal";
         badge.textContent = "Therapeutic Range";
         noteEl.textContent = "Standard target for warfarin anticoagulation in DVT/PE or AFib.";
-      } else if (inr > 3.0 && inr <= 4.5) {
+      } else if (inr <= 4.5) {
         badge.className = "status-pill status-warning";
         badge.textContent = "High Therapeutic";
-        noteEl.textContent = "Mechanical valve target range; monitor for bleeding.";
+        noteEl.textContent = "Mechanical valve target range; monitor closely for bleeding.";
       } else {
         badge.className = "status-pill status-critical";
         badge.textContent = "Critical Bleeding Risk";
@@ -334,26 +628,24 @@
       const badge = document.getElementById('bunBadge');
 
       if (!urea) {
-        alert("Please enter Serum Urea value.");
+        showToast("Enter Serum Urea value.");
         return;
       }
 
       const bun = urea / 2.14;
-      let ratioText = "";
-
       if (creat && creat > 0) {
         const ratio = bun / creat;
         valEl.textContent = `BUN: ${bun.toFixed(1)} mg/dL`;
-        ratioText = ` | BUN/Cr: ${ratio.toFixed(1)}:1`;
+        const ratioText = ` | BUN/Cr: ${ratio.toFixed(1)}:1`;
 
         if (ratio > 20) {
           badge.className = "status-pill status-warning";
           badge.textContent = "Pre-Renal Azotemia";
-          noteEl.textContent = `Ratio > 20:1${ratioText}. Suggests dehydration, GI bleeding, congestive heart failure, or high protein catabolism.`;
-        } else if (ratio >= 10 && ratio <= 20) {
+          noteEl.textContent = `Ratio > 20:1${ratioText}. Suggests dehydration, GI bleeding, CHF, or high protein catabolism.`;
+        } else if (ratio >= 10) {
           badge.className = "status-pill status-normal";
           badge.textContent = "Normal / Post-Renal";
-          noteEl.textContent = `Ratio 10-20:1${ratioText}. Normal baseline or post-renal obstruction with proportional elevation.`;
+          noteEl.textContent = `Ratio 10–20:1${ratioText}. Normal baseline or post-renal obstruction.`;
         } else {
           badge.className = "status-pill status-critical";
           badge.textContent = "Intrinsic Renal Disease";
@@ -379,14 +671,12 @@
       const badge = document.getElementById('abgBadge');
 
       if (!ph || !pco2 || !hco3) {
-        alert("Please enter pH, pCO2, and HCO3 values.");
+        showToast("Enter pH, pCO₂, and HCO₃⁻ values.");
         return;
       }
 
       resultBox.style.display = "block";
-      let status = "";
-      let primary = "";
-      let compensation = "";
+      let status = "", primary = "", compensation = "";
 
       if (ph < 7.35) {
         status = "Acidemia";
@@ -444,17 +734,14 @@
       const badge = document.getElementById('egfrBadge');
 
       if (!scr || !age || age < 18) {
-        alert("Please enter a valid serum creatinine and adult age (>= 18).");
+        showToast("Enter valid creatinine and adult age (≥ 18).");
         return;
       }
 
       const isFemale = sex === 'female';
       const kappa = isFemale ? 0.7 : 0.9;
       const alpha = isFemale ? -0.241 : -0.302;
-      const minRatio = Math.min(scr / kappa, 1);
-      const maxRatio = Math.max(scr / kappa, 1);
-
-      let egfr = 142 * Math.pow(minRatio, alpha) * Math.pow(maxRatio, -1.200) * Math.pow(0.9938, age);
+      let egfr = 142 * Math.pow(Math.min(scr / kappa, 1), alpha) * Math.pow(Math.max(scr / kappa, 1), -1.200) * Math.pow(0.9938, age);
       if (isFemale) egfr *= 1.012;
 
       valEl.textContent = `${egfr.toFixed(1)} mL/min/1.73 m²`;
@@ -463,18 +750,18 @@
       if (egfr >= 90) {
         badge.className = "status-pill status-normal";
         badge.textContent = "Stage G1 (Normal / High)";
-        noteEl.textContent = "Normal kidney function. If kidney damage is present (e.g. albuminuria), indicates Stage 1 CKD.";
+        noteEl.textContent = "Normal kidney function. Correlate with albuminuria if CKD suspected.";
       } else if (egfr >= 60) {
         badge.className = "status-pill status-normal";
         badge.textContent = "Stage G2 (Mildly Decreased)";
         noteEl.textContent = "Mildly reduced GFR. Correlate with urine albumin-to-creatinine ratio (ACR).";
       } else if (egfr >= 45) {
         badge.className = "status-pill status-warning";
-        badge.textContent = "Stage G3a (Mild-Moderate)";
+        badge.textContent = "Stage G3a (Mild–Moderate)";
         noteEl.textContent = "Mild to moderately decreased kidney function.";
       } else if (egfr >= 30) {
         badge.className = "status-pill status-warning";
-        badge.textContent = "Stage G3b (Moderate-Severe)";
+        badge.textContent = "Stage G3b (Moderate–Severe)";
         noteEl.textContent = "Moderately to severely decreased kidney function.";
       } else if (egfr >= 15) {
         badge.className = "status-pill status-critical";
@@ -498,7 +785,7 @@
       const badge = document.getElementById('lipidBadge');
 
       if (!tc || !hdl || !tg) {
-        alert("Please enter Total Cholesterol, HDL-C, and Triglycerides.");
+        showToast("Enter Total Cholesterol, HDL-C, and Triglycerides.");
         return;
       }
 
@@ -508,31 +795,20 @@
       if (tg > 400) {
         valEl.textContent = "Calculation Invalid";
         badge.className = "status-pill status-critical";
-        badge.textContent = "Lipemic / Invalidation Warning";
-        noteEl.textContent = `Triglycerides are ${tg} mg/dL (> 400 mg/dL). Chylomicrons invalidate the Friedewald formula (TG/5 ratio fails). Direct LDL-C assay required (Mindray BS240E).`;
+        badge.textContent = "Lipemic / Invalid (> 400)";
+        noteEl.textContent = `Triglycerides are ${tg} mg/dL (> 400 mg/dL). Direct LDL-C assay required (Mindray BS240E).`;
         return;
       }
 
       const ldl = tc - hdl - vldl;
       valEl.textContent = `LDL-C: ${ldl.toFixed(1)} mg/dL`;
-      noteEl.textContent = `Calculated VLDL-C: ${vldl.toFixed(1)} mg/dL | Non-HDL Cholesterol: ${(tc - hdl).toFixed(1)} mg/dL.`;
+      noteEl.textContent = `VLDL-C: ${vldl.toFixed(1)} mg/dL | Non-HDL: ${(tc - hdl).toFixed(1)} mg/dL.`;
 
-      if (ldl < 100) {
-        badge.className = "status-pill status-normal";
-        badge.textContent = "Optimal LDL-C";
-      } else if (ldl < 130) {
-        badge.className = "status-pill status-normal";
-        badge.textContent = "Near Optimal";
-      } else if (ldl < 160) {
-        badge.className = "status-pill status-warning";
-        badge.textContent = "Borderline High";
-      } else if (ldl < 190) {
-        badge.className = "status-pill status-warning";
-        badge.textContent = "High";
-      } else {
-        badge.className = "status-pill status-critical";
-        badge.textContent = "Very High LDL-C";
-      }
+      if (ldl < 100)      { badge.className = "status-pill status-normal";   badge.textContent = "Optimal LDL-C"; }
+      else if (ldl < 130) { badge.className = "status-pill status-normal";   badge.textContent = "Near Optimal"; }
+      else if (ldl < 160) { badge.className = "status-pill status-warning";  badge.textContent = "Borderline High"; }
+      else if (ldl < 190) { badge.className = "status-pill status-warning";  badge.textContent = "High"; }
+      else                { badge.className = "status-pill status-critical"; badge.textContent = "Very High LDL-C"; }
     }
 
     // 6. Serum Osmolality & Osmolal Gap
@@ -547,32 +823,30 @@
       const badge = document.getElementById('osmoBadge');
 
       if (!na || !glu || !bun) {
-        alert("Please enter Sodium, Glucose, and BUN.");
+        showToast("Enter Sodium, Glucose, and BUN.");
         return;
       }
 
-      // Formula: 2*Na + Glucose/18 + BUN/2.8
       const calcOsmo = (2 * na) + (glu / 18) + (bun / 2.8);
       resultBox.style.display = "block";
 
       if (meas && meas > 0) {
         const gap = meas - calcOsmo;
         valEl.textContent = `Gap: ${gap.toFixed(1)} mOsm/kg`;
-
         if (gap > 10) {
           badge.className = "status-pill status-critical";
           badge.textContent = "Elevated Osmolal Gap";
-          noteEl.textContent = `Calc: ${calcOsmo.toFixed(1)} | Meas: ${meas.toFixed(1)}. Gap > 10 suggests presence of unmeasured osmoles (Toxic Ingestion: Methanol, Ethylene Glycol, Isopropanol, Ethanol, or Propylene Glycol).`;
+          noteEl.textContent = `Calc: ${calcOsmo.toFixed(1)} | Meas: ${meas.toFixed(1)}. Gap > 10 suggests unmeasured osmoles (methanol, ethylene glycol, ethanol, isopropanol).`;
         } else {
           badge.className = "status-pill status-normal";
           badge.textContent = "Normal Osmolal Gap";
-          noteEl.textContent = `Calc: ${calcOsmo.toFixed(1)} | Meas: ${meas.toFixed(1)}. Gap within physiological limits (<= 10 mOsm/kg).`;
+          noteEl.textContent = `Calc: ${calcOsmo.toFixed(1)} | Meas: ${meas.toFixed(1)}. Gap within limits (≤ 10 mOsm/kg).`;
         }
       } else {
         valEl.textContent = `Calc: ${calcOsmo.toFixed(1)} mOsm/kg`;
         badge.className = "status-pill status-normal";
         badge.textContent = "Reference: 275 - 295";
-        noteEl.textContent = "Calculated effective osmolality. Enter measured freezing-point osmometry value to compute the osmolal gap.";
+        noteEl.textContent = "Calculated osmolality. Add measured osmometry value to compute the osmolal gap.";
       }
     }
 
@@ -586,18 +860,17 @@
       const badge = document.getElementById('caBadge');
 
       if (!ca || !alb) {
-        alert("Please enter Measured Calcium and Serum Albumin.");
+        showToast("Enter Measured Calcium and Serum Albumin.");
         return;
       }
 
-      // Formula: Corrected Ca = Serum Ca + 0.8 * (4.0 - Albumin)
       const corrCa = ca + 0.8 * (4.0 - alb);
       resultBox.style.display = "block";
       valEl.textContent = `Corrected: ${corrCa.toFixed(2)} mg/dL`;
 
       const diff = corrCa - ca;
-      const diffNote = alb < 4.0 
-        ? `Hypoalbuminemia masked ${Math.abs(diff).toFixed(2)} mg/dL of active ionized-correlated calcium.`
+      const diffNote = alb < 4.0
+        ? `Hypoalbuminemia masked ${Math.abs(diff).toFixed(2)} mg/dL of calcium.`
         : `Albumin at or above 4.0 g/dL.`;
 
       if (corrCa < 8.5) {
@@ -607,11 +880,11 @@
       } else if (corrCa <= 10.5) {
         badge.className = "status-pill status-normal";
         badge.textContent = "Eucalcemic (Normal)";
-        noteEl.textContent = `${diffNote} True active calcium is within normal physiological range (8.5 - 10.5 mg/dL).`;
+        noteEl.textContent = `${diffNote} Within physiological range (8.5–10.5 mg/dL).`;
       } else {
         badge.className = "status-pill status-critical";
         badge.textContent = "True Hypercalcemia";
-        noteEl.textContent = `${diffNote} Adjusted value exceeds 10.5 mg/dL. Rule out hyperparathyroidism or malignancy.`;
+        noteEl.textContent = `${diffNote} Exceeds 10.5 mg/dL; rule out hyperparathyroidism or malignancy.`;
       }
     }
 
@@ -626,14 +899,10 @@
       const badge = document.getElementById('rbcBadge');
 
       if (!hb || !hct || !rbc) {
-        alert("Please enter Hemoglobin, Hematocrit (PCV), and RBC Count.");
+        showToast("Enter Hemoglobin, Hematocrit (PCV), and RBC Count.");
         return;
       }
 
-      // Formulas:
-      // MCV = (Hct % * 10) / RBC (millions)  [fL]
-      // MCH = (Hb * 10) / RBC                [pg]
-      // MCHC = (Hb * 100) / Hct %             [g/dL]
       const mcv = (hct * 10) / rbc;
       const mch = (hb * 10) / rbc;
       const mchc = (hb * 100) / hct;
@@ -641,41 +910,209 @@
       resultBox.style.display = "block";
       valEl.textContent = `MCV: ${mcv.toFixed(1)} fL | MCH: ${mch.toFixed(1)} pg | MCHC: ${mchc.toFixed(1)} g/dL`;
 
-      // Rule of Three Check: Hct should be approx 3 * Hb (+/- 3%)
       const expectedHct = hb * 3;
       const ruleOfThreeValid = Math.abs(hct - expectedHct) <= 3.0;
-
-      let classification = "";
-      if (mcv < 80) {
-        classification = "Microcytic";
-      } else if (mcv <= 100) {
-        classification = "Normocytic";
-      } else {
-        classification = "Macrocytic";
-      }
-
-      if (mchc < 32) {
-        classification += " Hypochromic Anemia";
-      } else if (mchc <= 36) {
-        classification += " Normochromic";
-      } else {
-        classification += " Hyperchromic / Cold Agglutinins / Spherocytosis";
-      }
+      let cls = mcv < 80 ? "Microcytic" : mcv <= 100 ? "Normocytic" : "Macrocytic";
+      cls += mchc < 32 ? " Hypochromic" : mchc <= 36 ? " Normochromic" : " Hyperchromic / Cold Agglutinins";
 
       if (mchc > 37) {
         badge.className = "status-pill status-critical";
         badge.textContent = "MCHC > 37 Warning";
-        noteEl.textContent = `${classification}. Physiologically improbable MCHC. Check for cold agglutinins, severe lipemia, hemolysis, or analyzer aperture clogging on Bensphera H33s.`;
+        noteEl.textContent = `${cls}. Check for cold agglutinins, lipemia, hemolysis, or aperture clog on Bensphera H33s.`;
       } else if (!ruleOfThreeValid) {
         badge.className = "status-pill status-warning";
         badge.textContent = "Rule of Three Mismatch";
-        noteEl.textContent = `${classification}. Hct (${hct}%) does not match 3x Hb (${expectedHct.toFixed(1)}%). Re-verify sample mixing, lysis, or analyzer calibration.`;
+        noteEl.textContent = `${cls}. Hct (${hct}%) differs from 3×Hb (${expectedHct.toFixed(1)}%). Verify mixing & calibration.`;
       } else {
         badge.className = "status-pill status-normal";
         badge.textContent = "Indices Validated";
-        noteEl.textContent = `${classification}. Indices adhere to the Rule of Three and fall within consistent automated cell counter parameters.`;
+        noteEl.textContent = `${cls}. Consistent with the Rule of Three and automated cell counter checks.`;
       }
     }
+
+    // 9. Anion Gap (with optional Figge albumin correction)
+    function calculateAnionGap() {
+      const na = parseFloat(document.getElementById('agNa').value);
+      const cl = parseFloat(document.getElementById('agCl').value);
+      const hco3 = parseFloat(document.getElementById('agHco3').value);
+      const alb = parseFloat(document.getElementById('agAlb').value);
+      const resultBox = document.getElementById('agResult');
+      const valEl = document.getElementById('agVal');
+      const noteEl = document.getElementById('agNote');
+      const badge = document.getElementById('agBadge');
+
+      if (isNaN(na) || isNaN(cl) || isNaN(hco3)) {
+        showToast("Enter Na⁺, Cl⁻, and HCO₃⁻ values.");
+        return;
+      }
+
+      const rawAG = na - (cl + hco3);
+      const corrAG = !isNaN(alb) ? rawAG + 2.5 * (4.0 - alb) : rawAG;
+      resultBox.style.display = "block";
+      valEl.textContent = !isNaN(alb) ? `Corrected AG: ${corrAG.toFixed(1)} mEq/L` : `Anion Gap: ${rawAG.toFixed(1)} mEq/L`;
+
+      const prefix = !isNaN(alb) ? `Uncorrected AG: ${rawAG.toFixed(1)} mEq/L. ` : '';
+      if (corrAG > 16) {
+        badge.className = "status-pill status-critical";
+        badge.textContent = "High Anion Gap";
+        noteEl.textContent = `${prefix}Evaluate MUDPILES: lactic acidosis, DKA/ketones, uremia, or toxic alcohol ingestion.`;
+      } else if (corrAG >= 8) {
+        badge.className = "status-pill status-normal";
+        badge.textContent = "Normal Gap (8–16)";
+        noteEl.textContent = `${prefix}Within reference limits. If metabolic acidosis exists, consider GI/renal HCO₃⁻ loss.`;
+      } else {
+        badge.className = "status-pill status-warning";
+        badge.textContent = "Low Anion Gap (< 8)";
+        noteEl.textContent = `${prefix}Consider hypoalbuminemia, lab error, paraproteinemia, or severe hypercalcemia/hyperlipidemia.`;
+      }
+    }
+
+    // 10. De Ritis Ratio (AST / ALT)
+    function calculateDeRitis() {
+      const ast = parseFloat(document.getElementById('astInput').value);
+      const alt = parseFloat(document.getElementById('altInput').value);
+      const resultBox = document.getElementById('drResult');
+      const valEl = document.getElementById('drVal');
+      const noteEl = document.getElementById('drNote');
+      const badge = document.getElementById('drBadge');
+
+      if (!ast || !alt || alt <= 0) {
+        showToast("Enter valid positive AST and ALT values.");
+        return;
+      }
+
+      const ratio = ast / alt;
+      resultBox.style.display = "block";
+      valEl.textContent = `AST/ALT Ratio: ${ratio.toFixed(2)}`;
+
+      if (ratio >= 2.0) {
+        badge.className = "status-pill status-critical";
+        badge.textContent = "Ratio ≥ 2.0";
+        noteEl.textContent = "Strongly suggestive of alcoholic liver disease (especially with elevated GGT) or severe cirrhosis / acute muscle injury.";
+      } else if (ratio > 1.0) {
+        badge.className = "status-pill status-warning";
+        badge.textContent = "Ratio > 1.0";
+        noteEl.textContent = "May indicate cirrhosis, cholestatic injury, ischemic/congestive hepatopathy, or non-hepatic AST source (hemolysis/muscle).";
+      } else {
+        badge.className = "status-pill status-normal";
+        badge.textContent = "Ratio ≤ 1.0";
+        noteEl.textContent = "Typical pattern for acute viral hepatitis, NAFLD/MASLD, or drug-induced hepatocellular injury when transaminases are elevated.";
+      }
+    }
+
+    // 11. Mentzer Index (MCV / RBC)
+    function calculateMentzer() {
+      const mcv = parseFloat(document.getElementById('mentzerMCV').value);
+      const rbc = parseFloat(document.getElementById('mentzerRBC').value);
+      const resultBox = document.getElementById('mentzerResult');
+      const valEl = document.getElementById('mentzerVal');
+      const noteEl = document.getElementById('mentzerNote');
+      const badge = document.getElementById('mentzerBadge');
+
+      if (!mcv || !rbc || rbc <= 0) {
+        showToast("Enter valid MCV and RBC values.");
+        return;
+      }
+
+      const idx = mcv / rbc;
+      resultBox.style.display = "block";
+      valEl.textContent = `Mentzer Index: ${idx.toFixed(1)}`;
+
+      if (idx < 13) {
+        badge.className = "status-pill status-warning";
+        badge.textContent = "Favors Thalassemia Trait";
+        noteEl.textContent = "Index < 13 suggests β-thalassemia trait (confirm with Bio-Rad D-10 HPLC / Hb electrophoresis). Screening tool only.";
+      } else {
+        badge.className = "status-pill status-normal";
+        badge.textContent = "Favors Iron Deficiency";
+        noteEl.textContent = "Index ≥ 13 suggests iron deficiency anemia (correlate with serum ferritin, iron, TIBC, and PBS).";
+      }
+    }
+
+    // 12. Clinical Unit Converter
+    const CONV_FACTORS = {
+      glucose:       { label: 'Glucose',       conv: 'mg/dL', si: 'mmol/L', factor: 0.0555 },
+      creatinine:    { label: 'Creatinine',    conv: 'mg/dL', si: 'µmol/L', factor: 88.4 },
+      urea:          { label: 'Urea',          conv: 'mg/dL', si: 'mmol/L', factor: 0.1665 },
+      bun:           { label: 'BUN',           conv: 'mg/dL', si: 'mmol/L', factor: 0.357 },
+      bilirubin:     { label: 'Bilirubin',     conv: 'mg/dL', si: 'µmol/L', factor: 17.1 },
+      cholesterol:   { label: 'Cholesterol',   conv: 'mg/dL', si: 'mmol/L', factor: 0.0259 },
+      triglycerides: { label: 'Triglycerides', conv: 'mg/dL', si: 'mmol/L', factor: 0.0113 },
+      calcium:       { label: 'Calcium',       conv: 'mg/dL', si: 'mmol/L', factor: 0.2495 },
+      hemoglobin:    { label: 'Hemoglobin',    conv: 'g/dL',  si: 'g/L',    factor: 10.0 }
+    };
+
+    function updateConvLabels() {
+      const a = CONV_FACTORS[document.getElementById('convAnalyte').value];
+      const dir = document.getElementById('convDir').value;
+      document.getElementById('convValueLabel').textContent = `Value (${dir === 'toSI' ? a.conv : a.si})`;
+      if (document.getElementById('convValue').value) convertUnit();
+    }
+
+    function convertUnit() {
+      const a = CONV_FACTORS[document.getElementById('convAnalyte').value];
+      const dir = document.getElementById('convDir').value;
+      const val = parseFloat(document.getElementById('convValue').value);
+      const box = document.getElementById('convResult');
+
+      document.getElementById('convValueLabel').textContent = `Value (${dir === 'toSI' ? a.conv : a.si})`;
+      if (isNaN(val)) return;
+
+      const out = dir === 'toSI' ? val * a.factor : val / a.factor;
+      const fromU = dir === 'toSI' ? a.conv : a.si;
+      const toU = dir === 'toSI' ? a.si : a.conv;
+
+      document.getElementById('convVal').textContent = `${out.toFixed(2)} ${toU}`;
+      document.getElementById('convNote').textContent = `${a.label}: ${val} ${fromU} = ${out.toFixed(2)} ${toU} (factor ×${a.factor})`;
+      box.style.display = "block";
+    }
+
+    // 13. Dilution Calculator (C1V1 = C2V2)
+    function calculateDilution() {
+      const c1 = parseFloat(document.getElementById('dilC1').value);
+      const c2 = parseFloat(document.getElementById('dilC2').value);
+      const v2 = parseFloat(document.getElementById('dilV2').value);
+      const unit = document.getElementById('dilUnit').value;
+      const box = document.getElementById('dilResult');
+      const badge = document.getElementById('dilBadge');
+
+      if (!c1 || !c2 || !v2 || c1 <= 0 || c2 <= 0 || v2 <= 0) {
+        showToast("Enter positive values for C₁, C₂, and V₂.");
+        return;
+      }
+
+      box.style.display = "block";
+      if (c2 > c1) {
+        document.getElementById('dilVal').textContent = "Invalid Target";
+        document.getElementById('dilNote').textContent = "Target concentration (C₂) cannot exceed stock concentration (C₁).";
+        badge.className = "status-pill status-critical";
+        badge.textContent = "Check Inputs";
+        return;
+      }
+
+      const v1 = (c2 * v2) / c1;
+      const diluent = v2 - v1;
+      const factor = c1 / c2;
+
+      document.getElementById('dilVal').textContent = `${v1.toFixed(2)} ${unit} stock + ${diluent.toFixed(2)} ${unit} diluent`;
+      document.getElementById('dilNote').textContent = `Dilution factor: 1:${factor.toFixed(2)} (${factor.toFixed(2)}×). Mix well before assay run.`;
+      badge.className = "status-pill status-normal";
+      badge.textContent = `Final Vol: ${v2} ${unit}`;
+    }
+
+    // Search wiring
+    const calcSearch = document.getElementById('calcSearch');
+    const calcSearchWrap = document.getElementById('calcSearchWrap');
+    calcSearch.addEventListener('input', () => {
+      calcSearchWrap.classList.toggle('has-value', calcSearch.value.length > 0);
+      filterCalculators();
+    });
+    document.getElementById('clearCalcSearch').addEventListener('click', () => {
+      calcSearch.value = '';
+      calcSearchWrap.classList.remove('has-value');
+      calcSearch.focus();
+      filterCalculators();
+    });
   </script>
 
   <!-- FIREBASE AUTH ROUTE GUARD -->

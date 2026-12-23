@@ -598,8 +598,20 @@ footer {
 /* Portal Directory */
 .portal-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 1.15rem;
+}
+
+@media (max-width: 900px) {
+  .portal-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 560px) {
+  .portal-grid {
+    grid-template-columns: 1fr;
+  }
 }
 
 .portal-tile {
@@ -748,8 +760,20 @@ footer {
 /* Analyzer Pills (Home) */
 .analyzer-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 1rem;
+}
+
+@media (max-width: 900px) {
+  .analyzer-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 560px) {
+  .analyzer-grid {
+    grid-template-columns: 1fr;
+  }
 }
 
 .analyzer-pill {
@@ -2706,5 +2730,46 @@ details.sop-accordion[open] summary::after {
 @media (max-width: 768px) {
   .utility-grid {
     grid-template-columns: 1fr;
+  }
+}
+
+/* Dashboard Result Copy Row & Minor Polish */
+.result-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-top: 0.5rem;
+}
+
+.result-footer .status-pill {
+  margin-top: 0;
+}
+
+.btn-copy-result {
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid var(--card-border);
+  color: var(--text-muted);
+  padding: 0.22rem 0.6rem;
+  border-radius: 6px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  transition: background-color var(--transition-fast), color var(--transition-fast), border-color var(--transition-fast);
+}
+
+.btn-copy-result:hover {
+  background: rgba(0, 242, 254, 0.12);
+  border-color: var(--card-border-hover);
+  color: var(--accent-cyan);
+}
+
+@media print {
+  .btn-copy-result {
+    display: none !important;
   }
 }
