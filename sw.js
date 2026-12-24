@@ -1,35 +1,16 @@
-const CACHE_NAME = 'mdpl-lab-workspace-v1';
-const CORE_ASSETS = [
-  './',
-  './index.html',
+const CACHE_NAME = 'mdpl-lab-workspace-v2';
+const STATIC_ASSETS = [
   './style.css',
   './app.js',
   './firebase-config.js',
   './manifest.json',
-  './assets/avatar.png',
-  './dashboard.html',
-  './qc-matrix.html',
-  './analyzers.html',
-  './safety-sop.html',
-  './critical-alerts.html',
-  './credentials.html',
-  './reagent-inventory.html',
-  './temp-log.html',
-  './eqas-capa.html',
-  './tat-monitor.html',
-  './shift-handover.html',
-  './reference-ranges.html',
-  './sample-rejection.html',
-  './microscopy-bench.html',
-  './patient-prep.html',
-  './forms.html',
-  './settings.html'
+  './assets/avatar.png'
 ];
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
     caches.open(CACHE_NAME)
-      .then((cache) => cache.addAll(CORE_ASSETS))
+      .then((cache) => cache.addAll(STATIC_ASSETS))
       .then(() => self.skipWaiting())
       .catch(() => self.skipWaiting())
   );
@@ -48,18 +29,31 @@ self.addEventListener('fetch', (event) => {
   if (req.method !== 'GET') return;
 
   const url = new URL(req.url);
-  // Skip Firebase Auth/API and Vercel Speed Insights live requests
-  if (url.pathname.startsWith('/_vercel/') || url.hostname.includes('googleapis.com') && url.pathname.includes('identitytoolkit')) {
+  if (url.origin !== location.origin) return;
+  if (url.pathname.startsWith('/_vercel/')) return;
+
+  // Never serve cached redirected responses for page navigations (avoids Chrome ERR_FAILED with cleanUrls).
+  if (req.mode === 'navigate') {
+    event.respondWith(
+      fetch(req)
+        .then((res) => {
+          if (res && res.status === 200 && !res.redirected) {
+            const copy = res.clone();
+            caches.open(CACHE_NAME).then((cache) => cache.put(req, copy));
+          }
+          return res;
+        })
+        .catch(() => caches.match(req).then((cached) => cached || caches.match('./')))
+    );
     return;
   }
-  if (url.origin !== location.origin) return;
 
-  // Stale-while-revalidate for same-origin pages & assets
+  // Static same-origin assets: stale-while-revalidate (skip redirects)
   event.respondWith(
     caches.match(req).then((cached) => {
       const network = fetch(req)
         .then((res) => {
-          if (res && res.status === 200) {
+          if (res && res.status === 200 && !res.redirected) {
             const copy = res.clone();
             caches.open(CACHE_NAME).then((cache) => cache.put(req, copy));
           }
