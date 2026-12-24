@@ -2,12 +2,13 @@
 
 A static, zero-build clinical laboratory workspace and professional portfolio built with vanilla HTML, CSS, JavaScript, Chart.js, and Firebase Authentication. Designed for daily diagnostic laboratory operations, NABL/ISO 15189 reference workflows, bench-side checklists, and patient preparation handouts.
 
-## Pages (18 Modules)
+## Pages (19 Modules)
 
 ### Core Clinical Workspace
 | Page | Access | Features |
 | :--- | :--- | :--- |
 | `index.html` | Public | Portfolio, Live Lab Readiness Snapshot, module directory, login modal, local avatar |
+| `admin.html` | Admin (Firebase) | Local traffic chart & activity log, quick-add hub for 6 registers, KPI overview, backup, Vercel Analytics link |
 | `dashboard.html` | Auth | 13 calculators & lab math tools (PT/INR, BUN/Cr, ABG pH, eGFR 2021, Lipids, Osmolality, Corrected Ca, RBC Indices, Anion Gap, De Ritis, Mentzer, Unit Converter, C₁V₁ = C₂V₂ Dilution) |
 | `qc-matrix.html` | Auth | Levey-Jennings chart, 6 Westgard rules, Sigma metric, Bias%, CV%, TEa%, 6 analyzer profiles, CSV export |
 | `analyzers.html` | Public | 6 platforms (BS240E, CL900i, Bio-Rad D-10, Bensphera H33s, EM200, H360/Maglumi 800) with interactive daily SOP checklists & troubleshooting accordions |

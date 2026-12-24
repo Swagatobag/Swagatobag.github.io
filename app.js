@@ -86,6 +86,7 @@
     { title: 'Patient Prep (EN / বাংলা / हिन्दी)', sub: 'Fasting, OGTT, 24-hr urine, MSU, sputum & stool with QR codes', href: 'patient-prep.html', icon: 'fa-person-circle-check', cat: 'Open' },
     { title: 'Printable Blank A4 Forms', sub: 'Maintenance, panic call, temp chart, spill, PEP & rejection forms', href: 'forms.html', icon: 'fa-print', cat: 'Open' },
     { title: 'Settings, Branding & Backup', sub: 'Lab name/header branding, JSON backup/restore & theme', href: 'settings.html', icon: 'fa-gear', cat: 'Open' },
+    { title: 'Admin Control Panel', sub: 'Traffic monitor, quick-add hub, lab data overview & security', href: 'admin.html', icon: 'fa-user-shield', cat: 'Admin' },
     // Deep jump shortcuts
     { title: '1% NaOCl Bleach Dilution Calculator', sub: 'Safety SOP bench utility (C1V1 = C2V2)', href: 'safety-sop.html#bleachResult', icon: 'fa-flask', cat: 'Shortcut' },
     { title: 'CLSI Standard Order of Draw', sub: '6-tube draw sequence & inversions', href: 'safety-sop.html', icon: 'fa-vial-circle-check', cat: 'Shortcut' },
@@ -295,9 +296,29 @@
     }
   });
 
+  function recordPageView() {
+    const KEY = 'mdpl_analytics_v1';
+    try {
+      const page = (location.pathname.split('/').pop() || 'index.html').toLowerCase();
+      const today = new Date().toISOString().slice(0, 10);
+      const raw = localStorage.getItem(KEY);
+      const data = raw ? JSON.parse(raw) : { totalViews: 0, byPage: {}, byDate: {}, recent: [] };
+      data.totalViews = (data.totalViews || 0) + 1;
+      data.byPage = data.byPage || {};
+      data.byDate = data.byDate || {};
+      data.recent = Array.isArray(data.recent) ? data.recent : [];
+      data.byPage[page] = (data.byPage[page] || 0) + 1;
+      data.byDate[today] = (data.byDate[today] || 0) + 1;
+      data.recent.unshift({ page, ts: new Date().toISOString() });
+      if (data.recent.length > 40) data.recent.length = 40;
+      localStorage.setItem(KEY, JSON.stringify(data));
+    } catch (e) { /* storage unavailable */ }
+  }
+
   document.addEventListener('DOMContentLoaded', () => {
     injectHeaderControls();
     applyLabBranding();
+    recordPageView();
     registerServiceWorker();
   });
 

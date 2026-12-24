@@ -1,0 +1,556 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Firebase-authenticated Admin Control Panel for monitoring local traffic, viewing lab KPIs across all modules, quick-adding records, backups, and security checks." />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="Admin Control Panel | Swagato Bag" />
+  <meta property="og:description" content="Secure Firebase-authenticated admin panel for traffic analytics, lab operations oversight, and quick data entry." />
+  <meta name="theme-color" content="#070b14" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23070b14'/%3E%3Cpath d='M12 6h8v2h-1v6.2l5.4 9.1A2 2 0 0 1 22.7 26H9.3a2 2 0 0 1-1.7-2.7L13 14.2V8h-1V6zm3 2v6.8L10.8 22h10.4L17 14.8V8h-2z' fill='%2300f2fe'/%3E%3C/svg%3E" />
+  <title>Admin Control Panel | Swagato Bag</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+  <link rel="stylesheet" href="style.css">
+  <script src="app.js"></script>
+</head>
+<body class="page-admin">
+
+  <!-- Route Guard / Loading Spinner -->
+  <div id="authCheckOverlay">
+    <div class="spinner"></div>
+    <p style="color: var(--text-muted); font-size: 0.9rem;">Checking admin authentication...</p>
+  </div>
+
+  <!-- Firebase Admin Login Gate (shown when logged out or non-admin) -->
+  <div id="adminLoginGate" style="display:none; min-height:100vh; align-items:center; justify-content:center; padding:1.5rem;">
+    <div class="auth-box" style="transform:none;">
+      <div class="auth-header">
+        <div class="auth-icon-badge"><i class="fa-solid fa-user-shield"></i></div>
+        <h1 style="font-family:var(--font-display); font-size:1.55rem; margin-bottom:0.3rem;">Admin Control Panel</h1>
+        <p style="color:var(--text-muted); font-size:0.86rem;">Sign in with your authorized Firebase admin account (no passwords are stored in client code).</p>
+      </div>
+
+      <div id="adminAuthAlert" class="auth-alert"></div>
+
+      <div id="nonAdminNotice" style="display:none; text-align:center;">
+        <p style="font-size:0.88rem; color:var(--text-secondary); margin-bottom:1rem;">
+          Signed in as <strong id="nonAdminEmail"></strong>, which is not in the admin allowlist.
+        </p>
+        <button type="button" id="nonAdminLogoutBtn" class="signout-btn">Sign Out &amp; Switch Account</button>
+        <a href="index.html" class="btn-secondary" style="width:100%; margin-top:0.65rem;">Back to Home</a>
+      </div>
+
+      <form id="adminLoginForm">
+        <div class="input-field">
+          <input type="email" id="adminEmail" required placeholder="swagatobag@gmail.com" autocomplete="username" />
+          <i class="fa-solid fa-envelope field-icon"></i>
+        </div>
+        <div class="input-field">
+          <input type="password" id="adminPassword" required placeholder="Firebase account password" autocomplete="current-password" />
+          <i class="fa-solid fa-lock field-icon"></i>
+        </div>
+        <button type="submit" class="submit-btn"><i class="fa-solid fa-right-to-bracket"></i> Sign In to Admin Panel</button>
+        <a href="index.html" class="btn-secondary" style="width:100%; margin-top:0.75rem;"><i class="fa-solid fa-arrow-left"></i> Back to Home</a>
+      </form>
+    </div>
+  </div>
+
+  <!-- Authenticated Admin Workspace -->
+  <div id="adminApp" style="display:none; flex-direction:column; min-height:100vh;">
+    <header>
+      <div class="brand">
+        <i class="fa-solid fa-user-shield"></i>
+        <span>Admin Control Panel</span>
+      </div>
+      <div class="nav-actions">
+        <span class="user-tag" id="adminUserTag"><i class="fa-solid fa-circle-check"></i> <span id="adminUserEmail">Admin</span></span>
+        <a href="settings.html" class="nav-btn"><i class="fa-solid fa-sliders"></i> Settings</a>
+        <a href="index.html" class="nav-btn"><i class="fa-solid fa-house"></i> Home</a>
+        <button id="logoutBtn" class="nav-btn btn-logout" title="Sign Out"><i class="fa-solid fa-power-off"></i></button>
+      </div>
+    </header>
+
+    <main class="container">
+      <div class="hero-banner">
+        <div>
+          <h1>Lab Operations &amp; Traffic Command Center</h1>
+          <p>Monitor page activity, oversee live NABL readiness metrics, quick-add entries to any register, export complete JSON backups, and launch Vercel Analytics.</p>
+        </div>
+        <div class="toolbar-actions">
+          <button type="button" class="btn-secondary" onclick="refreshDashboard()"><i class="fa-solid fa-rotate"></i> Refresh</button>
+          <button type="button" class="action-btn" style="width:auto;" onclick="exportFullBackup()"><i class="fa-solid fa-download"></i> Backup JSON</button>
+        </div>
+      </div>
+
+      <!-- KPI Overview Strip -->
+      <div class="kpi-strip">
+        <div class="kpi-tile">
+          <span class="kpi-label">Local Page Views</span>
+          <span class="kpi-val" id="admViewsTotal">0</span>
+          <span class="kpi-sub" id="admViewsToday">0 today (this browser)</span>
+        </div>
+        <div class="kpi-tile">
+          <span class="kpi-label">Maintenance SOP</span>
+          <span class="kpi-val" id="admMaint">0 / 24</span>
+          <span class="kpi-sub">Checks completed today</span>
+        </div>
+        <div class="kpi-tile">
+          <span class="kpi-label">Reagent Alerts</span>
+          <span class="kpi-val" id="admReagents">0</span>
+          <span class="kpi-sub">Expiring / expired / low</span>
+        </div>
+        <div class="kpi-tile">
+          <span class="kpi-label">Temp Excursions</span>
+          <span class="kpi-val" id="admTemp">0</span>
+          <span class="kpi-sub">Out-of-range readings</span>
+        </div>
+        <div class="kpi-tile">
+          <span class="kpi-label">Open CAPAs</span>
+          <span class="kpi-val" id="admCapa">0</span>
+          <span class="kpi-sub">Pending closure</span>
+        </div>
+        <div class="kpi-tile">
+          <span class="kpi-label">TAT SLA Met</span>
+          <span class="kpi-val" id="admTat">—</span>
+          <span class="kpi-sub">Turnaround compliance</span>
+        </div>
+      </div>
+
+      <!-- Traffic Analytics Row -->
+      <div class="utility-grid">
+        <div class="chart-card" style="display:flex; flex-direction:column; gap:0.75rem;">
+          <div class="toolbar-row">
+            <h2 style="font-family:var(--font-display); font-size:1.2rem;"><i class="fa-solid fa-chart-column" style="color:var(--accent-cyan);"></i> Top Visited Pages (Local)</h2>
+            <button type="button" class="btn-secondary btn-danger-ghost" onclick="resetTraffic()"><i class="fa-solid fa-trash"></i> Reset</button>
+          </div>
+          <div class="chart-wrapper" style="height:260px;">
+            <canvas id="trafficChart"></canvas>
+          </div>
+        </div>
+
+        <div class="utility-card">
+          <h3><i class="fa-solid fa-globe"></i> Global Traffic &amp; Real Visitor Analytics</h3>
+          <p class="helper">Static sites only store local per-browser views above. For <strong>all real visitors worldwide</strong> (country, device, top pages, speed), open your connected Vercel Dashboard:</p>
+          <div class="toolbar-actions">
+            <a href="https://vercel.com/dashboard" target="_blank" rel="noopener noreferrer" class="action-btn" style="width:auto; display:inline-flex; align-items:center; gap:0.45rem;">
+              <i class="fa-solid fa-arrow-up-right-from-square"></i> Open Vercel Analytics / Speed Insights
+            </a>
+          </div>
+          <div style="border-top:1px solid var(--card-border); padding-top:0.85rem; margin-top:0.25rem;">
+            <h4 style="font-family:var(--font-display); font-size:0.95rem; margin-bottom:0.5rem;"><i class="fa-solid fa-clock-rotate-left" style="color:var(--accent-cyan);"></i> Recent Activity (This Browser)</h4>
+            <div id="recentActivity" style="max-height:145px; overflow-y:auto; font-size:0.82rem; color:var(--text-secondary); display:flex; flex-direction:column; gap:0.35rem;"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Quick-Add Hub (Add records directly from Admin) -->
+      <section>
+        <div class="qc-panel">
+          <div class="panel-header">
+            <h2><i class="fa-solid fa-bolt"></i> Quick Add Entry (Writes Straight to Lab Registers)</h2>
+            <div class="category-pills">
+              <button type="button" class="cat-btn active" onclick="switchQuickTab('reagent', this)">Reagent Lot</button>
+              <button type="button" class="cat-btn" onclick="switchQuickTab('temp', this)">Temp Reading</button>
+              <button type="button" class="cat-btn" onclick="switchQuickTab('capa', this)">CAPA Issue</button>
+              <button type="button" class="cat-btn" onclick="switchQuickTab('tat', this)">TAT Sample</button>
+              <button type="button" class="cat-btn" onclick="switchQuickTab('panic', this)">Panic Call</button>
+              <button type="button" class="cat-btn" onclick="switchQuickTab('reject', this)">Rejection</button>
+            </div>
+          </div>
+
+          <!-- Quick Reagent -->
+          <div id="qt_reagent" class="form-grid">
+            <div class="form-group"><label>Reagent Name</label><input id="qa_r_name" placeholder="e.g. ALT Kit" /></div>
+            <div class="form-group"><label>Analyzer</label><select id="qa_r_an"><option>Mindray BS240E</option><option>Mindray CL900i</option><option>Bio-Rad D-10</option><option>Bensphera H33s</option><option>Erba EM200</option><option>Erba H360 / Maglumi 800</option></select></div>
+            <div class="form-group"><label>Lot #</label><input id="qa_r_lot" placeholder="LOT-001" /></div>
+            <div class="form-group"><label>Qty</label><input type="number" id="qa_r_qty" value="2" min="0" /></div>
+            <div class="form-group"><label>Expiry</label><input type="date" id="qa_r_exp" /></div>
+            <div class="form-group"><button type="button" class="action-btn" onclick="qaAddReagent()"><i class="fa-solid fa-plus"></i> Add Lot</button></div>
+          </div>
+
+          <!-- Quick Temp -->
+          <div id="qt_temp" class="form-grid" style="display:none;">
+            <div class="form-group"><label>Unit</label><select id="qa_t_unit"><option value="fridge">Reagent Fridge (2–8°C)</option><option value="freezer">Freezer (-25 to -15°C)</option><option value="incubator">Incubator (36–38°C)</option><option value="room">Room Temp (15–25°C)</option><option value="humidity">Humidity (30–65% RH)</option></select></div>
+            <div class="form-group"><label>Date</label><input type="date" id="qa_t_date" /></div>
+            <div class="form-group"><label>Session</label><select id="qa_t_shift"><option>Morning</option><option>Evening</option></select></div>
+            <div class="form-group"><label>Reading</label><input type="number" step="0.1" id="qa_t_val" placeholder="e.g. 4.3" /></div>
+            <div class="form-group"><label>Note</label><input id="qa_t_note" placeholder="Optional" /></div>
+            <div class="form-group"><button type="button" class="action-btn" onclick="qaAddTemp()"><i class="fa-solid fa-plus"></i> Log Reading</button></div>
+          </div>
+
+          <!-- Quick CAPA -->
+          <div id="qt_capa" class="form-grid" style="display:none;">
+            <div class="form-group"><label>Source</label><select id="qa_c_src"><option>Pre-Analytical</option><option>Analytical / IQC</option><option>EQAS Outlier</option><option>Equipment / Cold-Chain</option><option>Biosafety / BMW</option></select></div>
+            <div class="form-group"><label>Issue Summary</label><input id="qa_c_issue" placeholder="Non-conformance" /></div>
+            <div class="form-group"><label>Root Cause</label><input id="qa_c_root" placeholder="Root cause" /></div>
+            <div class="form-group"><label>CAPA Action</label><input id="qa_c_act" placeholder="Corrective action" /></div>
+            <div class="form-group"><label>Due Date</label><input type="date" id="qa_c_due" /></div>
+            <div class="form-group"><button type="button" class="action-btn" onclick="qaAddCapa()"><i class="fa-solid fa-plus"></i> Add CAPA</button></div>
+          </div>
+
+          <!-- Quick TAT -->
+          <div id="qt_tat" class="form-grid" style="display:none;">
+            <div class="form-group"><label>Sample ID</label><input id="qa_tat_id" placeholder="MDPL-5201" /></div>
+            <div class="form-group"><label>Category</label><select id="qa_tat_cat"><option value="STAT|45">STAT (≤45m)</option><option value="Routine|240">Routine (≤240m)</option><option value="CLIA|180">CLIA (≤180m)</option><option value="HPLC|120">HPLC (≤120m)</option></select></div>
+            <div class="form-group"><label>Test</label><input id="qa_tat_test" placeholder="e.g. K⁺" /></div>
+            <div class="form-group"><label>Receipt</label><input type="time" id="qa_tat_s" value="09:00" /></div>
+            <div class="form-group"><label>Verified</label><input type="time" id="qa_tat_e" value="09:32" /></div>
+            <div class="form-group"><button type="button" class="action-btn" onclick="qaAddTat()"><i class="fa-solid fa-plus"></i> Log TAT</button></div>
+          </div>
+
+          <!-- Quick Panic Call -->
+          <div id="qt_panic" class="form-grid" style="display:none;">
+            <div class="form-group"><label>Sample ID</label><input id="qa_p_id" placeholder="MDPL-4088" /></div>
+            <div class="form-group"><label>Test &amp; Value</label><input id="qa_p_val" placeholder="K⁺ 6.4 mEq/L" /></div>
+            <div class="form-group"><label>Notified Doctor</label><input id="qa_p_doc" placeholder="Dr. Name / Ward" /></div>
+            <div class="form-group"><label class="check-item" style="margin-top:1.5rem;"><input type="checkbox" id="qa_p_rb" checked /><span>Read-back confirmed</span></label></div>
+            <div class="form-group"><button type="button" class="action-btn" onclick="qaAddPanic()"><i class="fa-solid fa-plus"></i> Log Call</button></div>
+          </div>
+
+          <!-- Quick Rejection -->
+          <div id="qt_reject" class="form-grid" style="display:none;">
+            <div class="form-group"><label>Sample ID</label><input id="qa_rj_id" placeholder="MDPL-4190" /></div>
+            <div class="form-group"><label>Test</label><input id="qa_rj_test" placeholder="PT/INR" /></div>
+            <div class="form-group"><label>Ward</label><input id="qa_rj_ward" placeholder="OPD / Ward" /></div>
+            <div class="form-group"><label>Reason</label><select id="qa_rj_code"><option>R-01 Unlabeled / Mislabelled</option><option>R-02 Clotted Sample</option><option>R-03 QNS / Underfilled Citrate</option><option>R-04 Gross Hemolysis</option><option>R-05 Wrong Tube</option><option>R-06 Delayed Transport</option><option>R-07 Leaking Container</option></select></div>
+            <div class="form-group"><button type="button" class="action-btn" onclick="qaAddReject()"><i class="fa-solid fa-plus"></i> Log Rejection</button></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- All Stored Data Summary -->
+      <div class="table-card">
+        <div class="toolbar-row" style="margin-bottom:1rem;">
+          <h3 style="font-family:var(--font-display); font-size:1.15rem;"><i class="fa-solid fa-database" style="color:var(--accent-cyan);"></i> All Module Stores &amp; Quick Links</h3>
+          <a href="settings.html" class="btn-secondary"><i class="fa-solid fa-gear"></i> Full Settings &amp; Restore</a>
+        </div>
+        <table>
+          <thead>
+            <tr>
+              <th>Module</th>
+              <th>Records</th>
+              <th>Storage Key</th>
+              <th>Open</th>
+            </tr>
+          </thead>
+          <tbody id="storesBody"></tbody>
+        </table>
+      </div>
+
+      <!-- Security Checklist -->
+      <div class="utility-card">
+        <h3><i class="fa-solid fa-shield-halved"></i> Admin Security Checklist</h3>
+        <ul class="spec-list">
+          <li><i class="fa-solid fa-check"></i> <span><strong>No hardcoded passwords:</strong> Admin login is authenticated by Firebase Auth and allowlisted by email (<code>swagatobag@gmail.com</code>).</span></li>
+          <li><i class="fa-solid fa-check"></i> <span><strong>Disable open sign-up:</strong> In Firebase Console → Authentication → Settings → User actions, turn off <em>Enable create (sign-up)</em> so only accounts you add can enter.</span></li>
+          <li><i class="fa-solid fa-check"></i> <span><strong>Restrict API key:</strong> In Google Cloud Console → Credentials, add HTTP referrer restrictions for your Vercel domain.</span></li>
+          <li><i class="fa-solid fa-check"></i> <span><strong>Rotate password if shared:</strong> Change your Firebase admin password in Firebase Console → Authentication → Users if it was ever typed into chat or notes.</span></li>
+        </ul>
+      </div>
+    </main>
+
+    <footer>
+      &copy; Swagato Bag. Laboratory Incharge &amp; Medical Technologist. Admin Control Panel.
+    </footer>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    let trafficChart = null;
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      setTimeout(() => t.classList.remove('show'), 2500);
+    }
+
+    function safeJSON(k, fallback) {
+      try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : fallback; } catch (e) { return fallback; }
+    }
+
+    function switchQuickTab(id, btn) {
+      document.querySelectorAll('[id^="qt_"]').forEach(el => el.style.display = 'none');
+      document.getElementById('qt_' + id).style.display = '';
+      btn.parentElement.querySelectorAll('.cat-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+    }
+
+    function initTrafficChart() {
+      const ctx = document.getElementById('trafficChart').getContext('2d');
+      trafficChart = new Chart(ctx, {
+        type: 'bar',
+        data: { labels: [], datasets: [{ label: 'Views', data: [], backgroundColor: 'rgba(0, 242, 254, 0.75)', borderRadius: 6 }] },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          scales: {
+            y: { beginAtZero: true, ticks: { precision: 0, color: '#94a3b8' }, grid: { color: 'rgba(255,255,255,0.06)' } },
+            x: { ticks: { color: '#94a3b8' }, grid: { display: false } }
+          },
+          plugins: { legend: { display: false } }
+        }
+      });
+    }
+
+    window.refreshDashboard = function () {
+      const analytics = safeJSON('mdpl_analytics_v1', { totalViews: 0, byPage: {}, byDate: {}, recent: [] });
+      const todayKey = new Date().toISOString().slice(0, 10);
+      document.getElementById('admViewsTotal').textContent = analytics.totalViews || 0;
+      document.getElementById('admViewsToday').textContent = `${(analytics.byDate && analytics.byDate[todayKey]) || 0} today (this browser)`;
+
+      const entries = Object.entries(analytics.byPage || {}).sort((a, b) => b[1] - a[1]).slice(0, 8);
+      if (trafficChart) {
+        trafficChart.data.labels = entries.map(([p]) => p.replace('.html', ''));
+        trafficChart.data.datasets[0].data = entries.map(([, c]) => c);
+        trafficChart.update();
+      }
+
+      const rec = document.getElementById('recentActivity');
+      rec.innerHTML = '';
+      const recentList = (analytics.recent || []).slice(0, 15);
+      if (!recentList.length) {
+        rec.innerHTML = '<span style="color:var(--text-muted);">No local activity recorded yet.</span>';
+      } else {
+        recentList.forEach(item => {
+          const d = new Date(item.ts);
+          const time = d.toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false });
+          const row = document.createElement('div');
+          row.style.cssText = 'display:flex; justify-content:space-between; border-bottom:1px solid var(--card-border); padding-bottom:0.25rem;';
+          row.innerHTML = `<span><strong>${item.page}</strong></span><span style="color:var(--text-muted);">${time}</span>`;
+          rec.appendChild(row);
+        });
+      }
+
+      // Live KPIs
+      const maint = safeJSON(`mdpl_maint_${todayKey}`, {});
+      document.getElementById('admMaint').textContent = `${Object.keys(maint).length} / 24`;
+
+      const inv = safeJSON('mdpl_reagent_inventory_v1', []);
+      const today = new Date(); today.setHours(0, 0, 0, 0);
+      const rAlerts = inv.filter(it => Math.ceil((new Date(it.expiry + 'T00:00:00') - today) / 86400000) <= 30 || it.qty <= it.min).length;
+      document.getElementById('admReagents').textContent = rAlerts;
+
+      const limits = { fridge: [2, 8], freezer: [-25, -15], incubator: [36, 38], room: [15, 25], humidity: [30, 65] };
+      let excursions = 0;
+      Object.entries(limits).forEach(([u, [mn, mx]]) => {
+        safeJSON(`mdpl_templog_v1_${u}`, []).forEach(l => { if (l.val < mn || l.val > mx) excursions++; });
+      });
+      document.getElementById('admTemp').textContent = excursions;
+
+      const capas = safeJSON('mdpl_capa_v1', []);
+      document.getElementById('admCapa').textContent = capas.filter(c => !c.closed).length;
+
+      const tats = safeJSON('mdpl_tat_v1', []);
+      document.getElementById('admTat').textContent = tats.length ? `${Math.round((tats.filter(t => t.mins <= t.target).length / tats.length) * 100)}%` : '—';
+
+      const stores = [
+        ['Reagent & Lot Inventory', inv.length, 'mdpl_reagent_inventory_v1', 'reagent-inventory.html'],
+        ['EQAS / Proficiency Testing', safeJSON('mdpl_eqas_v1', []).length, 'mdpl_eqas_v1', 'eqas-capa.html'],
+        ['CAPA Register', capas.length, 'mdpl_capa_v1', 'eqas-capa.html'],
+        ['TAT Monitor', tats.length, 'mdpl_tat_v1', 'tat-monitor.html'],
+        ['Critical Panic Call Log', safeJSON('mdpl_critical_call_log_v1', []).length, 'mdpl_critical_call_log_v1', 'critical-alerts.html'],
+        ['Specimen Rejections', safeJSON('mdpl_rejection_log_v1', []).length, 'mdpl_rejection_log_v1', 'sample-rejection.html'],
+        ['Shift Handover History', safeJSON('mdpl_handover_history_v1', []).length, 'mdpl_handover_history_v1', 'shift-handover.html'],
+        ['Today Maintenance SOP', Object.keys(maint).length, `mdpl_maint_${todayKey}`, 'analyzers.html']
+      ];
+      const sb = document.getElementById('storesBody');
+      sb.innerHTML = stores.map(([m, n, k, href]) => `
+        <tr>
+          <td><strong>${m}</strong></td>
+          <td>${n}</td>
+          <td><code>${k}</code></td>
+          <td><a href="${href}" class="btn-secondary" style="padding:0.25rem 0.65rem; font-size:0.76rem;">Open</a></td>
+        </tr>
+      `).join('');
+    };
+
+    window.resetTraffic = function () {
+      if (!confirm('Reset local page-view traffic counters for this browser?')) return;
+      localStorage.removeItem('mdpl_analytics_v1');
+      refreshDashboard();
+      showToast('Local traffic counters reset.');
+    };
+
+    window.exportFullBackup = function () {
+      const payload = { app: 'SwagatoBag-LabWorkspace', exportedAt: new Date().toISOString(), data: {} };
+      for (let i = 0; i < localStorage.length; i++) {
+        const k = localStorage.key(i);
+        if (k && k.startsWith('mdpl_')) payload.data[k] = localStorage.getItem(k);
+      }
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `Admin_Backup_${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('Full JSON backup downloaded!');
+    };
+
+    // Quick-Add handlers
+    window.qaAddReagent = function () {
+      const name = document.getElementById('qa_r_name').value.trim();
+      const lot = document.getElementById('qa_r_lot').value.trim();
+      const expiry = document.getElementById('qa_r_exp').value;
+      const qty = parseInt(document.getElementById('qa_r_qty').value, 10);
+      if (!name || !lot || !expiry) return showToast('Enter reagent name, lot, and expiry.');
+      const list = safeJSON('mdpl_reagent_inventory_v1', []);
+      list.unshift({ name, analyzer: document.getElementById('qa_r_an').value, lot, temp: '2–8°C', qty: isNaN(qty) ? 1 : qty, min: 1, expiry, openStab: '' });
+      localStorage.setItem('mdpl_reagent_inventory_v1', JSON.stringify(list));
+      document.getElementById('qa_r_name').value = ''; document.getElementById('qa_r_lot').value = '';
+      refreshDashboard(); showToast('Reagent lot added!');
+    };
+
+    window.qaAddTemp = function () {
+      const unit = document.getElementById('qa_t_unit').value;
+      const date = document.getElementById('qa_t_date').value;
+      const val = parseFloat(document.getElementById('qa_t_val').value);
+      if (!date || isNaN(val)) return showToast('Enter date and reading.');
+      const list = safeJSON(`mdpl_templog_v1_${unit}`, []);
+      list.push({ date, shift: document.getElementById('qa_t_shift').value, val, by: (window.MDPL.getLabSettings().defaultStaff || 'SB'), note: document.getElementById('qa_t_note').value.trim() });
+      localStorage.setItem(`mdpl_templog_v1_${unit}`, JSON.stringify(list));
+      document.getElementById('qa_t_val').value = ''; document.getElementById('qa_t_note').value = '';
+      refreshDashboard(); showToast('Temperature reading logged!');
+    };
+
+    window.qaAddCapa = function () {
+      const issue = document.getElementById('qa_c_issue').value.trim();
+      const action = document.getElementById('qa_c_act').value.trim();
+      if (!issue || !action) return showToast('Enter issue and CAPA action.');
+      const list = safeJSON('mdpl_capa_v1', []);
+      list.unshift({ date: new Date().toISOString().slice(0, 10), source: document.getElementById('qa_c_src').value, issue, root: document.getElementById('qa_c_root').value.trim() || 'Under review', action, due: document.getElementById('qa_c_due').value, closed: false });
+      localStorage.setItem('mdpl_capa_v1', JSON.stringify(list));
+      document.getElementById('qa_c_issue').value = ''; document.getElementById('qa_c_root').value = ''; document.getElementById('qa_c_act').value = '';
+      refreshDashboard(); showToast('CAPA item added!');
+    };
+
+    window.qaAddTat = function () {
+      const id = document.getElementById('qa_tat_id').value.trim();
+      const test = document.getElementById('qa_tat_test').value.trim();
+      const [cat, tStr] = document.getElementById('qa_tat_cat').value.split('|');
+      const s = document.getElementById('qa_tat_s').value, e = document.getElementById('qa_tat_e').value;
+      if (!id || !test || !s || !e) return showToast('Fill Sample ID, test, and times.');
+      const [sh, sm] = s.split(':').map(Number), [eh, em] = e.split(':').map(Number);
+      let mins = (eh * 60 + em) - (sh * 60 + sm); if (mins < 0) mins += 1440;
+      const list = safeJSON('mdpl_tat_v1', []);
+      list.unshift({ id, cat, target: Number(tStr), test, start: s, end: e, mins });
+      localStorage.setItem('mdpl_tat_v1', JSON.stringify(list));
+      document.getElementById('qa_tat_id').value = ''; document.getElementById('qa_tat_test').value = '';
+      refreshDashboard(); showToast(`TAT logged (${mins} min)!`);
+    };
+
+    window.qaAddPanic = function () {
+      const sampleId = document.getElementById('qa_p_id').value.trim();
+      const analyteVal = document.getElementById('qa_p_val').value.trim();
+      const clinician = document.getElementById('qa_p_doc').value.trim();
+      if (!sampleId || !analyteVal || !clinician) return showToast('Fill ID, value, and doctor.');
+      const time = new Date().toLocaleString('en-IN', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit', hour12: false });
+      const list = safeJSON('mdpl_critical_call_log_v1', []);
+      list.unshift({ time, sampleId, analyteVal, clinician, readBack: document.getElementById('qa_p_rb').checked });
+      localStorage.setItem('mdpl_critical_call_log_v1', JSON.stringify(list));
+      document.getElementById('qa_p_id').value = ''; document.getElementById('qa_p_val').value = ''; document.getElementById('qa_p_doc').value = '';
+      refreshDashboard(); showToast('Critical call logged!');
+    };
+
+    window.qaAddReject = function () {
+      const id = document.getElementById('qa_rj_id').value.trim();
+      const test = document.getElementById('qa_rj_test').value.trim();
+      if (!id || !test) return showToast('Enter Sample ID and Test.');
+      const time = new Date().toLocaleString('en-IN', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit', hour12: false });
+      const list = safeJSON('mdpl_rejection_log_v1', []);
+      list.unshift({ time, id, test, ward: document.getElementById('qa_rj_ward').value.trim() || '—', reason: document.getElementById('qa_rj_code').value });
+      localStorage.setItem('mdpl_rejection_log_v1', JSON.stringify(list));
+      document.getElementById('qa_rj_id').value = ''; document.getElementById('qa_rj_test').value = '';
+      refreshDashboard(); showToast('Rejection logged!');
+    };
+
+    // Default date inputs
+    const todayIso = new Date().toISOString().slice(0, 10);
+    const expIso = new Date(Date.now() + 90 * 86400000).toISOString().slice(0, 10);
+    document.getElementById('qa_r_exp').value = expIso;
+    document.getElementById('qa_t_date').value = todayIso;
+    document.getElementById('qa_c_due').value = todayIso;
+
+    window.addEventListener('DOMContentLoaded', () => {
+      initTrafficChart();
+    });
+  </script>
+
+  <!-- Firebase Admin Auth Guard -->
+  <script type="module">
+    import { auth } from "./firebase-config.js";
+    import { onAuthStateChanged, signInWithEmailAndPassword, signOut } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
+
+    // Add authorized admin email addresses here (passwords are managed ONLY in Firebase Console).
+    const ADMIN_EMAILS = ["swagatobag@gmail.com"];
+
+    const overlay = document.getElementById("authCheckOverlay");
+    const gate = document.getElementById("adminLoginGate");
+    const appEl = document.getElementById("adminApp");
+    const form = document.getElementById("adminLoginForm");
+    const alertBox = document.getElementById("adminAuthAlert");
+    const nonAdminNotice = document.getElementById("nonAdminNotice");
+    const nonAdminEmail = document.getElementById("nonAdminEmail");
+
+    function showErr(msg) {
+      alertBox.textContent = msg;
+      alertBox.className = "auth-alert error";
+      alertBox.style.display = "block";
+    }
+
+    onAuthStateChanged(auth, (user) => {
+      overlay.style.display = "none";
+      if (user && ADMIN_EMAILS.includes((user.email || "").toLowerCase())) {
+        gate.style.display = "none";
+        appEl.style.display = "flex";
+        document.getElementById("adminUserEmail").textContent = user.email;
+        if (window.refreshDashboard) window.refreshDashboard();
+      } else if (user) {
+        appEl.style.display = "none";
+        gate.style.display = "flex";
+        form.style.display = "none";
+        nonAdminNotice.style.display = "block";
+        nonAdminEmail.textContent = user.email;
+      } else {
+        appEl.style.display = "none";
+        gate.style.display = "flex";
+        form.style.display = "block";
+        nonAdminNotice.style.display = "none";
+      }
+    });
+
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      alertBox.style.display = "none";
+      try {
+        await signInWithEmailAndPassword(
+          auth,
+          document.getElementById("adminEmail").value.trim(),
+          document.getElementById("adminPassword").value
+        );
+      } catch (err) {
+        showErr(err.message.replace("Firebase: ", ""));
+      }
+    });
+
+    document.getElementById("logoutBtn").addEventListener("click", () => signOut(auth));
+    document.getElementById("nonAdminLogoutBtn").addEventListener("click", () => signOut(auth));
+  </script>
+
+  <!-- Vercel Speed Insights -->
+  <script>
+    window.si = window.si || function () { (window.siq = window.siq || []).push(arguments); };
+  </script>
+  <script defer src="/_vercel/speed-insights/script.js"></script>
+</body>
+</html>
