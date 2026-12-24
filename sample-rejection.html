@@ -13,6 +13,12 @@
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 
   <link rel="stylesheet" href="style.css">
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#070b14" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="Specimen Acceptance & Rejection Guide | Swagato Bag" />
+  <meta property="og:description" content="Pre-analytical specimen acceptance and rejection guide with HIL interference swatches, rejection criteria, copyable rejection slip generator, and CSV log." />
+  <script src="app.js"></script>
 </head>
 <body class="page-rejection">
   <header>
@@ -179,7 +185,8 @@
       const reason = document.getElementById('rjCode').value;
       const ward = document.getElementById('rjWard').value.trim() || '[Ward/Center]';
       const time = new Date().toLocaleString('en-IN', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit', hour12: false });
-      return `SPECIMEN REJECTION NOTICE\nID: ${id} | Test: ${test}\nSource: ${ward} | Time: ${time}\nReason: ${reason}\nAction Required: Please recollect a fresh properly labeled specimen and resend to the lab immediately.`;
+      const lab = (window.MDPL && window.MDPL.getLabSettings()) || { labName: 'MDPL Diagnostic Laboratory', phone: '' };
+      return `${lab.labName.toUpperCase()} — SPECIMEN REJECTION NOTICE\nID: ${id} | Test: ${test}\nSource: ${ward} | Time: ${time}\nReason: ${reason}\nAction Required: Please recollect a fresh properly labeled specimen and resend to the lab immediately.${lab.phone ? '\nLab Contact: ' + lab.phone : ''}`;
     }
 
     function previewRejection() {
@@ -254,5 +261,11 @@
 
     window.addEventListener('DOMContentLoaded', () => { previewRejection(); renderLog(); });
   </script>
+
+  <!-- Vercel Speed Insights -->
+  <script>
+    window.si = window.si || function () { (window.siq = window.siq || []).push(arguments); };
+  </script>
+  <script defer src="/_vercel/speed-insights/script.js"></script>
 </body>
 </html>

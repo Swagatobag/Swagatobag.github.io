@@ -13,6 +13,12 @@
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 
   <link rel="stylesheet" href="style.css">
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#070b14" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="Shift Handover & Equipment Log | Swagato Bag" />
+  <meta property="og:description" content="End-of-shift laboratory handover sheet tracking analyzer uptime, downtime tickets, pending reruns, critical callbacks, and copyable WhatsApp/LIMS summaries." />
+  <script src="app.js"></script>
 </head>
 <body class="page-handover">
   <div id="authCheckOverlay">
@@ -227,8 +233,9 @@
       const notes = document.getElementById('shNotes').value.trim() || 'None';
       const st = getStatuses();
 
+      const labName = (window.MDPL && window.MDPL.getLabSettings().labName) || 'MDPL Diagnostic Laboratory';
       const lines = [
-        `MDPL LAB SHIFT HANDOVER`,
+        `${labName.toUpperCase()} — SHIFT HANDOVER`,
         `Date: ${date} | Shift: ${shift}`,
         `From: ${from} -> To: ${to}`,
         ``,
@@ -330,5 +337,11 @@
       window.location.replace("index.html");
     });
   </script>
+
+  <!-- Vercel Speed Insights -->
+  <script>
+    window.si = window.si || function () { (window.siq = window.siq || []).push(arguments); };
+  </script>
+  <script defer src="/_vercel/speed-insights/script.js"></script>
 </body>
 </html>

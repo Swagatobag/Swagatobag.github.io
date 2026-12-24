@@ -14,6 +14,12 @@
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 
   <link rel="stylesheet" href="style.css">
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#070b14" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="Swagato Bag | Laboratory Incharge & Medical Technologist" />
+  <meta property="og:description" content="Portfolio and clinical laboratory workspace of Swagato Bag, Laboratory Incharge at MDPL (DMLT) — calculators, Westgard QC matrix, analyzer SOPs, BMW safety, and NABL panic alerts." />
+  <script src="app.js"></script>
 </head>
 <body class="page-home">
   <canvas id="bg-canvas"></canvas>
@@ -24,7 +30,7 @@
     <!-- Hero Profile -->
     <header class="hero">
       <div class="avatar-wrapper">
-        <img src="https://user-gen-media-assets.s3.amazonaws.com/gemini_images/b81be427-8820-4357-9b61-f88ea87c753c.png" alt="Swagato Bag" class="avatar" />
+        <img src="assets/avatar.png" alt="Swagato Bag" class="avatar" />
       </div>
       <div class="hero-info">
         <div class="badge"><span class="badge-dot"></span> Laboratory Incharge @ MDPL</div>
@@ -39,6 +45,22 @@
         </div>
       </div>
     </header>
+
+    <!-- Live Lab Readiness Summary (reads browser localStorage) -->
+    <section class="visible readiness-section">
+      <div class="toolbar-row" style="margin-bottom: 0.9rem;">
+        <h2 class="section-title" style="margin-bottom:0;"><i class="fa-solid fa-gauge-high"></i> Live Lab Readiness Snapshot</h2>
+        <span style="font-size:0.78rem; color: var(--text-muted);">Live from this browser&rsquo;s logs · <a href="settings.html" style="color: var(--accent-cyan); text-decoration:none;">Backup / Settings</a></span>
+      </div>
+      <div class="readiness-grid" id="readinessGrid">
+        <a href="analyzers.html" class="readiness-tile"><span class="r-label">Maintenance Today</span><span class="r-val" id="rdMaint">0 / 24</span><span class="r-sub">Daily SOP checks</span></a>
+        <a href="reagent-inventory.html" class="readiness-tile"><span class="r-label">Reagent Alerts</span><span class="r-val" id="rdReagent">0</span><span class="r-sub">Expiring / expired / low</span></a>
+        <a href="temp-log.html" class="readiness-tile"><span class="r-label">Temp Excursions</span><span class="r-val" id="rdTemp">0</span><span class="r-sub">Out-of-range readings</span></a>
+        <a href="eqas-capa.html" class="readiness-tile"><span class="r-label">Open CAPAs</span><span class="r-val" id="rdCapa">0</span><span class="r-sub">Pending closure</span></a>
+        <a href="tat-monitor.html" class="readiness-tile"><span class="r-label">TAT SLA Met</span><span class="r-val" id="rdTat">—</span><span class="r-sub">Turnaround compliance</span></a>
+        <a href="critical-alerts.html" class="readiness-tile"><span class="r-label">Panic Calls</span><span class="r-val" id="rdCalls">0</span><span class="r-sub">Logged verbal alerts</span></a>
+      </div>
+    </section>
 
     <!-- Portal Quick Access Directory -->
     <section class="visible">
@@ -132,14 +154,20 @@
         </a>
         <a href="patient-prep.html" class="portal-tile">
           <i class="fa-solid fa-person-circle-check portal-tile-icon"></i>
-          <h3>Patient Prep (EN / বাংলা)</h3>
-          <p>Bilingual fasting, OGTT, 24-hr urine, MSU, sputum &amp; stool collection handouts.</p>
+          <h3>Patient Prep (EN / বাংলা / हिन्दी)</h3>
+          <p>Trilingual fasting, OGTT, 24-hr urine, MSU, sputum &amp; stool handouts with QR codes.</p>
           <span class="portal-badge-open">Open Access</span>
         </a>
         <a href="forms.html" class="portal-tile">
           <i class="fa-solid fa-print portal-tile-icon"></i>
           <h3>Printable Lab Forms</h3>
           <p>6 blank A4 clipboard templates ready for daily NABL audits and incident logs.</p>
+          <span class="portal-badge-open">Open Access</span>
+        </a>
+        <a href="settings.html" class="portal-tile">
+          <i class="fa-solid fa-gear portal-tile-icon"></i>
+          <h3>Settings, Branding &amp; Backup</h3>
+          <p>Light/Dark theme, custom lab form headers, and one-click JSON backup/restore.</p>
           <span class="portal-badge-open">Open Access</span>
         </a>
       </div>
@@ -378,6 +406,69 @@
         }
       }, 35);
     });
+
+    // Live Lab Readiness Snapshot (from browser localStorage)
+    (function populateReadiness() {
+      const safeJSON = (k, fallback) => {
+        try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : fallback; } catch (e) { return fallback; }
+      };
+      const todayKey = new Date().toISOString().slice(0, 10);
+      const maint = safeJSON(`mdpl_maint_${todayKey}`, {});
+      const maintDone = Object.keys(maint).length;
+      const mEl = document.getElementById('rdMaint');
+      if (mEl) {
+        mEl.textContent = `${maintDone} / 24`;
+        mEl.classList.add(maintDone === 24 ? 'kpi-good' : maintDone > 0 ? 'kpi-warn' : '');
+      }
+
+      const inv = safeJSON('mdpl_reagent_inventory_v1', []);
+      let rAlerts = 0;
+      const today = new Date(); today.setHours(0, 0, 0, 0);
+      inv.forEach(item => {
+        const exp = new Date(item.expiry + 'T00:00:00');
+        const days = Math.ceil((exp - today) / 86400000);
+        if (days <= 30 || item.qty <= item.min) rAlerts++;
+      });
+      const rEl = document.getElementById('rdReagent');
+      if (rEl) {
+        rEl.textContent = rAlerts;
+        if (rAlerts > 0) rEl.classList.add('kpi-warn');
+        else if (inv.length) rEl.classList.add('kpi-good');
+      }
+
+      const limits = { fridge: [2, 8], freezer: [-25, -15], incubator: [36, 38], room: [15, 25], humidity: [30, 65] };
+      let excursions = 0;
+      Object.entries(limits).forEach(([u, [mn, mx]]) => {
+        safeJSON(`mdpl_templog_v1_${u}`, []).forEach(l => {
+          if (l.val < mn || l.val > mx) excursions++;
+        });
+      });
+      const tEl = document.getElementById('rdTemp');
+      if (tEl) {
+        tEl.textContent = excursions;
+        tEl.classList.add(excursions > 0 ? 'kpi-bad' : 'kpi-good');
+      }
+
+      const capas = safeJSON('mdpl_capa_v1', []);
+      const openCapa = capas.filter(c => !c.closed).length;
+      const cEl = document.getElementById('rdCapa');
+      if (cEl) {
+        cEl.textContent = openCapa;
+        cEl.classList.add(openCapa > 0 ? 'kpi-warn' : 'kpi-good');
+      }
+
+      const tats = safeJSON('mdpl_tat_v1', []);
+      const tatEl = document.getElementById('rdTat');
+      if (tatEl && tats.length) {
+        const pct = Math.round((tats.filter(t => t.mins <= t.target).length / tats.length) * 100);
+        tatEl.textContent = `${pct}%`;
+        tatEl.classList.add(pct >= 90 ? 'kpi-good' : pct >= 70 ? 'kpi-warn' : 'kpi-bad');
+      }
+
+      const calls = safeJSON('mdpl_critical_call_log_v1', []);
+      const callEl = document.getElementById('rdCalls');
+      if (callEl) callEl.textContent = calls.length;
+    })();
   </script>
 
   <!-- Firebase Auth Module -->

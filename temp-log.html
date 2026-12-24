@@ -15,6 +15,12 @@
   <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-annotation@3.0.1/dist/chartjs-plugin-annotation.min.js"></script>
 
   <link rel="stylesheet" href="style.css">
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#070b14" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="Cold-Chain & Environment Temperature Log | Swagato Bag" />
+  <meta property="og:description" content="Twice-daily NABL cold-chain refrigerator, freezer, incubator, room temperature, and humidity log with Chart.js excursion monitoring and CSV export." />
+  <script src="app.js"></script>
 </head>
 <body class="page-templog">
   <div id="authCheckOverlay">
@@ -390,5 +396,11 @@
       window.location.replace("index.html");
     });
   </script>
+
+  <!-- Vercel Speed Insights -->
+  <script>
+    window.si = window.si || function () { (window.siq = window.siq || []).push(arguments); };
+  </script>
+  <script defer src="/_vercel/speed-insights/script.js"></script>
 </body>
 </html>

@@ -3,16 +3,23 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="description" content="Patient-friendly bilingual (English & Bengali) preparation and sample collection instructions for fasting labs, OGTT, 24-hr urine, midstream urine culture, stool, and sputum." />
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23070b14'/%3E%3Cpath d='M12 6h8v2h-1v6.2l5.4 9.1A2 2 0 0 1 22.7 26H9.3a2 2 0 0 1-1.7-2.7L13 14.2V8h-1V6zm3 2v6.8L10.8 22h10.4L17 14.8V8h-2z' fill='%2300f2fe'/%3E%3C/svg%3E" />
+  <meta name="description" content="Patient-friendly trilingual (English, Bengali & Hindi) preparation and sample collection instructions with printable QR code cards." />
   <title>Patient Preparation & Collection Guide | Swagato Bag</title>
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
 
   <link rel="stylesheet" href="style.css">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23070b14'/%3E%3Cpath d='M12 6h8v2h-1v6.2l5.4 9.1A2 2 0 0 1 22.7 26H9.3a2 2 0 0 1-1.7-2.7L13 14.2V8h-1V6zm3 2v6.8L10.8 22h10.4L17 14.8V8h-2z' fill='%2300f2fe'/%3E%3C/svg%3E" />
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#070b14" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="Patient Preparation & Collection Guide | Swagato Bag" />
+  <meta property="og:description" content="Patient-friendly trilingual (English, Bengali & Hindi) preparation and sample collection instructions with printable QR code cards." />
+  <script src="app.js"></script>
 </head>
 <body class="page-prep">
   <header>
@@ -32,12 +39,13 @@
     <div class="hero-banner">
       <div>
         <h1>Patient Preparation &amp; Collection Handouts</h1>
-        <p>Clear, front-desk-ready instructions in <strong>English</strong> and <strong>বাংলা (Bengali)</strong> to reduce repeat draws and contaminated specimens. Copy any card directly for WhatsApp or print for patients.</p>
+        <p>Front-desk-ready instructions in <strong>English</strong>, <strong>বাংলা</strong>, and <strong>हिन्दी</strong> to reduce repeat draws and contaminated specimens. Copy for WhatsApp, show a scannable QR code, or print.</p>
       </div>
       <div class="toolbar-actions">
         <div class="lang-toggle" role="group" aria-label="Language toggle">
           <button type="button" class="lang-btn active" id="btnEn" onclick="setLang('en')">English</button>
           <button type="button" class="lang-btn" id="btnBn" onclick="setLang('bn')">বাংলা</button>
+          <button type="button" class="lang-btn" id="btnHi" onclick="setLang('hi')">हिन्दी</button>
         </div>
         <button type="button" class="btn-secondary" onclick="window.print()"><i class="fa-solid fa-print"></i> Print All</button>
       </div>
@@ -45,6 +53,18 @@
 
     <div class="analyzers-grid" id="prepGrid"></div>
   </main>
+
+  <!-- QR Code Modal -->
+  <div id="qrModal" class="auth-overlay" role="dialog" aria-modal="true" aria-label="Patient Instructions QR Code">
+    <div class="qr-modal-box">
+      <h3 id="qrTitle" style="font-family: var(--font-display); font-size: 1.08rem;">Scan for Instructions</h3>
+      <div id="qrSvgWrap" class="qr-svg-wrap"></div>
+      <p id="qrSub" style="font-size: 0.8rem; color: var(--text-muted);">Scan with any phone camera to view this handout directly.</p>
+      <div class="toolbar-actions" style="justify-content:center;">
+        <button type="button" class="btn-secondary" onclick="closeQR()"><i class="fa-solid fa-xmark"></i> Close</button>
+      </div>
+    </div>
+  </div>
 
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
@@ -55,10 +75,12 @@
   <script>
     const GUIDES = [
       {
+        id: 'fasting',
         icon: 'fa-utensils',
+        tag: '8–12 hrs Fasting',
         enTitle: 'Fasting Blood Sugar & Lipid Profile',
         bnTitle: 'খালি পেটে সুগার ও লিপিড প্রোফাইল',
-        tag: '8–12 hrs Fasting',
+        hiTitle: 'खाली पेट शुगर और लिपिड प्रोफाइल',
         enSteps: [
           'Fast for 8–10 hours (Blood Sugar) or 10–12 hours (Lipid Profile) overnight.',
           'Drink plain water only — no tea, coffee, milk, juice, smoking, or chewing gum.',
@@ -70,13 +92,21 @@
           'শুধুমাত্র সাধারণ জল পান করতে পারেন — চা, কফি, দুধ, জুস বা ধূমপান সম্পূর্ণ নিষেধ।',
           'পরীক্ষার ২৪ ঘণ্টা আগে মদ্যপান ও অতিরিক্ত তেল-মশলাযুক্ত খাবার এড়িয়ে চলুন।',
           'চিকিৎসকের পরামর্শ ছাড়া নিয়মিত প্রেশার বা হার্টের ওষুধ বন্ধ করবেন না।'
+        ],
+        hiSteps: [
+          'शुगर जांच के लिए 8–10 घंटे और लिपिड प्रोफाइल के लिए 10–12 घंटे खाली पेट रहें।',
+          'केवल सादा पानी पिएं — चाय, कॉफी, दूध, जूस, धूम्रपान या च्युइंग गम वर्जित है।',
+          'जांच से 24 घंटे पहले शराब और भारी/तैलीय भोजन से बचें।',
+          'डॉक्टर की सलाह के बिना नियमित बीपी या हार्ट की दवा बंद न करें।'
         ]
       },
       {
+        id: 'ogtt',
         icon: 'fa-clock',
+        tag: 'Timed Draw',
         enTitle: 'Post-Prandial (PP) Sugar & OGTT',
         bnTitle: 'খাওয়ার ২ ঘণ্টা পর সুগার ও OGTT',
-        tag: 'Timed Draw',
+        hiTitle: 'खाने के 2 घंटे बाद शुगर और OGTT',
         enSteps: [
           'For PP Sugar: complete a normal meal within 15–20 minutes and note your start time.',
           'Arrive 15 minutes early; blood must be drawn exactly 2 hours after starting the meal.',
@@ -88,13 +118,21 @@
           'খাওয়া শুরুর ঠিক ২ ঘণ্টা পর রক্ত দেওয়া হবে — তাই ১৫ মিনিট আগে ল্যাবে উপস্থিত থাকুন।',
           'অপেক্ষার ২ ঘণ্টার মধ্যে কোনো হালকা খাবার খাবেন না বা অতিরিক্ত হাঁটাহাঁটি করবেন না।',
           'OGTT পরীক্ষার ক্ষেত্রে গ্লুকোজ জল পানের পর শান্তভাবে ল্যাবে বসে থাকুন।'
+        ],
+        hiSteps: [
+          'PP शुगर के लिए सामान्य भोजन 15–20 मिनट में पूरा करें और शुरू करने का समय नोट करें।',
+          'भोजन शुरू होने के ठीक 2 घंटे बाद खून लिया जाएगा — 15 मिनट पहले लैब पहुंचें।',
+          'इन 2 घंटों के दौरान कोई नाश्ता न करें और अधिक पैदल न चलें।',
+          'OGTT जांच में 75g ग्लूकोज पीने के बाद लैब में आराम से बैठे रहें।'
         ]
       },
       {
+        id: 'msu',
         icon: 'fa-vial',
+        tag: 'Sterile Container',
         enTitle: 'Midstream Urine Culture (MSU)',
         bnTitle: 'প্রস্রাব কালচার (Midstream Urine)',
-        tag: 'Sterile Container',
+        hiTitle: 'यूरिन कल्चर (Midstream Urine)',
         enSteps: [
           'Use only the sterile wide-mouth container supplied by the lab (do not touch inside rim).',
           'First-morning sample is preferred. Clean genital area gently with plain water first.',
@@ -106,13 +144,21 @@
           'সকালের প্রথম প্রস্রাব নেওয়া ভালো। প্রথমে পরিষ্কার জল দিয়ে জায়গাটি ভালোভাবে ধুয়ে নিন।',
           'শুরুর অল্প প্রস্রাব ফেলে দিয়ে মাঝখানের অংশ (২০–৩০ মিলি) কৌটায় নিন।',
           'ঢাকনা শক্ত করে লাগিয়ে ১ ঘণ্টার মধ্যে ল্যাবে জমা দিন।'
+        ],
+        hiSteps: [
+          'केवल लैब से दिया गया स्टेरिल चौड़े मुंह वाला डिब्बा इस्तेमाल करें (अंदर हाथ न लगाएं)।',
+          'सुबह का पहला पेशाब सबसे उपयुक्त है। पहले सादे पानी से साफ करें।',
+          'शुरू की कुछ बूंदें टॉयलेट में गिराएं, बीच की धार (~20–30 mL) डिब्बे में लें।',
+          'ढक्कन कसकर बंद करें और 1 घंटे के भीतर लैब में जमा करें।'
         ]
       },
       {
+        id: 'urine24',
         icon: 'fa-jug-detergent',
+        tag: 'Full 24 Hours',
         enTitle: '24-Hour Urine Collection',
         bnTitle: '২৪ ঘণ্টার প্রস্রাব সংগ্রহ',
-        tag: 'Full 24 Hours',
+        hiTitle: '24 घंटे का पेशाब संग्रह',
         enSteps: [
           'At start time (e.g. 7:00 AM Day 1), empty bladder completely into toilet and DISCARD it.',
           'Collect EVERY drop of urine for the next 24 hours into the large labeled lab bottle.',
@@ -124,13 +170,21 @@
           'পরবর্তী ২৪ ঘণ্টার প্রতিটি প্রস্রাব ল্যাব থেকে দেওয়া বড় বোতলে সংগ্রহ করুন।',
           'সংগ্রহের সময় বোতলটি ঠান্ডা জায়গায় বা ফ্রিজে রাখুন।',
           'পরের দিন ঠিক সকাল ৭টার শেষ প্রস্রাবটি বোতলে নিয়ে দ্রুত ল্যাবে জমা দিন।'
+        ],
+        hiSteps: [
+          'शुरू के समय (जैसे सुबह 7 बजे) पहला पेशाब टॉयलेट में गिरा दें — इसे जमा न करें।',
+          'अगले 24 घंटे तक पेशाब की हर बूंद लैब की बड़ी लेबल वाली बोतल में जमा करें।',
+          'इस दौरान बोतल को ठंडी जगह या फ्रिज में रखें।',
+          'अगले दिन ठीक सुबह 7 बजे का अंतिम पेशाब बोतल में लें और तुरंत लैब पहुंचाएं।'
         ]
       },
       {
+        id: 'sputum',
         icon: 'fa-bacteria',
+        tag: 'Early Morning',
         enTitle: 'Sputum (AFB / Culture)',
         bnTitle: 'কফ পরীক্ষা (Sputum AFB / Culture)',
-        tag: 'Early Morning',
+        hiTitle: 'बलगम जांच (Sputum AFB / Culture)',
         enSteps: [
           'Collect early morning deep-cough sputum before eating or brushing (rinse mouth with plain water).',
           'Take 3 deep breaths and cough deeply from the lungs — avoid saliva/spit only.',
@@ -142,13 +196,21 @@
           'লম্বা শ্বাস নিয়ে বুকের গভীর থেকে কাশি দিয়ে কফ তুলুন (শুধু থুতু দেবেন না)।',
           'ল্যাবের দেওয়া জীবাণুমুক্ত কৌটায় সরাসরি কফ নিন — বাইরে যেন না লাগে।',
           'ঢাকনা শক্ত করে বন্ধ করে দ্রুত ল্যাবে জমা দিন।'
+        ],
+        hiSteps: [
+          'सुबह कुछ खाने या ब्रश करने से पहले सादे पानी से कुल्ला कर लें।',
+          '3 गहरी सांस लेकर फेफड़ों से गहरा बलगम निकालें — केवल थूक न दें।',
+          'बलगम सीधे स्टेरिल डिब्बे में डालें ताकि बाहर न लगे।',
+          'ढक्कन कसकर बंद करें और तुरंत लैब में जमा करें।'
         ]
       },
       {
+        id: 'stool',
         icon: 'fa-notes-medical',
+        tag: 'Fresh Sample',
         enTitle: 'Stool Routine & Occult Blood',
         bnTitle: 'মল পরীক্ষা (Stool Routine / FOBT)',
-        tag: 'Fresh Sample',
+        hiTitle: 'मल जांच (Stool Routine / FOBT)',
         enSteps: [
           'Pass stool into a clean, dry bedpan or plastic sheet — do NOT mix with urine or toilet water.',
           'Transfer a marble-sized portion (or 5 mL if liquid), choosing areas with mucus or blood if present.',
@@ -160,6 +222,12 @@
           'অল্প পরিমাণ (মার্বেলের সমান) কৌটায় নিন; রক্ত বা শ্লেষ্মা থাকলে সেই অংশটুকু নিন।',
           'অকাল্ট ব্লাড পরীক্ষার ৪৮ ঘণ্টা আগে লাল মাংস, আয়রন ট্যাবলেট ও ব্যথার ওষুধ এড়িয়ে চলুন।',
           'সঠিক রিপোর্টের জন্য ১ ঘণ্টার মধ্যে ল্যাবে জমা দিন।'
+        ],
+        hiSteps: [
+          'साफ व सूखे बर्तन या प्लास्टिक शीट पर मल लें — पेशाब या पानी न मिलने दें।',
+          'कंचे के बराबर मात्रा (या पतला हो तो 5 mL) डिब्बे में लें; बलगम या खून वाला भाग चुनें।',
+          'ओकल्ट ब्लड (FOBT) से 48 घंटे पहले लाल मांस, आयरन की गोली और दर्द निवारक दवा से बचें।',
+          'सटीक जांच के लिए 1 घंटे के भीतर लैब में जमा करें।'
         ]
       }
     ];
@@ -177,14 +245,20 @@
       lang = l;
       document.getElementById('btnEn').classList.toggle('active', l === 'en');
       document.getElementById('btnBn').classList.toggle('active', l === 'bn');
+      document.getElementById('btnHi').classList.toggle('active', l === 'hi');
       renderGuides();
+    }
+
+    function getFields(g) {
+      if (lang === 'bn') return { title: g.bnTitle, steps: g.bnSteps, copy: 'কপি করুন', qr: 'QR কোড' };
+      if (lang === 'hi') return { title: g.hiTitle, steps: g.hiSteps, copy: 'कॉपी करें', qr: 'QR कोड' };
+      return { title: g.enTitle, steps: g.enSteps, copy: 'Copy Text', qr: 'Show QR' };
     }
 
     function copyGuide(idx) {
       const g = GUIDES[idx];
-      const title = lang === 'en' ? g.enTitle : g.bnTitle;
-      const steps = lang === 'en' ? g.enSteps : g.bnSteps;
-      const text = `${title} (${g.tag})\n` + steps.map((s, i) => `${i + 1}. ${s}`).join('\n');
+      const f = getFields(g);
+      const text = `${f.title} (${g.tag})\n` + f.steps.map((s, i) => `${i + 1}. ${s}`).join('\n');
       if (navigator.clipboard) {
         navigator.clipboard.writeText(text).then(() => showToast('Instructions copied for WhatsApp!')).catch(() => showToast('Unable to copy.'));
       } else {
@@ -192,28 +266,63 @@
       }
     }
 
+    function openQR(idx) {
+      const g = GUIDES[idx];
+      const f = getFields(g);
+      const url = `${location.origin}${location.pathname}#${g.id}`;
+      document.getElementById('qrTitle').textContent = f.title;
+      document.getElementById('qrSub').textContent = `Scan to open: #${g.id}`;
+      const wrap = document.getElementById('qrSvgWrap');
+
+      if (typeof qrcode === 'function') {
+        const qr = qrcode(0, 'M');
+        qr.addData(url);
+        qr.make();
+        wrap.innerHTML = qr.createSvgTag(4, 2);
+      } else {
+        wrap.innerHTML = `<p style="color:#0f172a; font-size:0.78rem; max-width:200px;">QR library unavailable offline.<br>Link: ${url}</p>`;
+      }
+      document.getElementById('qrModal').classList.add('active');
+    }
+
+    function closeQR() {
+      document.getElementById('qrModal').classList.remove('active');
+    }
+
+    document.getElementById('qrModal').addEventListener('click', (e) => {
+      if (e.target.id === 'qrModal') closeQR();
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') closeQR();
+    });
+
     function renderGuides() {
       const grid = document.getElementById('prepGrid');
       grid.innerHTML = '';
       GUIDES.forEach((g, idx) => {
-        const title = lang === 'en' ? g.enTitle : g.bnTitle;
-        const steps = lang === 'en' ? g.enSteps : g.bnSteps;
+        const f = getFields(g);
         const card = document.createElement('div');
         card.className = 'analyzer-card';
+        card.id = g.id;
         card.innerHTML = `
           <div class="card-top">
             <div>
               <div class="analyzer-dept">${g.tag}</div>
-              <h2 class="analyzer-title" style="font-size:1.15rem;">${title}</h2>
+              <h2 class="analyzer-title" style="font-size:1.15rem;">${f.title}</h2>
             </div>
             <div class="analyzer-icon"><i class="fa-solid ${g.icon}"></i></div>
           </div>
           <ul class="spec-list">
-            ${steps.map(s => `<li><i class="fa-solid fa-check"></i> <span>${s}</span></li>`).join('')}
+            ${f.steps.map(s => `<li><i class="fa-solid fa-check"></i> <span>${s}</span></li>`).join('')}
           </ul>
-          <button type="button" class="btn-secondary" style="margin-top:auto;" onclick="copyGuide(${idx})">
-            <i class="fa-regular fa-copy"></i> ${lang === 'en' ? 'Copy Instructions' : 'নির্দেশনা কপি করুন'}
-          </button>
+          <div class="toolbar-actions" style="margin-top:auto;">
+            <button type="button" class="btn-secondary" style="flex:1;" onclick="copyGuide(${idx})">
+              <i class="fa-regular fa-copy"></i> ${f.copy}
+            </button>
+            <button type="button" class="btn-secondary" onclick="openQR(${idx})">
+              <i class="fa-solid fa-qrcode"></i> ${f.qr}
+            </button>
+          </div>
         `;
         grid.appendChild(card);
       });
@@ -221,5 +330,11 @@
 
     window.addEventListener('DOMContentLoaded', renderGuides);
   </script>
+
+  <!-- Vercel Speed Insights -->
+  <script>
+    window.si = window.si || function () { (window.siq = window.siq || []).push(arguments); };
+  </script>
+  <script defer src="/_vercel/speed-insights/script.js"></script>
 </body>
 </html>

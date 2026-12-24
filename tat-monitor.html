@@ -14,6 +14,12 @@
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 
   <link rel="stylesheet" href="style.css">
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#070b14" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="TAT & Sample Throughput Monitor | Swagato Bag" />
+  <meta property="og:description" content="Laboratory Turnaround Time (TAT) monitor for STAT and routine samples with SLA compliance tracking, Chart.js summary, and CSV export." />
+  <script src="app.js"></script>
 </head>
 <body class="page-tat">
   <div id="authCheckOverlay">
@@ -318,5 +324,11 @@
       window.location.replace("index.html");
     });
   </script>
+
+  <!-- Vercel Speed Insights -->
+  <script>
+    window.si = window.si || function () { (window.siq = window.siq || []).push(arguments); };
+  </script>
+  <script defer src="/_vercel/speed-insights/script.js"></script>
 </body>
 </html>

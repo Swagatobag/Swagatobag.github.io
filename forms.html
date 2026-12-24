@@ -13,6 +13,12 @@
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 
   <link rel="stylesheet" href="style.css">
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#070b14" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="Printable Lab Forms & Templates Hub | Swagato Bag" />
+  <meta property="og:description" content="Printable blank A4 laboratory clipboard forms: Daily Maintenance Sheet, Panic Call Register, Monthly Cold-Chain Chart, Spill Report, PEP Form, and Sample Rejection Slip." />
+  <script src="app.js"></script>
 </head>
 <body class="page-forms">
   <header>
@@ -267,7 +273,16 @@
       setTimeout(() => window.print(), 120);
     }
 
-    window.addEventListener('DOMContentLoaded', buildForms);
+    window.addEventListener('DOMContentLoaded', () => {
+      buildForms();
+      if (window.MDPL && window.MDPL.applyLabBranding) window.MDPL.applyLabBranding();
+    });
   </script>
+
+  <!-- Vercel Speed Insights -->
+  <script>
+    window.si = window.si || function () { (window.siq = window.siq || []).push(arguments); };
+  </script>
+  <script defer src="/_vercel/speed-insights/script.js"></script>
 </body>
 </html>

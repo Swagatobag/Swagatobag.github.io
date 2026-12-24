@@ -1,0 +1,24 @@
+{
+  "name": "Swagato Bag — Clinical Lab Workspace",
+  "short_name": "Lab Workspace",
+  "description": "Clinical laboratory calculators, Westgard QC matrix, analyzer SOPs, NABL panic alerts, inventory, temperature logs, and printable forms.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#070b14",
+  "theme_color": "#070b14",
+  "orientation": "any",
+  "icons": [
+    {
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='40' fill='%23070b14'/%3E%3Cpath d='M72 36h48v12h-6v37.2l32.4 54.6A12 12 0 0 1 136.2 156H55.8a12 12 0 0 1-10.2-16.2L78 85.2V48h-6V36zm18 12v40.8L64.8 132h62.4L102 88.8V48H90z' fill='%2300f2fe'/%3E%3C/svg%3E",
+      "sizes": "192x192",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='96' fill='%23070b14'/%3E%3Cpath d='M192 96h128v32h-16v99.2l86.4 145.6A32 32 0 0 1 363.2 416H148.8a32 32 0 0 1-27.2-43.2L208 227.2V128h-16V96zm48 32v108.8L172.8 352h166.4L272 236.8V128h-32z' fill='%2300f2fe'/%3E%3C/svg%3E",
+      "sizes": "512x512",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
