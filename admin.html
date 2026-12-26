@@ -85,6 +85,7 @@
           <p>Monitor page activity, oversee live NABL readiness metrics, quick-add entries to any register, export complete JSON backups, and launch Vercel Analytics.</p>
         </div>
         <div class="toolbar-actions">
+          <button type="button" class="btn-secondary" onclick="generateAuditPack()"><i class="fa-solid fa-file-pdf"></i> Monthly NABL Audit Pack</button>
           <button type="button" class="btn-secondary" onclick="refreshDashboard()"><i class="fa-solid fa-rotate"></i> Refresh</button>
           <button type="button" class="action-btn" style="width:auto;" onclick="exportFullBackup()"><i class="fa-solid fa-download"></i> Backup JSON</button>
         </div>
@@ -255,6 +256,9 @@
           <li><i class="fa-solid fa-check"></i> <span><strong>Rotate password if shared:</strong> Change your Firebase admin password in Firebase Console → Authentication → Users if it was ever typed into chat or notes.</span></li>
         </ul>
       </div>
+
+      <!-- Printable Monthly NABL Audit Pack -->
+      <div id="auditPackSheet" class="audit-pack-sheet"></div>
     </main>
 
     <footer>
@@ -361,6 +365,8 @@
         ['Critical Panic Call Log', safeJSON('mdpl_critical_call_log_v1', []).length, 'mdpl_critical_call_log_v1', 'critical-alerts.html'],
         ['Specimen Rejections', safeJSON('mdpl_rejection_log_v1', []).length, 'mdpl_rejection_log_v1', 'sample-rejection.html'],
         ['Shift Handover History', safeJSON('mdpl_handover_history_v1', []).length, 'mdpl_handover_history_v1', 'shift-handover.html'],
+        ['Calibration / PM / AMC', safeJSON('mdpl_calibration_amc_v1', []).length, 'mdpl_calibration_amc_v1', 'calibration-amc.html'],
+        ['Staff Compliance', safeJSON('mdpl_staff_compliance_v1', []).length, 'mdpl_staff_compliance_v1', 'staff-compliance.html'],
         ['Today Maintenance SOP', Object.keys(maint).length, `mdpl_maint_${todayKey}`, 'analyzers.html']
       ];
       const sb = document.getElementById('storesBody');
@@ -379,6 +385,69 @@
       localStorage.removeItem('mdpl_analytics_v1');
       refreshDashboard();
       showToast('Local traffic counters reset.');
+    };
+
+    window.generateAuditPack = function () {
+      const todayKey = new Date().toISOString().slice(0, 10);
+      const s = (window.MDPL && window.MDPL.getLabSettings()) || { labName: 'MDPL Diagnostic Laboratory', address: '', phone: '' };
+      const maint = Object.keys(safeJSON(`mdpl_maint_${todayKey}`, {})).length;
+      const inv = safeJSON('mdpl_reagent_inventory_v1', []);
+      const today = new Date(); today.setHours(0, 0, 0, 0);
+      const rAlerts = inv.filter(it => Math.ceil((new Date(it.expiry + 'T00:00:00') - today) / 86400000) <= 30 || it.qty <= it.min).length;
+      const limits = { fridge: [2, 8], freezer: [-25, -15], incubator: [36, 38], room: [15, 25], humidity: [30, 65] };
+      let excursions = 0;
+      Object.entries(limits).forEach(([u, [mn, mx]]) => {
+        safeJSON(`mdpl_templog_v1_${u}`, []).forEach(l => { if (l.val < mn || l.val > mx) excursions++; });
+      });
+      const eqas = safeJSON('mdpl_eqas_v1', []);
+      const eqPass = eqas.length ? Math.round((eqas.filter(e => e.sd > 0 && Math.abs((e.lab - e.mean) / e.sd) < 2).length / eqas.length) * 100) + '%' : '—';
+      const capas = safeJSON('mdpl_capa_v1', []);
+      const openCapa = capas.filter(c => !c.closed).length;
+      const closedCapa = capas.filter(c => c.closed).length;
+      const tats = safeJSON('mdpl_tat_v1', []);
+      const tatPct = tats.length ? Math.round((tats.filter(t => t.mins <= t.target).length / tats.length) * 100) + '%' : '—';
+      const calls = safeJSON('mdpl_critical_call_log_v1', []).length;
+      const rejects = safeJSON('mdpl_rejection_log_v1', []).length;
+      const cal = safeJSON('mdpl_calibration_amc_v1', []);
+      const calDue = cal.filter(i => Math.ceil((new Date(i.due + 'T00:00:00') - today) / 86400000) <= 30).length;
+      const staff = safeJSON('mdpl_staff_compliance_v1', []);
+
+      const sheet = document.getElementById('auditPackSheet');
+      const logoSrc = s.logoDataUrl || (s.showLogoOnForms ? 'assets/logo.jpg' : '');
+      sheet.innerHTML = `
+        <div class="print-sheet-header">
+          ${logoSrc ? `<img src="${logoSrc}" alt="Logo" class="print-brand-logo" />` : ''}
+          <div>
+            <h2>MONTHLY MANAGEMENT REVIEW &amp; NABL AUDIT PACK</h2>
+            <p>${[s.labName, s.address, s.phone].filter(Boolean).join(' · ')} — Generated ${new Date().toLocaleString('en-IN')}</p>
+          </div>
+          <div style="text-align:right; font-size:0.8rem;">Doc ID: ${s.docPrefix || 'LAB'}-MGR-${todayKey.slice(0, 7)}</div>
+        </div>
+        <div class="audit-kpi-grid">
+          <div class="audit-kpi-box"><div class="ak-label">Daily Maint. Today</div><div class="ak-val">${maint} / 24</div></div>
+          <div class="audit-kpi-box"><div class="ak-label">Reagent Alerts</div><div class="ak-val">${rAlerts}</div></div>
+          <div class="audit-kpi-box"><div class="ak-label">Temp Excursions</div><div class="ak-val">${excursions}</div></div>
+          <div class="audit-kpi-box"><div class="ak-label">EQAS Pass Rate</div><div class="ak-val">${eqPass}</div></div>
+          <div class="audit-kpi-box"><div class="ak-label">CAPA (Open / Closed)</div><div class="ak-val">${openCapa} / ${closedCapa}</div></div>
+          <div class="audit-kpi-box"><div class="ak-label">TAT SLA Met</div><div class="ak-val">${tatPct}</div></div>
+          <div class="audit-kpi-box"><div class="ak-label">Critical Calls Logged</div><div class="ak-val">${calls}</div></div>
+          <div class="audit-kpi-box"><div class="ak-label">Specimen Rejections</div><div class="ak-val">${rejects}</div></div>
+        </div>
+        <table style="width:100%; border-collapse:collapse; font-size:0.82rem; margin-top:0.8rem;">
+          <thead><tr><th>Quality Indicator Area</th><th>Tracked Entries</th><th>Attention Needed</th></tr></thead>
+          <tbody>
+            <tr><td>Reagent &amp; Lot Control</td><td>${inv.length} lots</td><td>${rAlerts} expiring / expired / low</td></tr>
+            <tr><td>Calibration / PM / AMC</td><td>${cal.length} assets</td><td>${calDue} due &le;30d or overdue</td></tr>
+            <tr><td>Staff Training &amp; Hep B</td><td>${staff.length} staff</td><td>Review renewals annually</td></tr>
+            <tr><td>EQAS / Proficiency Testing</td><td>${eqas.length} cycles</td><td>Pass rate: ${eqPass}</td></tr>
+            <tr><td>CAPA Register</td><td>${capas.length} total</td><td>${openCapa} open</td></tr>
+            <tr><td>TAT Monitoring</td><td>${tats.length} samples</td><td>SLA Met: ${tatPct}</td></tr>
+          </tbody>
+        </table>
+        <div class="print-sig-row"><div class="print-sig-box">Prepared By (Laboratory Incharge)</div><div class="print-sig-box">Reviewed By (Director / QA Head)</div></div>
+      `;
+      sheet.classList.add('active-preview');
+      setTimeout(() => { window.print(); sheet.classList.remove('active-preview'); }, 150);
     };
 
     window.exportFullBackup = function () {

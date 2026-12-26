@@ -1,10 +1,12 @@
-const CACHE_NAME = 'mdpl-lab-workspace-v2';
+const CACHE_NAME = 'mdpl-lab-workspace-v3';
 const STATIC_ASSETS = [
   './style.css',
+  './utils.js',
   './app.js',
   './firebase-config.js',
   './manifest.json',
-  './assets/avatar.png'
+  './assets/avatar.png',
+  './assets/logo.jpg'
 ];
 
 self.addEventListener('install', (event) => {
@@ -32,7 +34,6 @@ self.addEventListener('fetch', (event) => {
   if (url.origin !== location.origin) return;
   if (url.pathname.startsWith('/_vercel/')) return;
 
-  // Never serve cached redirected responses for page navigations (avoids Chrome ERR_FAILED with cleanUrls).
   if (req.mode === 'navigate') {
     event.respondWith(
       fetch(req)
@@ -48,7 +49,6 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Static same-origin assets: stale-while-revalidate (skip redirects)
   event.respondWith(
     caches.match(req).then((cached) => {
       const network = fetch(req)

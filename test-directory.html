@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Searchable clinical laboratory test directory with sample types, fasting rules, turnaround times, editable rates, and WhatsApp quote estimate builder." />
+  <title>Lab Test Menu & Quote Builder | Swagato Bag</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="style.css">
+  <script src="utils.js"></script>
+  <script src="app.js"></script>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23070b14'/%3E%3Cpath d='M12 6h8v2h-1v6.2l5.4 9.1A2 2 0 0 1 22.7 26H9.3a2 2 0 0 1-1.7-2.7L13 14.2V8h-1V6zm3 2v6.8L10.8 22h10.4L17 14.8V8h-2z' fill='%2300f2fe'/%3E%3C/svg%3E" />
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#070b14" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="Lab Test Menu & Quote Builder | Swagato Bag" />
+  <meta property="og:description" content="Searchable clinical laboratory test directory with sample types, fasting rules, turnaround times, editable rates, and WhatsApp quote estimate builder." />
+</head>
+<body class="page-directory">
+  <header>
+    <a href="index.html" class="brand"><i class="fa-solid fa-list-check"></i><span>Test Menu &amp; Quotes</span></a>
+    <div class="nav-actions">
+      <a href="phlebotomy-planner.html" class="nav-btn"><i class="fa-solid fa-syringe"></i> Tube Planner</a>
+      <a href="patient-prep.html" class="nav-btn"><i class="fa-solid fa-person-circle-check"></i> Patient Prep</a>
+      <a href="reference-ranges.html" class="nav-btn"><i class="fa-solid fa-book-medical"></i> Ref Ranges</a>
+      <a href="index.html" class="nav-btn"><i class="fa-solid fa-house"></i> Home</a>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="hero-banner">
+      <div>
+        <h1>Lab Test Directory &amp; Estimate Builder</h1>
+        <p>Search available tests, check sample tube/fasting/TAT details, customize prices (saved locally in this browser), and generate a ready-to-send <strong>WhatsApp quote</strong> for reception.</p>
+      </div>
+      <div class="public-badge"><i class="fa-solid fa-indian-rupee-sign"></i> Editable INR Rates</div>
+    </div>
+
+    <div class="utility-grid">
+      <div class="utility-card" style="grid-column: span 1;">
+        <div class="filter-bar" style="padding:0.7rem; margin-bottom:0;">
+          <div class="search-box" id="tdSearchWrap">
+            <i class="fa-solid fa-magnifying-glass"></i>
+            <input type="text" id="tdSearch" placeholder="Search test or department..." />
+            <button type="button" class="search-clear" id="clearTdSearch" aria-label="Clear search"><i class="fa-solid fa-xmark"></i></button>
+          </div>
+          <div class="category-pills">
+            <button type="button" class="cat-btn active" onclick="setTdCat('all', this)">All</button>
+            <button type="button" class="cat-btn" onclick="setTdCat('Biochemistry', this)">Biochem</button>
+            <button type="button" class="cat-btn" onclick="setTdCat('Hematology', this)">Hematology</button>
+            <button type="button" class="cat-btn" onclick="setTdCat('CLIA', this)">CLIA</button>
+            <button type="button" class="cat-btn" onclick="setTdCat('Micro/Path', this)">Micro/Path</button>
+          </div>
+        </div>
+        <div style="overflow-x:auto;">
+          <table>
+            <thead><tr><th>Test</th><th>Sample / Fast</th><th>TAT</th><th>Rate (₹)</th><th>Quote</th></tr></thead>
+            <tbody id="tdBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="utility-card" style="position: sticky; top: 5rem; align-self: start;">
+        <div class="toolbar-row">
+          <h3><i class="fa-solid fa-receipt"></i> Estimate / Quote Cart</h3>
+          <button type="button" class="btn-secondary btn-danger-ghost" onclick="clearCart()"><i class="fa-solid fa-trash"></i> Clear</button>
+        </div>
+        <div class="form-row">
+          <div class="form-group"><label for="qPatient">Patient Name (opt)</label><input type="text" id="qPatient" placeholder="Walk-in Patient" oninput="renderCart()" /></div>
+          <div class="form-group"><label for="qDisc">Discount (%)</label><input type="number" id="qDisc" value="0" min="0" max="100" oninput="renderCart()" /></div>
+        </div>
+        <div id="cartSummary" class="summary-pre">Tap "+" next to any test to build a patient estimate.</div>
+        <div class="toolbar-actions">
+          <button type="button" class="action-btn" style="flex:1;" onclick="copyQuote()"><i class="fa-regular fa-copy"></i> Copy WhatsApp Quote</button>
+          <button type="button" class="btn-secondary" onclick="window.print()"><i class="fa-solid fa-print"></i> Print</button>
+        </div>
+        <p class="helper" style="font-size:0.75rem;">Tip: edit any ₹ rate directly in the table — custom rates auto-save locally in your browser.</p>
+      </div>
+    </div>
+  </main>
+
+  <footer>&copy; Swagato Bag. Laboratory Incharge &amp; Medical Technologist. Test Directory &amp; Rate Card.</footer>
+
+  <script>
+    const RATES_KEY = 'mdpl_test_rates_v1';
+    const MENU = [
+      { id: 'cbc', cat: 'Hematology', name: 'CBC (Complete Blood Count)', sample: 'EDTA', fast: 'No', tat: '2–3 hrs', rate: 300 },
+      { id: 'esr', cat: 'Hematology', name: 'ESR (Westergren)', sample: 'EDTA', fast: 'No', tat: '2–3 hrs', rate: 100 },
+      { id: 'pbs', cat: 'Hematology', name: 'Peripheral Blood Smear', sample: 'EDTA', fast: 'No', tat: '4 hrs', rate: 250 },
+      { id: 'pt', cat: 'Hematology', name: 'PT / INR', sample: 'Citrate', fast: 'No', tat: '2 hrs', rate: 250 },
+      { id: 'aptt', cat: 'Hematology', name: 'aPTT', sample: 'Citrate', fast: 'No', tat: '2 hrs', rate: 300 },
+      { id: 'fbs', cat: 'Biochemistry', name: 'Fasting Blood Sugar (FBS)', sample: 'NaF Grey', fast: '8–10h', tat: '2 hrs', rate: 80 },
+      { id: 'ppbs', cat: 'Biochemistry', name: 'PP Blood Sugar (2 Hr)', sample: 'NaF Grey', fast: '2h post-meal', tat: '2 hrs', rate: 80 },
+      { id: 'hba1c', cat: 'Biochemistry', name: 'HbA1c (HPLC Bio-Rad D-10)', sample: 'EDTA', fast: 'No', tat: '3 hrs', rate: 550 },
+      { id: 'lft', cat: 'Biochemistry', name: 'Liver Function Test (LFT)', sample: 'SST Gold', fast: 'No', tat: '4 hrs', rate: 650 },
+      { id: 'rft', cat: 'Biochemistry', name: 'Renal / Kidney Profile (RFT)', sample: 'SST Gold', fast: 'No', tat: '4 hrs', rate: 600 },
+      { id: 'lipid', cat: 'Biochemistry', name: 'Lipid Profile (Fasting)', sample: 'SST Gold', fast: '10–12h', tat: '4 hrs', rate: 550 },
+      { id: 'creat', cat: 'Biochemistry', name: 'Serum Creatinine', sample: 'SST Gold', fast: 'No', tat: '2 hrs', rate: 150 },
+      { id: 'elec', cat: 'Biochemistry', name: 'Electrolytes (Na/K/Cl)', sample: 'SST Gold', fast: 'No', tat: '2 hrs', rate: 350 },
+      { id: 'ca', cat: 'Biochemistry', name: 'Serum Calcium', sample: 'SST Gold', fast: 'No', tat: '3 hrs', rate: 180 },
+      { id: 'uric', cat: 'Biochemistry', name: 'Uric Acid', sample: 'SST Gold', fast: 'No', tat: '3 hrs', rate: 150 },
+      { id: 'tsh', cat: 'CLIA', name: 'TSH (3rd Gen CLIA)', sample: 'SST Gold', fast: 'No', tat: '3–4 hrs', rate: 350 },
+      { id: 'tft', cat: 'CLIA', name: 'Thyroid Profile (FT3/FT4/TSH)', sample: 'SST Gold', fast: 'No', tat: '4 hrs', rate: 700 },
+      { id: 'ferr', cat: 'CLIA', name: 'Serum Ferritin', sample: 'SST Gold', fast: 'No', tat: '4 hrs', rate: 550 },
+      { id: 'b12', cat: 'CLIA', name: 'Vitamin B12', sample: 'SST Gold', fast: 'No', tat: '4–6 hrs', rate: 800 },
+      { id: 'vitd', cat: 'CLIA', name: '25-OH Vitamin D', sample: 'SST Gold', fast: 'No', tat: '4–6 hrs', rate: 1100 },
+      { id: 'trop', cat: 'CLIA', name: 'Troponin I (STAT)', sample: 'Li-Heparin', fast: 'No', tat: '45 min', rate: 900 },
+      { id: 'ure', cat: 'Micro/Path', name: 'Urine Routine & Microscopy', sample: 'Clean Cup', fast: 'No', tat: '2 hrs', rate: 120 },
+      { id: 'ucs', cat: 'Micro/Path', name: 'Urine Culture & Sensitivity', sample: 'Sterile Cup', fast: 'No', tat: '48–72 hrs', rate: 550 },
+      { id: 'sre', cat: 'Micro/Path', name: 'Stool Routine / Occult Blood', sample: 'Clean Cup', fast: 'No', tat: '3 hrs', rate: 150 },
+      { id: 'afb', cat: 'Micro/Path', name: 'Sputum AFB Stain', sample: 'Sterile Cup', fast: 'No', tat: 'Same day', rate: 200 }
+    ];
+
+    let activeCat = 'all';
+    const cart = new Set();
+
+    function getRates() {
+      return LabUtils.safeJSON(RATES_KEY, {});
+    }
+    function getRate(item) {
+      const r = getRates();
+      return typeof r[item.id] === 'number' ? r[item.id] : item.rate;
+    }
+    function setRate(id, val) {
+      const num = Math.max(0, parseFloat(val) || 0);
+      const r = getRates();
+      r[id] = num;
+      LabUtils.saveJSON(RATES_KEY, r);
+      renderCart();
+    }
+
+    function renderMenu() {
+      const q = document.getElementById('tdSearch').value.trim().toLowerCase();
+      const body = document.getElementById('tdBody');
+      body.innerHTML = '';
+      MENU.filter(t => (activeCat === 'all' || t.cat === activeCat) && (!q || (t.name + ' ' + t.cat + ' ' + t.sample).toLowerCase().includes(q))).forEach(t => {
+        const added = cart.has(t.id);
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td><strong>${t.name}</strong><br><span style="font-size:0.74rem; color:var(--text-muted);">${t.cat}</span></td>
+          <td style="font-size:0.8rem;">${t.sample}<br><span style="color:var(--text-muted);">Fast: ${t.fast}</span></td>
+          <td style="font-size:0.8rem; white-space:nowrap;">${t.tat}</td>
+          <td><input type="number" min="0" value="${getRate(t)}" style="width:74px; padding:0.35rem 0.45rem; border-radius:6px; border:1px solid var(--card-border); background:var(--surface-subtle); color:var(--text-main);" onchange="setRate('${t.id}', this.value)" /></td>
+          <td><button type="button" class="btn-icon-sm" style="${added ? 'background:var(--tint-emerald); color:#34d399; border-color:rgba(16,185,129,0.4);' : ''}" onclick="toggleCart('${t.id}')"><i class="fa-solid ${added ? 'fa-check' : 'fa-plus'}"></i></button></td>
+        `;
+        body.appendChild(tr);
+      });
+    }
+
+    function toggleCart(id) {
+      if (cart.has(id)) cart.delete(id); else cart.add(id);
+      renderMenu();
+      renderCart();
+    }
+    function clearCart() { cart.clear(); renderMenu(); renderCart(); }
+    function setTdCat(cat, btn) {
+      activeCat = cat;
+      btn.parentElement.querySelectorAll('.cat-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      renderMenu();
+    }
+
+    function renderCart() {
+      const items = MENU.filter(t => cart.has(t.id));
+      const box = document.getElementById('cartSummary');
+      if (!items.length) {
+        box.textContent = 'Tap "+" next to any test to build a patient estimate.';
+        return;
+      }
+      const subtotal = items.reduce((s, t) => s + getRate(t), 0);
+      const discPct = Math.min(100, Math.max(0, parseFloat(document.getElementById('qDisc').value) || 0));
+      const discAmt = subtotal * (discPct / 100);
+      const total = subtotal - discAmt;
+      const needsFast = items.some(t => t.fast !== 'No' && t.fast !== '2h post-meal');
+      const lab = (window.MDPL && window.MDPL.getLabSettings()) || { labName: 'MDPL Diagnostic Laboratory', phone: '' };
+      const pat = document.getElementById('qPatient').value.trim();
+
+      const lines = [
+        `${lab.labName.toUpperCase()} — TEST ESTIMATE`,
+        ...(pat ? [`Patient: ${pat}`] : []),
+        `Date: ${new Date().toLocaleDateString('en-IN')}`,
+        '----------------------------',
+        ...items.map((t, i) => `${i + 1}. ${t.name} — ₹${getRate(t).toFixed(0)}`),
+        '----------------------------',
+        `Subtotal: ₹${subtotal.toFixed(0)}`,
+        ...(discPct > 0 ? [`Discount (${discPct}%): -₹${discAmt.toFixed(0)}`] : []),
+        `Estimated Total: ₹${total.toFixed(0)}`,
+        ...(needsFast ? ['\nNote: Fasting sample required (8–12 hrs, plain water only).'] : []),
+        ...(lab.phone ? [`Contact: ${lab.phone}`] : [])
+      ];
+      box.textContent = lines.join('\n');
+    }
+
+    function copyQuote() {
+      if (!cart.size) return LabUtils.showToast('Add at least one test to the quote.');
+      navigator.clipboard.writeText(document.getElementById('cartSummary').textContent)
+        .then(() => LabUtils.showToast('WhatsApp estimate copied!'))
+        .catch(() => LabUtils.showToast('Unable to copy.'));
+    }
+
+    const s = document.getElementById('tdSearch');
+    const w = document.getElementById('tdSearchWrap');
+    s.addEventListener('input', () => { w.classList.toggle('has-value', s.value.length > 0); renderMenu(); });
+    document.getElementById('clearTdSearch').addEventListener('click', () => { s.value = ''; w.classList.remove('has-value'); s.focus(); renderMenu(); });
+
+    window.addEventListener('DOMContentLoaded', () => { renderMenu(); renderCart(); });
+  </script>
+
+  <!-- Vercel Speed Insights -->
+  <script>
+    window.si = window.si || function () { (window.siq = window.siq || []).push(arguments); };
+  </script>
+  <script defer src="/_vercel/speed-insights/script.js"></script>
+</body>
+</html>

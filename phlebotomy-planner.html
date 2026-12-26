@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Phlebotomy tube and home-collection planner: select tests to compute exact vacutainer tubes, minimum blood volume (mL), CLSI order of draw, fasting status, and transport notes." />
+  <title>Phlebotomy Tube & Home-Collection Planner | Swagato Bag</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="style.css">
+  <script src="utils.js"></script>
+  <script src="app.js"></script>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23070b14'/%3E%3Cpath d='M12 6h8v2h-1v6.2l5.4 9.1A2 2 0 0 1 22.7 26H9.3a2 2 0 0 1-1.7-2.7L13 14.2V8h-1V6zm3 2v6.8L10.8 22h10.4L17 14.8V8h-2z' fill='%2300f2fe'/%3E%3C/svg%3E" />
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#070b14" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="Phlebotomy Tube & Home-Collection Planner | Swagato Bag" />
+  <meta property="og:description" content="Phlebotomy tube and home-collection planner: select tests to compute exact vacutainer tubes, minimum blood volume (mL), CLSI order of draw, fasting status, and transport notes." />
+</head>
+<body class="page-phleb">
+  <header>
+    <a href="index.html" class="brand"><i class="fa-solid fa-syringe"></i><span>Phlebotomy Tube Planner</span></a>
+    <div class="nav-actions">
+      <a href="test-directory.html" class="nav-btn"><i class="fa-solid fa-list-check"></i> Test Menu</a>
+      <a href="safety-sop.html" class="nav-btn"><i class="fa-solid fa-shield-virus"></i> Order of Draw</a>
+      <a href="patient-prep.html" class="nav-btn"><i class="fa-solid fa-person-circle-check"></i> Patient Prep</a>
+      <a href="index.html" class="nav-btn"><i class="fa-solid fa-house"></i> Home</a>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="hero-banner">
+      <div>
+        <h1>Tube &amp; Home-Collection Planner</h1>
+        <p>Tap all requested tests to instantly calculate the <strong>exact vacutainer tubes</strong> to carry in <strong>CLSI Order of Draw</strong>, minimum total blood volume (mL), fasting requirements, and special transport notes.</p>
+      </div>
+      <div class="toolbar-actions">
+        <button type="button" class="btn-secondary" onclick="selectPreset(['CBC','HbA1c','FBS','Lipid','LFT','RFT','TSH'])"><i class="fa-solid fa-wand-magic-sparkles"></i> Master Panel</button>
+        <button type="button" class="btn-secondary btn-danger-ghost" onclick="clearSelection()"><i class="fa-solid fa-rotate-left"></i> Clear</button>
+      </div>
+    </div>
+
+    <div class="qc-panel">
+      <div class="panel-header">
+        <h2><i class="fa-solid fa-vial"></i> Select Requested Tests</h2>
+        <span id="selCount" class="result-count">0 tests selected</span>
+      </div>
+      <div class="chip-grid" id="testChips"></div>
+    </div>
+
+    <div class="kpi-strip">
+      <div class="kpi-tile"><span class="kpi-label">Tubes / Containers</span><span class="kpi-val" id="kpiTubes">0</span><span class="kpi-sub">Deduplicated list</span></div>
+      <div class="kpi-tile"><span class="kpi-label">Min Blood Volume</span><span class="kpi-val" id="kpiVol">0 mL</span><span class="kpi-sub">Estimated draw</span></div>
+      <div class="kpi-tile"><span class="kpi-label">Fasting Required?</span><span class="kpi-val" id="kpiFast">No</span><span class="kpi-sub" id="kpiFastSub">Non-fasting OK</span></div>
+    </div>
+
+    <section>
+      <h2 class="section-title"><i class="fa-solid fa-vial-circle-check"></i> Tubes to Carry (CLSI Order of Draw)</h2>
+      <div class="draw-grid" id="tubeOutput"></div>
+      <div id="tubeEmpty" class="empty-state">Select one or more tests above to generate your draw checklist.</div>
+    </section>
+
+    <div class="utility-card">
+      <div class="toolbar-row">
+        <h3><i class="fa-regular fa-clipboard"></i> Copyable Home-Collection Checklist</h3>
+        <div class="toolbar-actions">
+          <button type="button" class="btn-secondary" onclick="copyChecklist()"><i class="fa-regular fa-copy"></i> Copy for WhatsApp</button>
+          <button type="button" class="btn-secondary" onclick="window.print()"><i class="fa-solid fa-print"></i> Print Slip</button>
+        </div>
+      </div>
+      <div id="slipPreview" class="summary-pre">Select tests above to build the phlebotomist collection slip.</div>
+    </div>
+  </main>
+
+  <footer>&copy; Swagato Bag. Laboratory Incharge &amp; Medical Technologist. Phlebotomy Planning Reference.</footer>
+
+  <script>
+    const TUBES = {
+      culture:  { order: 1, name: 'Blood Culture (Aer + Anaer)', color: '#cbd5e1', vol: 10, note: 'Sterile draw first — clean skin with chlorhexidine/alcohol.' },
+      blue:     { order: 2, name: 'Light Blue (Citrate 3.2%)',   color: '#38bdf8', vol: 2.7, note: 'Strict 9:1 fill line required; invert 3–4× gently.' },
+      gold:     { order: 3, name: 'Gold SST / Red (Serum)',      color: '#f43f5e', vol: 4.0, note: 'Clot 20–30 min before spin; invert 5×.' },
+      green:    { order: 4, name: 'Green (Lithium Heparin)',     color: '#10b981', vol: 3.0, note: 'STAT plasma / chill if ammonia; invert 8–10×.' },
+      lavender: { order: 5, name: 'Lavender (K₂ EDTA)',          color: '#6366f1', vol: 3.0, note: 'Invert 8–10× gently; never shake (avoid hemolysis).' },
+      grey:     { order: 6, name: 'Grey (NaF / K-Oxalate)',      color: '#94a3b8', vol: 2.0, note: 'Glycolysis inhibitor; invert 8–10×.' },
+      urine_st: { order: 7, name: 'Sterile Urine Container',     color: '#eab308', vol: 0, note: 'Midstream clean-catch; deliver within 1 hr.' },
+      urine_rt: { order: 8, name: 'Clean Urine Container',       color: '#facc15', vol: 0, note: 'Fresh urine sample for routine/microscopy.' },
+      stool:    { order: 9, name: 'Clean Stool Container',       color: '#a16207', vol: 0, note: 'Avoid urine/water contamination; fresh sample.' },
+      sputum:   { order: 10, name: 'Sterile Sputum Cup',         color: '#06b6d4', vol: 0, note: 'Early morning deep-cough specimen.' }
+    };
+
+    const TESTS = [
+      { id: 'CBC', label: 'CBC (Hemogram)', tube: 'lavender', fast: false, note: '' },
+      { id: 'HbA1c', label: 'HbA1c (HPLC)', tube: 'lavender', fast: false, note: '' },
+      { id: 'ESR', label: 'ESR (Westergren)', tube: 'lavender', fast: false, note: 'Run within 2–4 hrs.' },
+      { id: 'PBS', label: 'Peripheral Smear (PBS)', tube: 'lavender', fast: false, note: 'Make fresh slide promptly.' },
+      { id: 'PTINR', label: 'PT / INR', tube: 'blue', fast: false, note: 'Exact 9:1 fill mark.' },
+      { id: 'aPTT', label: 'aPTT', tube: 'blue', fast: false, note: 'Exact 9:1 fill mark.' },
+      { id: 'DDimer', label: 'D-Dimer', tube: 'blue', fast: false, note: 'Process promptly.' },
+      { id: 'FBS', label: 'Fasting Blood Sugar', tube: 'grey', fast: true, note: '8–10 hr fast required.' },
+      { id: 'PPBS', label: 'PP Blood Sugar (2 hr)', tube: 'grey', fast: false, note: 'Exactly 2 hrs after meal start.' },
+      { id: 'RBS', label: 'Random Blood Sugar', tube: 'grey', fast: false, note: '' },
+      { id: 'LFT', label: 'LFT (Liver Panel)', tube: 'gold', fast: false, note: 'Protect bilirubin from direct light.' },
+      { id: 'RFT', label: 'RFT (Renal / KFT)', tube: 'gold', fast: false, note: '' },
+      { id: 'Lipid', label: 'Lipid Profile', tube: 'gold', fast: true, note: '10–12 hr fast required.' },
+      { id: 'Electrolytes', label: 'Electrolytes (Na/K/Cl)', tube: 'gold', fast: false, note: 'Avoid fist clenching & hemolysis.' },
+      { id: 'Calcium', label: 'Calcium / Albumin', tube: 'gold', fast: false, note: '' },
+      { id: 'UricAcid', label: 'Uric Acid', tube: 'gold', fast: false, note: '' },
+      { id: 'TSH', label: 'Thyroid Panel (TSH/FT3/FT4)', tube: 'gold', fast: false, note: 'Morning draw preferred.' },
+      { id: 'Ferritin', label: 'Ferritin / Iron', tube: 'gold', fast: true, note: 'Morning fasting ideal for serum iron.' },
+      { id: 'VitB12', label: 'Vitamin B12', tube: 'gold', fast: false, note: 'Protect from light.' },
+      { id: 'VitD', label: '25-OH Vitamin D', tube: 'gold', fast: false, note: '' },
+      { id: 'Troponin', label: 'Troponin I (STAT)', tube: 'green', fast: false, note: 'Transport immediately (STAT).' },
+      { id: 'Ammonia', label: 'Serum Ammonia (NH₃)', tube: 'green', fast: false, note: 'CHILL ON ICE & spin immediately!' },
+      { id: 'BloodCult', label: 'Blood Culture', tube: 'culture', fast: false, note: 'Draw BEFORE antibiotic dose.' },
+      { id: 'UrineRE', label: 'Urine Routine / Micro', tube: 'urine_rt', fast: false, note: '' },
+      { id: 'UrineCS', label: 'Urine Culture (MSU)', tube: 'urine_st', fast: false, note: '' },
+      { id: 'StoolRE', label: 'Stool Routine / FOBT', tube: 'stool', fast: false, note: 'No meat/iron 48h for FOBT.' },
+      { id: 'Sputum', label: 'Sputum AFB / Culture', tube: 'sputum', fast: false, note: '' }
+    ];
+
+    const selected = new Set();
+
+    function renderChips() {
+      const wrap = document.getElementById('testChips');
+      wrap.innerHTML = '';
+      TESTS.forEach(t => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'test-chip' + (selected.has(t.id) ? ' selected' : '');
+        b.textContent = t.label;
+        b.onclick = () => {
+          if (selected.has(t.id)) selected.delete(t.id);
+          else selected.add(t.id);
+          renderChips();
+          renderPlan();
+        };
+        wrap.appendChild(b);
+      });
+    }
+
+    function selectPreset(ids) {
+      selected.clear();
+      ids.forEach(id => selected.add(id));
+      renderChips();
+      renderPlan();
+    }
+
+    function clearSelection() {
+      selected.clear();
+      renderChips();
+      renderPlan();
+    }
+
+    function renderPlan() {
+      const chosen = TESTS.filter(t => selected.has(t.id));
+      document.getElementById('selCount').textContent = `${chosen.length} test${chosen.length === 1 ? '' : 's'} selected`;
+
+      const tubeMap = {};
+      let fasting = false;
+      chosen.forEach(t => {
+        if (t.fast) fasting = true;
+        if (!tubeMap[t.tube]) tubeMap[t.tube] = { ...TUBES[t.tube], tests: [], notes: [] };
+        tubeMap[t.tube].tests.push(t.label);
+        if (t.note) tubeMap[t.tube].notes.push(t.note);
+      });
+
+      const list = Object.values(tubeMap).sort((a, b) => a.order - b.order);
+      const totalVol = list.reduce((sum, x) => sum + x.vol, 0);
+
+      document.getElementById('kpiTubes').textContent = list.length;
+      document.getElementById('kpiVol').textContent = `${totalVol.toFixed(1)} mL`;
+      const fEl = document.getElementById('kpiFast');
+      fEl.textContent = fasting ? 'YES' : 'No';
+      fEl.classList.remove('kpi-warn', 'kpi-good');
+      fEl.classList.add(fasting ? 'kpi-warn' : 'kpi-good');
+      document.getElementById('kpiFastSub').textContent = fasting ? '8–12 hr water-only fast' : 'Non-fasting acceptable';
+
+      const out = document.getElementById('tubeOutput');
+      out.innerHTML = '';
+      document.getElementById('tubeEmpty').style.display = list.length ? 'none' : 'block';
+
+      list.forEach((tb, i) => {
+        const card = document.createElement('div');
+        card.className = 'tube-card';
+        card.style.setProperty('--tube-color', tb.color);
+        card.innerHTML = `
+          <span class="tube-step">Draw #${i + 1}${tb.vol ? ' · ~' + tb.vol + ' mL' : ''}</span>
+          <h4>${tb.name}</h4>
+          <p>${tb.tests.join(', ')}</p>
+          <div class="tube-meta">${tb.notes.length ? tb.notes.join(' · ') : tb.note}</div>
+        `;
+        out.appendChild(card);
+      });
+
+      const labName = (window.MDPL && window.MDPL.getLabSettings().labName) || 'MDPL Diagnostic Laboratory';
+      const slip = list.length
+        ? [
+            `${labName.toUpperCase()} — COLLECTION SLIP`,
+            `Tests (${chosen.length}): ${chosen.map(c => c.label).join(', ')}`,
+            `Fasting Required: ${fasting ? 'YES (8–12 hrs, plain water only)' : 'No'}`,
+            `Min Blood Volume: ~${totalVol.toFixed(1)} mL`,
+            '',
+            'TUBES IN CLSI ORDER OF DRAW:',
+            ...list.map((tb, i) => `${i + 1}. ${tb.name}${tb.vol ? ' (~' + tb.vol + ' mL)' : ''} — ${tb.tests.join(', ')}${tb.notes.length ? ' [' + tb.notes.join('; ') + ']' : ''}`)
+          ].join('\n')
+        : 'Select tests above to build the phlebotomist collection slip.';
+      document.getElementById('slipPreview').textContent = slip;
+    }
+
+    function copyChecklist() {
+      const txt = document.getElementById('slipPreview').textContent;
+      if (!selected.size) return LabUtils.showToast('Select at least one test first.');
+      navigator.clipboard.writeText(txt)
+        .then(() => LabUtils.showToast('Collection slip copied!'))
+        .catch(() => LabUtils.showToast('Unable to copy.'));
+    }
+
+    window.addEventListener('DOMContentLoaded', () => { renderChips(); renderPlan(); });
+  </script>
+
+  <!-- Vercel Speed Insights -->
+  <script>
+    window.si = window.si || function () { (window.siq = window.siq || []).push(arguments); };
+  </script>
+  <script defer src="/_vercel/speed-insights/script.js"></script>
+</body>
+</html>

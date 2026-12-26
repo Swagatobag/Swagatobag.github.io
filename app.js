@@ -1,32 +1,54 @@
 /* ==========================================================================
-   Shared App Shell: Theme Toggle, Ctrl+K Quick Jump, Lab Branding, PWA SW
-   Loaded on every HTML page. Zero external dependencies.
+   Shared App Shell: Theme Toggle, Chart.js Theme Sync, Ctrl+K Quick Jump,
+   Lab Branding (+ Optional Logo), Idle Auto-Lock, Traffic Tracker, PWA SW
    ========================================================================== */
 (function () {
   const THEME_KEY = 'mdpl_theme';
   const SETTINGS_KEY = 'mdpl_lab_settings_v1';
 
-  // Apply theme immediately to avoid flash of wrong theme
   function getTheme() {
-    try {
-      return localStorage.getItem(THEME_KEY) || 'dark';
-    } catch (e) {
-      return 'dark';
+    try { return localStorage.getItem(THEME_KEY) || 'dark'; } catch (e) { return 'dark'; }
+  }
+
+  function syncChartsTheme(theme) {
+    if (typeof window.Chart === 'undefined') return;
+    const isLight = theme === 'light';
+    const tickColor = isLight ? '#475569' : '#94a3b8';
+    const gridColor = isLight ? 'rgba(15, 23, 42, 0.08)' : 'rgba(255, 255, 255, 0.06)';
+    const legendColor = isLight ? '#1e293b' : '#cbd5e1';
+
+    if (Chart.defaults) {
+      Chart.defaults.color = tickColor;
+      if (Chart.defaults.borderColor !== undefined) Chart.defaults.borderColor = gridColor;
     }
+
+    const instances = Chart.instances ? Object.values(Chart.instances) : [];
+    instances.forEach((chart) => {
+      if (!chart || !chart.options) return;
+      if (chart.options.scales) {
+        Object.values(chart.options.scales).forEach((scale) => {
+          if (scale.ticks) scale.ticks.color = tickColor;
+          if (scale.grid && scale.grid.display !== false) scale.grid.color = gridColor;
+        });
+      }
+      if (chart.options.plugins && chart.options.plugins.legend && chart.options.plugins.legend.labels) {
+        chart.options.plugins.legend.labels.color = legendColor;
+      }
+      try { chart.update('none'); } catch (e) {}
+    });
   }
 
   function applyTheme(theme) {
     document.documentElement.setAttribute('data-theme', theme);
     const metaTheme = document.querySelector('meta[name="theme-color"]');
-    if (metaTheme) {
-      metaTheme.setAttribute('content', theme === 'light' ? '#f2f6fb' : '#070b14');
-    }
-    document.querySelectorAll('[data-theme-toggle]').forEach(btn => {
+    if (metaTheme) metaTheme.setAttribute('content', theme === 'light' ? '#f2f6fb' : '#070b14');
+    document.querySelectorAll('[data-theme-toggle]').forEach((btn) => {
       const icon = btn.querySelector('i');
       if (icon) icon.className = theme === 'light' ? 'fa-solid fa-moon' : 'fa-solid fa-sun';
       btn.setAttribute('title', theme === 'light' ? 'Switch to Dark Mode' : 'Switch to Light Mode');
       btn.setAttribute('aria-label', theme === 'light' ? 'Switch to Dark Mode' : 'Switch to Light Mode');
     });
+    syncChartsTheme(theme);
   }
 
   function toggleTheme() {
@@ -35,38 +57,42 @@
     applyTheme(next);
   }
 
-  // Expose helper for settings.html and other pages
+  function getLabSettings() {
+    const defaults = {
+      labName: 'MDPL Diagnostic Laboratory',
+      address: '',
+      phone: '+91 8759003758',
+      docPrefix: 'LAB',
+      defaultStaff: 'SB',
+      showLogoOnForms: false,
+      logoDataUrl: '',
+      autoLockMins: 30
+    };
+    try {
+      const raw = localStorage.getItem(SETTINGS_KEY);
+      return raw ? { ...defaults, ...JSON.parse(raw) } : defaults;
+    } catch (e) {
+      return defaults;
+    }
+  }
+
   window.MDPL = {
     getTheme,
+    syncChartsTheme,
     setTheme(t) {
       try { localStorage.setItem(THEME_KEY, t); } catch (e) {}
       applyTheme(t);
     },
-    getLabSettings() {
-      const defaults = {
-        labName: 'MDPL Diagnostic Laboratory',
-        address: '',
-        phone: '+91 8759003758',
-        docPrefix: 'LAB',
-        defaultStaff: 'SB'
-      };
-      try {
-        const raw = localStorage.getItem(SETTINGS_KEY);
-        return raw ? { ...defaults, ...JSON.parse(raw) } : defaults;
-      } catch (e) {
-        return defaults;
-      }
-    },
+    getLabSettings,
     saveLabSettings(obj) {
       try { localStorage.setItem(SETTINGS_KEY, JSON.stringify(obj)); } catch (e) {}
     },
-    openCommandPalette
+    openCommandPalette,
+    applyLabBranding
   };
 
-  // Run before DOMContentLoaded
   applyTheme(getTheme());
 
-  // Command Palette Search Index across all 18 pages + key features
   const NAV_INDEX = [
     { title: 'Home & Portfolio', sub: 'Overview, readiness widget & all modules', href: 'index.html', icon: 'fa-house', cat: 'Home' },
     { title: 'Clinical Calculators (13 Tools)', sub: 'INR, BUN/Cr, ABG, eGFR, Lipids, Anion Gap, De Ritis, Mentzer, Unit Conv, Dilution', href: 'dashboard.html', icon: 'fa-calculator', cat: 'Login' },
@@ -80,25 +106,21 @@
     { title: 'EQAS / PT & CAPA Register', sub: 'External QC SDI Z-scores & ISO 15189 corrective actions', href: 'eqas-capa.html', icon: 'fa-clipboard-check', cat: 'Login' },
     { title: 'TAT & SLA Monitor', sub: 'STAT vs Routine turnaround times & SLA compliance chart', href: 'tat-monitor.html', icon: 'fa-stopwatch', cat: 'Login' },
     { title: 'Shift Handover & Downtime Log', sub: 'Analyzer status, tickets, pending reruns, WhatsApp brief', href: 'shift-handover.html', icon: 'fa-clipboard-list', cat: 'Login' },
+    { title: 'Delta Check & Plausibility Tool', sub: 'Previous vs current result swing auditor before report release', href: 'delta-check.html', icon: 'fa-code-compare', cat: 'Login' },
+    { title: 'Calibration, PM & AMC Tracker', sub: 'Pipettes, centrifuges, thermometers & analyzer service due dates', href: 'calibration-amc.html', icon: 'fa-screwdriver-wrench', cat: 'Login' },
+    { title: 'Staff Training & Vaccination Log', sub: 'Hep B doses, Anti-HBs titer, competency & biosafety renewals', href: 'staff-compliance.html', icon: 'fa-user-check', cat: 'Login' },
+    { title: 'Phlebotomy Tube Planner', sub: 'Pick tests → exact tubes, volume mL, order of draw & transport rules', href: 'phlebotomy-planner.html', icon: 'fa-syringe', cat: 'Open' },
+    { title: 'Lab Test Menu & Quote Builder', sub: 'Searchable test directory, editable rates & WhatsApp estimate', href: 'test-directory.html', icon: 'fa-list-check', cat: 'Open' },
     { title: 'Master Reference Intervals', sub: '35 analytes split by adult male/female, pediatric & tube matrix', href: 'reference-ranges.html', icon: 'fa-book-medical', cat: 'Open' },
     { title: 'Specimen Rejection Guide', sub: 'HIL visual bars, R-01 to R-07 criteria, notice generator', href: 'sample-rejection.html', icon: 'fa-ban', cat: 'Open' },
     { title: 'Microscopy Bench Sheet', sub: 'Urine casts/crystals, stool mount, PBS RBC morphology, Gram stain', href: 'microscopy-bench.html', icon: 'fa-bacterium', cat: 'Open' },
     { title: 'Patient Prep (EN / বাংলা / हिन्दी)', sub: 'Fasting, OGTT, 24-hr urine, MSU, sputum & stool with QR codes', href: 'patient-prep.html', icon: 'fa-person-circle-check', cat: 'Open' },
     { title: 'Printable Blank A4 Forms', sub: 'Maintenance, panic call, temp chart, spill, PEP & rejection forms', href: 'forms.html', icon: 'fa-print', cat: 'Open' },
-    { title: 'Settings, Branding & Backup', sub: 'Lab name/header branding, JSON backup/restore & theme', href: 'settings.html', icon: 'fa-gear', cat: 'Open' },
-    { title: 'Admin Control Panel', sub: 'Traffic monitor, quick-add hub, lab data overview & security', href: 'admin.html', icon: 'fa-user-shield', cat: 'Admin' },
-    // Deep jump shortcuts
-    { title: '1% NaOCl Bleach Dilution Calculator', sub: 'Safety SOP bench utility (C1V1 = C2V2)', href: 'safety-sop.html#bleachResult', icon: 'fa-flask', cat: 'Shortcut' },
-    { title: 'CLSI Standard Order of Draw', sub: '6-tube draw sequence & inversions', href: 'safety-sop.html', icon: 'fa-vial-circle-check', cat: 'Shortcut' },
-    { title: 'Gram Stain Protocol', sub: 'Crystal violet, iodine, decolorizer, safranin', href: 'microscopy-bench.html#gram', icon: 'fa-bacteria', cat: 'Shortcut' },
-    { title: 'PBS RBC Morphology Guide', sub: 'Target cells, schistocytes, spherocytes, burr cells', href: 'microscopy-bench.html#pbs', icon: 'fa-droplet', cat: 'Shortcut' }
+    { title: 'Settings, Branding & Backup', sub: 'Lab name/logo branding, auto-lock, JSON backup/restore & theme', href: 'settings.html', icon: 'fa-gear', cat: 'Open' },
+    { title: 'Admin Control Panel', sub: 'Traffic monitor, NABL audit pack, quick-add hub & security', href: 'admin.html', icon: 'fa-user-shield', cat: 'Admin' }
   ];
 
-  let cmdOverlay = null;
-  let cmdInput = null;
-  let cmdList = null;
-  let selectedIdx = 0;
-  let currentMatches = [];
+  let cmdOverlay = null, cmdInput = null, cmdList = null, selectedIdx = 0, currentMatches = [];
 
   function ensureCommandPalette() {
     if (cmdOverlay) return;
@@ -125,14 +147,9 @@
     cmdInput = cmdOverlay.querySelector('#cmdSearchInput');
     cmdList = cmdOverlay.querySelector('#cmdList');
 
-    cmdOverlay.addEventListener('click', (e) => {
-      if (e.target === cmdOverlay) closeCommandPalette();
-    });
+    cmdOverlay.addEventListener('click', (e) => { if (e.target === cmdOverlay) closeCommandPalette(); });
     cmdOverlay.querySelector('#cmdCloseBtn').addEventListener('click', closeCommandPalette);
-    cmdInput.addEventListener('input', () => {
-      selectedIdx = 0;
-      renderCmdList();
-    });
+    cmdInput.addEventListener('input', () => { selectedIdx = 0; renderCmdList(); });
     cmdInput.addEventListener('keydown', (e) => {
       if (e.key === 'ArrowDown') {
         e.preventDefault();
@@ -153,9 +170,7 @@
 
   function renderCmdList() {
     const q = cmdInput.value.trim().toLowerCase();
-    currentMatches = NAV_INDEX.filter(item =>
-      !q || (item.title + ' ' + item.sub + ' ' + item.cat).toLowerCase().includes(q)
-    );
+    currentMatches = NAV_INDEX.filter(item => !q || (item.title + ' ' + item.sub + ' ' + item.cat).toLowerCase().includes(q));
     cmdList.innerHTML = '';
     if (!currentMatches.length) {
       cmdList.innerHTML = '<div class="empty-state" style="padding:1.25rem;">No matching pages or tools.</div>';
@@ -256,45 +271,76 @@
   }
 
   function applyLabBranding() {
-    const s = window.MDPL.getLabSettings();
-    // Apply custom branding to printable A4 sheets if present
-    document.querySelectorAll('.print-sheet-header p').forEach(p => {
-      if (s.labName && !p.dataset.branded) {
+    const s = getLabSettings();
+    const logoSrc = s.logoDataUrl || (s.showLogoOnForms ? 'assets/logo.jpg' : '');
+    document.querySelectorAll('.print-sheet-header').forEach((header) => {
+      const p = header.querySelector('p');
+      if (p && s.labName && !p.dataset.branded) {
         p.dataset.branded = '1';
         const extra = [s.labName, s.address, s.phone].filter(Boolean).join(' · ');
         p.textContent = `${extra} — ${p.textContent}`;
       }
+      if (s.docPrefix && s.docPrefix !== 'LAB' && !header.dataset.prefixDone) {
+        header.dataset.prefixDone = '1';
+        header.innerHTML = header.innerHTML.replace(/Doc ID:\s*LAB-/g, `Doc ID: ${s.docPrefix}-`);
+      }
+      if (logoSrc && !header.querySelector('.print-brand-logo')) {
+        const img = document.createElement('img');
+        img.src = logoSrc;
+        img.alt = s.labName || 'Lab logo';
+        img.className = 'print-brand-logo';
+        header.insertBefore(img, header.firstChild);
+      }
     });
-    if (s.docPrefix && s.docPrefix !== 'LAB') {
-      document.querySelectorAll('.print-sheet-header').forEach(h => {
-        h.innerHTML = h.innerHTML.replace(/Doc ID:\s*LAB-/g, `Doc ID: ${s.docPrefix}-`);
-      });
-    }
-    // Prefill default staff initials if empty on temp-log / shift-handover
     const ti = document.getElementById('tempInitials');
     if (ti && !ti.value && s.defaultStaff) ti.value = s.defaultStaff;
   }
 
-  window.MDPL.applyLabBranding = applyLabBranding;
+  function setupIdleAutoLock() {
+    // Only protect authenticated workspace pages (those with #authCheckOverlay)
+    if (!document.getElementById('authCheckOverlay')) return;
+    const mins = parseInt(getLabSettings().autoLockMins, 10);
+    if (!mins || mins <= 0) return;
 
-  function registerServiceWorker() {
-    if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
-      navigator.serviceWorker.register('./sw.js').catch(() => { /* ignore in dev */ });
+    const timeoutMs = mins * 60 * 1000;
+    let timer = null;
+    let lockEl = null;
+
+    function showLock() {
+      if (!lockEl) {
+        lockEl = document.createElement('div');
+        lockEl.className = 'idle-lock-overlay';
+        lockEl.innerHTML = `
+          <div class="idle-lock-card">
+            <i class="fa-solid fa-lock" style="font-size:2rem; color:var(--accent-cyan);"></i>
+            <h2 style="font-family:var(--font-display); font-size:1.35rem;">Session Paused (${mins}m Idle)</h2>
+            <p style="font-size:0.86rem; color:var(--text-muted);">Screen blurred for bench privacy. Resume working or return to Home.</p>
+            <div class="toolbar-actions" style="justify-content:center;">
+              <button type="button" class="action-btn" style="width:auto;" id="idleUnlockBtn"><i class="fa-solid fa-unlock"></i> Resume Session</button>
+              <a href="index.html" class="btn-secondary">Home</a>
+            </div>
+          </div>
+        `;
+        document.body.appendChild(lockEl);
+        lockEl.querySelector('#idleUnlockBtn').addEventListener('click', () => {
+          lockEl.classList.remove('active');
+          resetTimer();
+        });
+      }
+      lockEl.classList.add('active');
     }
+
+    function resetTimer() {
+      clearTimeout(timer);
+      if (lockEl && lockEl.classList.contains('active')) return;
+      timer = setTimeout(showLock, timeoutMs);
+    }
+
+    ['mousemove', 'keydown', 'click', 'scroll', 'touchstart'].forEach((evt) => {
+      document.addEventListener(evt, resetTimer, { passive: true });
+    });
+    resetTimer();
   }
-
-  // Global keyboard shortcuts: Ctrl+K / Cmd+K (and / outside inputs)
-  document.addEventListener('keydown', (e) => {
-    const tag = (e.target.tagName || '').toLowerCase();
-    const typing = tag === 'input' || tag === 'textarea' || tag === 'select' || e.target.isContentEditable;
-    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
-      e.preventDefault();
-      openCommandPalette();
-    } else if (!typing && e.key === '/') {
-      e.preventDefault();
-      openCommandPalette();
-    }
-  });
 
   function recordPageView() {
     const KEY = 'mdpl_analytics_v1';
@@ -312,15 +358,37 @@
       data.recent.unshift({ page, ts: new Date().toISOString() });
       if (data.recent.length > 40) data.recent.length = 40;
       localStorage.setItem(KEY, JSON.stringify(data));
-    } catch (e) { /* storage unavailable */ }
+    } catch (e) {}
   }
+
+  function registerServiceWorker() {
+    if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
+      navigator.serviceWorker.register('./sw.js').catch(() => {});
+    }
+  }
+
+  document.addEventListener('keydown', (e) => {
+    const tag = (e.target.tagName || '').toLowerCase();
+    const typing = tag === 'input' || tag === 'textarea' || tag === 'select' || e.target.isContentEditable;
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+      e.preventDefault();
+      openCommandPalette();
+    } else if (!typing && e.key === '/') {
+      e.preventDefault();
+      openCommandPalette();
+    }
+  });
 
   document.addEventListener('DOMContentLoaded', () => {
     injectHeaderControls();
     applyLabBranding();
     recordPageView();
+    setupIdleAutoLock();
     registerServiceWorker();
   });
 
-  window.addEventListener('load', applyLabBranding);
+  window.addEventListener('load', () => {
+    applyLabBranding();
+    syncChartsTheme(getTheme());
+  });
 })();

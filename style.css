@@ -3550,3 +3550,160 @@ html[data-theme="light"] ::-webkit-scrollbar-thumb {
     display: none !important;
   }
 }
+
+/* 23. Idle Lock Overlay, Print Logo, Audit Pack, Tube Chips & Quote Cart
+   -------------------------------------------------------------------------- */
+.idle-lock-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(3, 7, 18, 0.72);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  z-index: 99998;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 1.5rem;
+}
+
+.idle-lock-overlay.active {
+  display: flex;
+}
+
+.idle-lock-card {
+  background: var(--card-bg-strong);
+  border: 1px solid var(--card-border-hover);
+  border-radius: 22px;
+  padding: 2rem;
+  max-width: 390px;
+  width: 100%;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.85rem;
+  box-shadow: 0 28px 60px -16px rgba(0, 0, 0, 0.7);
+}
+
+.print-brand-logo {
+  max-height: 54px;
+  max-width: 120px;
+  object-fit: contain;
+  border-radius: 6px;
+  flex-shrink: 0;
+}
+
+/* Selectable test chips (Phlebotomy Planner) */
+.chip-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.55rem;
+}
+
+.test-chip {
+  padding: 0.45rem 0.9rem;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--card-border);
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--text-secondary);
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all var(--transition-fast);
+}
+
+.test-chip:hover {
+  border-color: var(--card-border-hover);
+  color: var(--accent-cyan);
+}
+
+.test-chip.selected {
+  background: var(--accent-gradient);
+  border-color: transparent;
+  color: #050a14;
+}
+
+html[data-theme="light"] .test-chip {
+  background: rgba(15, 23, 42, 0.04);
+  color: #0f172a;
+}
+
+html[data-theme="light"] .test-chip.selected {
+  color: #fff;
+}
+
+/* Printable Monthly NABL Audit Pack inside admin.html */
+.audit-pack-sheet {
+  display: none;
+  background: #fff;
+  color: #0f172a;
+  padding: 1.5rem;
+  border-radius: 12px;
+  border: 1px solid #cbd5e1;
+}
+
+.audit-pack-sheet.active-preview {
+  display: block;
+}
+
+.audit-kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 0.65rem;
+  margin: 1rem 0;
+}
+
+.audit-kpi-box {
+  border: 1px solid #94a3b8;
+  border-radius: 6px;
+  padding: 0.6rem 0.7rem;
+}
+
+.audit-kpi-box .ak-label {
+  font-size: 0.68rem;
+  text-transform: uppercase;
+  color: #475569;
+  font-weight: 700;
+}
+
+.audit-kpi-box .ak-val {
+  font-size: 1.15rem;
+  font-weight: 800;
+  color: #0f172a;
+  margin-top: 0.15rem;
+}
+
+@media print {
+  .page-admin .hero-banner,
+  .page-admin .kpi-strip,
+  .page-admin .utility-grid,
+  .page-admin section,
+  .page-admin .table-card,
+  .page-admin .utility-card,
+  .page-admin footer {
+    display: none !important;
+  }
+
+  .page-admin .audit-pack-sheet.active-preview {
+    display: block !important;
+    border: none !important;
+    padding: 0 !important;
+  }
+}
+
+.error-hero {
+  text-align: center;
+  padding: 3.5rem 2rem;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+}
+
+.error-code {
+  font-family: var(--font-display);
+  font-size: clamp(3.5rem, 10vw, 6rem);
+  font-weight: 800;
+  line-height: 1;
+  color: var(--accent-cyan);
+  letter-spacing: -0.04em;
+}

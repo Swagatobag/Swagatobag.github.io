@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Pre-release laboratory delta check and plausibility auditor to detect sample swaps, IV-fluid dilution, hemolysis, and EDTA contamination before releasing reports." />
+  <title>Report Delta Check & Plausibility Auditor | Swagato Bag</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="style.css">
+  <script src="utils.js"></script>
+  <script src="app.js"></script>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23070b14'/%3E%3Cpath d='M12 6h8v2h-1v6.2l5.4 9.1A2 2 0 0 1 22.7 26H9.3a2 2 0 0 1-1.7-2.7L13 14.2V8h-1V6zm3 2v6.8L10.8 22h10.4L17 14.8V8h-2z' fill='%2300f2fe'/%3E%3C/svg%3E" />
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#070b14" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="Report Delta Check & Plausibility Auditor | Swagato Bag" />
+  <meta property="og:description" content="Pre-release laboratory delta check and plausibility auditor to detect sample swaps, IV-fluid dilution, hemolysis, and EDTA contamination before releasing reports." />
+</head>
+<body class="page-delta">
+  <div id="authCheckOverlay">
+    <div class="spinner"></div>
+    <p style="color: var(--text-muted); font-size: 0.9rem;">Verifying lab portal credentials...</p>
+  </div>
+
+  <header>
+    <div class="brand"><i class="fa-solid fa-code-compare"></i><span>Delta Check Auditor</span></div>
+    <div class="nav-actions">
+      <a href="dashboard.html" class="nav-btn"><i class="fa-solid fa-calculator"></i> Calculators</a>
+      <a href="qc-matrix.html" class="nav-btn"><i class="fa-solid fa-chart-line"></i> QC Matrix</a>
+      <a href="critical-alerts.html" class="nav-btn"><i class="fa-solid fa-triangle-exclamation"></i> Alerts</a>
+      <a href="index.html" class="nav-btn"><i class="fa-solid fa-house"></i> Home</a>
+      <button id="logoutBtn" class="nav-btn btn-logout" title="Sign Out"><i class="fa-solid fa-power-off"></i></button>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="hero-banner">
+      <div>
+        <h1>Pre-Release Report Delta Check</h1>
+        <p>Compare a patient's <strong>previous</strong> vs <strong>current</strong> result to catch possible specimen swaps, IV-line dilution, gross hemolysis, EDTA contamination, or analyzer drift before signing out reports.</p>
+      </div>
+      <div class="toolbar-actions">
+        <button type="button" class="btn-secondary" onclick="copyAuditNote()"><i class="fa-regular fa-copy"></i> Copy Audit Note</button>
+        <button type="button" class="btn-secondary btn-danger-ghost" onclick="resetDelta()"><i class="fa-solid fa-rotate-left"></i> Reset</button>
+      </div>
+    </div>
+
+    <div class="kpi-strip">
+      <div class="kpi-tile"><span class="kpi-label">Parameters Checked</span><span class="kpi-val" id="dkChecked">0</span><span class="kpi-sub">Previous + current entered</span></div>
+      <div class="kpi-tile"><span class="kpi-label">Passed Delta</span><span class="kpi-val kpi-good" id="dkPass">0</span><span class="kpi-sub">Physiologically plausible</span></div>
+      <div class="kpi-tile"><span class="kpi-label">Suspect Flags</span><span class="kpi-val kpi-bad" id="dkFlag">0</span><span class="kpi-sub">Investigate before release</span></div>
+    </div>
+
+    <div class="table-card">
+      <table>
+        <thead>
+          <tr>
+            <th>Analyte</th>
+            <th>Threshold Rule</th>
+            <th>Previous Value</th>
+            <th>Current Value</th>
+            <th>Delta (Abs / %)</th>
+            <th>Status &amp; Pre-Analytical Clue</th>
+          </tr>
+        </thead>
+        <tbody id="deltaBody"></tbody>
+      </table>
+    </div>
+  </main>
+
+  <footer>&copy; Swagato Bag. Laboratory Incharge &amp; Medical Technologist. Pre-Release Delta Verification.</footer>
+
+  <script>
+    const DELTA_RULES = [
+      { id: 'hb',   name: 'Hemoglobin (Hb)',        unit: 'g/dL',  abs: 2.0,  pct: 20,  clue: 'Check sample swap, IV-fluid dilution, active bleeding, or transfusion.' },
+      { id: 'plt',  name: 'Platelet Count',         unit: '/µL',   abs: 100000, pct: 40, clue: 'Inspect EDTA tube for microclots; verify PBS for clumping/satellitism.' },
+      { id: 'wbc',  name: 'Total WBC (TLC)',        unit: '/µL',   abs: 5000, pct: 50,  clue: 'Rule out sample mix-up, acute sepsis, steroids, or analyzer flag.' },
+      { id: 'mcv',  name: 'MCV',                    unit: 'fL',    abs: 5.0,  pct: 7,   clue: 'MCV rarely shifts rapidly — strong marker of wrong patient tube!' },
+      { id: 'mchc', name: 'MCHC',                   unit: 'g/dL',  abs: 2.0,  pct: 6,   clue: 'Check cold agglutinins, severe lipemia, hemolysis, or hyperosmolarity.' },
+      { id: 'k',    name: 'Potassium (K⁺)',         unit: 'mEq/L', abs: 1.0,  pct: 20,  clue: 'Exclude hemolysis, EDTA contamination, fist clenching, or delayed spin.' },
+      { id: 'na',   name: 'Sodium (Na⁺)',           unit: 'mEq/L', abs: 6.0,  pct: 5,   clue: 'Rule out IV saline/dextrose contamination or severe lipemia.' },
+      { id: 'cr',   name: 'Creatinine',             unit: 'mg/dL', abs: 0.5,  pct: 30,  clue: 'Confirm AKI / dialysis / sample swap / severe icterus interference.' },
+      { id: 'urea', name: 'Blood Urea',             unit: 'mg/dL', abs: 15,   pct: 40,  clue: 'Correlate with creatinine ratio, hydration, GI bleed, or IV dilution.' },
+      { id: 'glu',  name: 'Glucose',                unit: 'mg/dL', abs: 60,   pct: 35,  clue: 'Check fasting vs PP state, dextrose IV line draw, or delayed NaF tube.' },
+      { id: 'tbil', name: 'Total Bilirubin',        unit: 'mg/dL', abs: 1.5,  pct: 40,  clue: 'Confirm cholestasis, hemolysis, photodegradation, or wrong specimen.' },
+      { id: 'tsh',  name: 'TSH',                    unit: 'µIU/mL', abs: 2.0, pct: 50,  clue: 'Confirm biotin interference, levothyroxine timing, or sample mix-up.' }
+    ];
+
+    function renderRows() {
+      const tb = document.getElementById('deltaBody');
+      tb.innerHTML = DELTA_RULES.map(r => `
+        <tr>
+          <td><strong>${r.name}</strong><br><span style="font-size:0.74rem; color:var(--text-muted);">${r.unit}</span></td>
+          <td style="font-size:0.8rem; color:var(--text-muted);">&gt; ${r.abs.toLocaleString('en-IN')} or &gt; ${r.pct}%</td>
+          <td><input type="number" step="0.01" id="prev_${r.id}" style="width:105px; padding:0.4rem 0.55rem; border-radius:8px; border:1px solid var(--card-border); background:var(--surface-subtle); color:var(--text-main);" placeholder="Prev" oninput="evaluateDelta()" /></td>
+          <td><input type="number" step="0.01" id="curr_${r.id}" style="width:105px; padding:0.4rem 0.55rem; border-radius:8px; border:1px solid var(--card-border); background:var(--surface-subtle); color:var(--text-main);" placeholder="Curr" oninput="evaluateDelta()" /></td>
+          <td id="diff_${r.id}" style="font-size:0.84rem; color:var(--text-muted);">—</td>
+          <td id="stat_${r.id}" style="font-size:0.82rem; color:var(--text-muted);">Enter both values</td>
+        </tr>
+      `).join('');
+    }
+
+    function evaluateDelta() {
+      let checked = 0, pass = 0, flag = 0;
+      DELTA_RULES.forEach(r => {
+        const p = parseFloat(document.getElementById(`prev_${r.id}`).value);
+        const c = parseFloat(document.getElementById(`curr_${r.id}`).value);
+        const diffEl = document.getElementById(`diff_${r.id}`);
+        const statEl = document.getElementById(`stat_${r.id}`);
+
+        if (isNaN(p) || isNaN(c)) {
+          diffEl.textContent = '—';
+          statEl.innerHTML = '<span style="color:var(--text-muted);">Enter both values</span>';
+          return;
+        }
+        checked++;
+        const absD = c - p;
+        const pctD = p !== 0 ? (absD / Math.abs(p)) * 100 : 0;
+        const breached = Math.abs(absD) > r.abs || Math.abs(pctD) > r.pct;
+        diffEl.innerHTML = `<strong>${absD > 0 ? '+' : ''}${absD.toFixed(r.abs >= 100 ? 0 : 2)}</strong> (${pctD > 0 ? '+' : ''}${pctD.toFixed(1)}%)`;
+
+        if (breached) {
+          flag++;
+          statEl.innerHTML = `<span class="rule-badge badge-reject">DELTA FLAG</span><br><span style="font-size:0.78rem; color:var(--text-secondary);">${r.clue}</span>`;
+        } else {
+          pass++;
+          statEl.innerHTML = `<span class="rule-badge badge-pass">Pass</span>`;
+        }
+      });
+      document.getElementById('dkChecked').textContent = checked;
+      document.getElementById('dkPass').textContent = pass;
+      document.getElementById('dkFlag').textContent = flag;
+    }
+
+    function resetDelta() {
+      DELTA_RULES.forEach(r => {
+        document.getElementById(`prev_${r.id}`).value = '';
+        document.getElementById(`curr_${r.id}`).value = '';
+      });
+      evaluateDelta();
+    }
+
+    function copyAuditNote() {
+      const flagged = [];
+      DELTA_RULES.forEach(r => {
+        const p = parseFloat(document.getElementById(`prev_${r.id}`).value);
+        const c = parseFloat(document.getElementById(`curr_${r.id}`).value);
+        if (!isNaN(p) && !isNaN(c)) {
+          const absD = c - p;
+          const pctD = p !== 0 ? (absD / Math.abs(p)) * 100 : 0;
+          if (Math.abs(absD) > r.abs || Math.abs(pctD) > r.pct) {
+            flagged.push(`- ${r.name}: ${p} -> ${c} ${r.unit} (${pctD > 0 ? '+' : ''}${pctD.toFixed(1)}%) — ${r.clue}`);
+          }
+        }
+      });
+      const text = flagged.length
+        ? `DELTA CHECK HOLD (${new Date().toLocaleString('en-IN')}):\n${flagged.join('\n')}`
+        : `DELTA CHECK PASSED (${new Date().toLocaleString('en-IN')}): No breached thresholds.`;
+      navigator.clipboard.writeText(text).then(() => LabUtils.showToast('Audit note copied!')).catch(() => LabUtils.showToast('Unable to copy.'));
+    }
+
+    window.addEventListener('DOMContentLoaded', renderRows);
+  </script>
+
+  <script type="module">
+    import { auth } from "./firebase-config.js";
+    import { onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
+    const overlay = document.getElementById("authCheckOverlay");
+    onAuthStateChanged(auth, (user) => {
+      if (user) overlay.style.display = "none";
+      else window.location.replace("index.html");
+    });
+    document.getElementById("logoutBtn").addEventListener("click", async () => { await signOut(auth); window.location.replace("index.html"); });
+  </script>
+
+  <!-- Vercel Speed Insights -->
+  <script>
+    window.si = window.si || function () { (window.siq = window.siq || []).push(arguments); };
+  </script>
+  <script defer src="/_vercel/speed-insights/script.js"></script>
+</body>
+</html>

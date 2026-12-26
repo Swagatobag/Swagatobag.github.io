@@ -89,9 +89,34 @@
             <input type="text" id="setPrefix" placeholder="e.g. MDPL" />
           </div>
         </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="setStaff">Default Staff Initials</label>
+            <input type="text" id="setStaff" placeholder="e.g. SB" />
+          </div>
+          <div class="form-group">
+            <label for="setAutoLock">Bench Idle Auto-Lock</label>
+            <select id="setAutoLock">
+              <option value="0">Off</option>
+              <option value="5">5 minutes</option>
+              <option value="15">15 minutes</option>
+              <option value="30" selected>30 minutes</option>
+              <option value="60">60 minutes</option>
+            </select>
+          </div>
+        </div>
         <div class="form-group">
-          <label for="setStaff">Default Staff Initials</label>
-          <input type="text" id="setStaff" placeholder="e.g. SB" />
+          <label class="check-item" style="padding-left:0;">
+            <input type="checkbox" id="setShowLogo" />
+            <span>Show Lab Logo on Printable Forms (defaults to <code>assets/logo.jpg</code>)</span>
+          </label>
+          <div class="toolbar-actions" style="margin-top:0.4rem;">
+            <label class="btn-secondary" style="cursor:pointer;">
+              <i class="fa-solid fa-image"></i> Upload Custom Logo
+              <input type="file" id="logoFile" accept="image/*" style="display:none;" onchange="handleLogoUpload(event)" />
+            </label>
+            <button type="button" class="btn-secondary" onclick="clearCustomLogo()"><i class="fa-solid fa-xmark"></i> Reset Logo</button>
+          </div>
         </div>
         <button type="button" class="action-btn" onclick="saveBranding()"><i class="fa-solid fa-floppy-disk"></i> Save Lab Branding</button>
       </div>
@@ -99,7 +124,7 @@
       <!-- Theme & Backup / Restore -->
       <div class="utility-card">
         <h3><i class="fa-solid fa-database"></i> Backup, Restore &amp; Appearance</h3>
-        <p class="helper">Download all QC runs, daily SOP checks, reagent lots, temperature logs, EQAS/CAPA, TAT, shift handovers, panic calls, and rejection logs as one portable JSON file.</p>
+        <p class="helper">Download all QC runs, daily SOP checks, reagent lots, temperature logs, EQAS/CAPA, TAT, calibration/AMC, staff compliance, shift handovers, panic calls, and rejection logs as one portable JSON file.</p>
 
         <div class="form-group">
           <label>Color Theme</label>
@@ -153,6 +178,8 @@
   </footer>
 
   <script>
+    let pendingLogoDataUrl = null;
+
     function showToast(msg) {
       const t = document.getElementById('toast');
       t.textContent = msg;
@@ -168,6 +195,10 @@
       if (key === 'mdpl_eqas_v1') return 'EQAS / PT';
       if (key === 'mdpl_capa_v1') return 'CAPA Register';
       if (key === 'mdpl_tat_v1') return 'TAT Monitor';
+      if (key === 'mdpl_calibration_amc_v1') return 'Calibration / AMC';
+      if (key === 'mdpl_staff_compliance_v1') return 'Staff Compliance';
+      if (key === 'mdpl_test_rates_v1') return 'Test Directory Rates';
+      if (key === 'mdpl_analytics_v1') return 'Local Traffic Log';
       if (key.startsWith('mdpl_handover_')) return 'Shift Handover';
       if (key === 'mdpl_critical_call_log_v1') return 'Panic Call Log';
       if (key === 'mdpl_rejection_log_v1') return 'Rejection Log';
@@ -183,6 +214,30 @@
       document.getElementById('setPhone').value = s.phone || '';
       document.getElementById('setPrefix').value = s.docPrefix || 'LAB';
       document.getElementById('setStaff').value = s.defaultStaff || '';
+      document.getElementById('setAutoLock').value = String(s.autoLockMins != null ? s.autoLockMins : 30);
+      document.getElementById('setShowLogo').checked = !!s.showLogoOnForms;
+      pendingLogoDataUrl = s.logoDataUrl || '';
+    }
+
+    function handleLogoUpload(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      if (file.size > 350 * 1024) {
+        showToast('Please choose a logo image under 350 KB.');
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = () => {
+        pendingLogoDataUrl = reader.result;
+        document.getElementById('setShowLogo').checked = true;
+        showToast('Logo loaded — click Save Lab Branding.');
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function clearCustomLogo() {
+      pendingLogoDataUrl = '';
+      showToast('Custom logo cleared (reverts to assets/logo.jpg if checked).');
     }
 
     function saveBranding() {
@@ -191,10 +246,13 @@
         address: document.getElementById('setAddress').value.trim(),
         phone: document.getElementById('setPhone').value.trim(),
         docPrefix: document.getElementById('setPrefix').value.trim().toUpperCase() || 'LAB',
-        defaultStaff: document.getElementById('setStaff').value.trim()
+        defaultStaff: document.getElementById('setStaff').value.trim(),
+        autoLockMins: parseInt(document.getElementById('setAutoLock').value, 10) || 0,
+        showLogoOnForms: document.getElementById('setShowLogo').checked,
+        logoDataUrl: pendingLogoDataUrl || ''
       });
       refreshStats();
-      showToast('Lab branding saved! Applied to printable forms.');
+      showToast('Lab branding & auto-lock settings saved!');
     }
 
     function chooseTheme(t) {

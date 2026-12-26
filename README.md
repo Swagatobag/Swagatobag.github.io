@@ -2,13 +2,13 @@
 
 A static, zero-build clinical laboratory workspace and professional portfolio built with vanilla HTML, CSS, JavaScript, Chart.js, and Firebase Authentication. Designed for daily diagnostic laboratory operations, NABL/ISO 15189 reference workflows, bench-side checklists, and patient preparation handouts.
 
-## Pages (19 Modules)
+## Pages (24 Modules + `404.html`)
 
 ### Core Clinical Workspace
 | Page | Access | Features |
 | :--- | :--- | :--- |
 | `index.html` | Public | Portfolio, Live Lab Readiness Snapshot, module directory, login modal, local avatar |
-| `admin.html` | Admin (Firebase) | Local traffic chart & activity log, quick-add hub for 6 registers, KPI overview, backup, Vercel Analytics link |
+| `admin.html` | Admin (Firebase) | Local traffic chart & activity log, Monthly NABL Audit Pack, quick-add hub for 6 registers, backup |
 | `dashboard.html` | Auth | 13 calculators & lab math tools (PT/INR, BUN/Cr, ABG pH, eGFR 2021, Lipids, Osmolality, Corrected Ca, RBC Indices, Anion Gap, De Ritis, Mentzer, Unit Converter, C₁V₁ = C₂V₂ Dilution) |
 | `qc-matrix.html` | Auth | Levey-Jennings chart, 6 Westgard rules, Sigma metric, Bias%, CV%, TEa%, 6 analyzer profiles, CSV export |
 | `analyzers.html` | Public | 6 platforms (BS240E, CL900i, Bio-Rad D-10, Bensphera H33s, EM200, H360/Maglumi 800) with interactive daily SOP checklists & troubleshooting accordions |
@@ -24,22 +24,30 @@ A static, zero-build clinical laboratory workspace and professional portfolio bu
 | `eqas-capa.html` | Auth | EQAS/PT SDI (Z-score) grading + ISO 15189 Non-Conformance & CAPA Register |
 | `tat-monitor.html` | Auth | STAT vs Routine TAT tracker with SLA compliance KPIs & Chart.js bar chart |
 | `shift-handover.html` | Auth | Live analyzer uptime toggles, ticket notes, pending reruns/callbacks, copyable WhatsApp/LIMS handover summary |
+| `delta-check.html` | Auth | Pre-release previous vs current result delta check & plausibility auditor (12 analytes) |
+| `calibration-amc.html` | Auth | NABL calibration, analyzer PM, and AMC/CMC renewal countdown tracker |
+| `staff-compliance.html` | Auth | Staff Hep B vaccination series, Anti-HBs titer, biosafety/vision checks & competency renewals |
 
 ### Bench References, Patient Prep & Utility
 | Page | Access | Features |
 | :--- | :--- | :--- |
+| `phlebotomy-planner.html` | Public | Pick tests → exact vacutainer tubes in CLSI Order of Draw, mL volume, fasting & WhatsApp slip |
+| `test-directory.html` | Public | Searchable test menu with editable INR rates & WhatsApp patient estimate builder |
 | `reference-ranges.html` | Public | 35 searchable reference intervals by adult male/female, pediatric & sample matrix |
 | `sample-rejection.html` | Public | HIL visual bars, `R-01`–`R-07` criteria, copyable rejection notice generator & CSV log |
 | `microscopy-bench.html` | Public | Urine casts/crystals, PBS RBC morphology, stool microscopy & Gram stain steps |
 | `patient-prep.html` | Public | Trilingual (**English / বাংলা / हिन्दी**) prep handouts with WhatsApp copy & inline SVG QR codes |
 | `forms.html` | Public | 6 blank printable A4 clipboard templates (Maintenance, Panic Calls, Temp Chart, Spill, PEP, Rejection) |
-| `settings.html` | Public | Light/Dark theme, custom lab branding for printable forms, one-click JSON backup & restore |
+| `settings.html` | Public | Light/Dark theme, lab name & logo branding, bench idle auto-lock, JSON backup & restore |
+| `404.html` | Public | Styled not-found page with quick recovery & `Ctrl+K` command palette |
 
 ## Shared Architecture
 - **`style.css`** — Unified dark & crisp light theme tokens, responsive layouts, print stylesheet (`@media print`).
-- **`app.js`** — Theme toggle (`mdpl_theme`), global `Ctrl+K` / `/` Quick-Jump Command Palette, custom lab branding applicator, PWA Service Worker registration.
+- **`utils.js`** — Shared `LabUtils` helpers (`esc`, `safeJSON`, `saveJSON`, `showToast`, `exportCSV`, `daysUntil`).
+- **`app.js`** — Theme toggle (`mdpl_theme`), Chart.js theme sync, global `Ctrl+K` / `/` Quick-Jump Command Palette, custom lab branding & logo applicator, bench idle auto-lock, local traffic tracker, PWA Service Worker registration.
 - **`firebase-config.js`** — Centralized Firebase v10 Auth initialization.
-- **`manifest.json` + `sw.js`** — Installable PWA with stale-while-revalidate offline caching for bench tablets.
+- **`manifest.json` + `sw.js` (`v3`)** — Installable PWA with safe network-first navigation caching.
+- **`robots.txt` + `sitemap.xml`** — SEO indexing rules for public pages (disallows admin/auth-gated pages).
 
 ## Local Storage Keys (All Backed Up by `settings.html`)
 - `mdpl_qc_v2_*` — QC target parameters & runs per analyzer

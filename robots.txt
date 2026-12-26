@@ -1,0 +1,16 @@
+User-agent: *
+Allow: /
+Disallow: /admin.html
+Disallow: /dashboard.html
+Disallow: /qc-matrix.html
+Disallow: /credentials.html
+Disallow: /reagent-inventory.html
+Disallow: /temp-log.html
+Disallow: /eqas-capa.html
+Disallow: /tat-monitor.html
+Disallow: /shift-handover.html
+Disallow: /delta-check.html
+Disallow: /calibration-amc.html
+Disallow: /staff-compliance.html
+
+Sitemap: https://portfolio-portfolio-4108.vercel.app/sitemap.xml
