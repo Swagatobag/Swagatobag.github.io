@@ -20,6 +20,8 @@
 
   <link rel="stylesheet" href="style.css">
   <script src="app.js"></script>
+  <script src="utils.js"></script>
+  <script src="barcode-scanner.js"></script>
 </head>
 <body class="page-admin">
 
@@ -170,11 +172,16 @@
           <!-- Quick Reagent -->
           <div id="qt_reagent" class="form-grid">
             <div class="form-group"><label>Reagent Name</label><input id="qa_r_name" placeholder="e.g. ALT Kit" /></div>
-            <div class="form-group"><label>Analyzer</label><select id="qa_r_an"><option>Mindray BS240E</option><option>Mindray CL900i</option><option>Bio-Rad D-10</option><option>Bensphera H33s</option><option>Erba EM200</option><option>Erba H360 / Maglumi 800</option></select></div>
+            <div class="form-group"><label>Analyzer</label><select id="qa_r_an"><option>Mindray BS240E</option><option>Mindray CL900i</option><option>Bio-Rad D-10</option><option>Bensphera H33s</option><option>Erba EM200</option><option>Erba H360 / Maglumi 800</option><option>General Lab</option></select></div>
             <div class="form-group"><label>Lot #</label><input id="qa_r_lot" placeholder="LOT-001" /></div>
             <div class="form-group"><label>Qty</label><input type="number" id="qa_r_qty" value="2" min="0" /></div>
             <div class="form-group"><label>Expiry</label><input type="date" id="qa_r_exp" /></div>
-            <div class="form-group"><button type="button" class="action-btn" onclick="qaAddReagent()"><i class="fa-solid fa-plus"></i> Add Lot</button></div>
+            <div class="form-group">
+              <div class="qa-action-pair">
+                <button type="button" class="btn-scan-barcode" onclick="openAdminBarcodeScanner()" title="Scan reagent barcode label (Camera, Photo, or USB Gun)"><i class="fa-solid fa-barcode"></i> Scan</button>
+                <button type="button" class="action-btn" onclick="qaAddReagent()"><i class="fa-solid fa-plus"></i> Add Lot</button>
+              </div>
+            </div>
           </div>
 
           <!-- Quick Temp -->
@@ -359,6 +366,7 @@
 
       const stores = [
         ['Reagent & Lot Inventory', inv.length, 'mdpl_reagent_inventory_v1', 'reagent-inventory.html'],
+        ['Barcode Label Catalog', Object.keys(safeJSON('mdpl_barcode_catalog_v1', {})).length, 'mdpl_barcode_catalog_v1', 'reagent-inventory.html'],
         ['EQAS / Proficiency Testing', safeJSON('mdpl_eqas_v1', []).length, 'mdpl_eqas_v1', 'eqas-capa.html'],
         ['CAPA Register', capas.length, 'mdpl_capa_v1', 'eqas-capa.html'],
         ['TAT Monitor', tats.length, 'mdpl_tat_v1', 'tat-monitor.html'],
@@ -478,6 +486,23 @@
       localStorage.setItem('mdpl_reagent_inventory_v1', JSON.stringify(list));
       document.getElementById('qa_r_name').value = ''; document.getElementById('qa_r_lot').value = '';
       refreshDashboard(); showToast('Reagent lot added!');
+    };
+
+    window.openAdminBarcodeScanner = function () {
+      if (!window.ReagentScanner) return showToast('Barcode scanner module failed to load.');
+      window.ReagentScanner.open({
+        autoSaveDefault: true,
+        onFill(item) {
+          if (item.name) document.getElementById('qa_r_name').value = item.name;
+          if (item.analyzer) document.getElementById('qa_r_an').value = item.analyzer;
+          if (item.lot) document.getElementById('qa_r_lot').value = item.lot;
+          if (item.qty != null) document.getElementById('qa_r_qty').value = item.qty;
+          if (item.expiry) document.getElementById('qa_r_exp').value = item.expiry;
+        },
+        onSaved() {
+          refreshDashboard();
+        }
+      });
     };
 
     window.qaAddTemp = function () {

@@ -19,6 +19,8 @@
   <meta property="og:title" content="Reagent & Lot Inventory Tracker | Swagato Bag" />
   <meta property="og:description" content="Clinical laboratory reagent, calibrator, and control lot tracker with expiry warnings, open-vial stability, reorder thresholds, and CSV export." />
   <script src="app.js"></script>
+  <script src="utils.js"></script>
+  <script src="barcode-scanner.js"></script>
 </head>
 <body class="page-inventory">
   <div id="authCheckOverlay">
@@ -48,6 +50,7 @@
         <p>Monitor onboard and reserve reagent kits, lot numbers, open-vial stability, storage temperatures, expiry alerts, and reorder levels across all 6 analyzers. Data saves locally in your browser.</p>
       </div>
       <div class="toolbar-actions">
+        <button type="button" class="btn-scan-barcode" onclick="openInventoryBarcodeScanner()"><i class="fa-solid fa-barcode"></i> Scan Barcode</button>
         <button type="button" class="btn-secondary" onclick="exportInventoryCSV()"><i class="fa-solid fa-file-csv"></i> Export CSV</button>
         <button type="button" class="btn-secondary" onclick="window.print()"><i class="fa-solid fa-print"></i> Print</button>
       </div>
@@ -86,7 +89,10 @@
     <div class="qc-panel">
       <div class="panel-header">
         <h2><i class="fa-solid fa-plus-circle"></i> Add Reagent / Consumable Lot</h2>
-        <button type="button" class="btn-secondary" onclick="loadStarterInventory()"><i class="fa-solid fa-wand-magic-sparkles"></i> Load Starter List</button>
+        <div class="toolbar-actions">
+          <button type="button" class="btn-scan-barcode" onclick="openInventoryBarcodeScanner()"><i class="fa-solid fa-barcode"></i> Scan Label</button>
+          <button type="button" class="btn-secondary" onclick="loadStarterInventory()"><i class="fa-solid fa-wand-magic-sparkles"></i> Load Starter List</button>
+        </div>
       </div>
       <div class="form-grid">
         <div class="form-group">
@@ -395,6 +401,28 @@
       invSearch.focus();
       renderInventory();
     });
+
+    function openInventoryBarcodeScanner() {
+      if (!window.ReagentScanner) {
+        showToast('Barcode scanner module failed to load.');
+        return;
+      }
+      window.ReagentScanner.open({
+        autoSaveDefault: true,
+        onFill(item) {
+          if (item.name) document.getElementById('invName').value = item.name;
+          if (item.analyzer) document.getElementById('invAnalyzer').value = item.analyzer;
+          if (item.lot) document.getElementById('invLot').value = item.lot;
+          if (item.temp) document.getElementById('invTemp').value = item.temp;
+          if (item.qty != null) document.getElementById('invQty').value = item.qty;
+          if (item.expiry) document.getElementById('invExpiry').value = item.expiry;
+          if (item.openStab) document.getElementById('invOpenStability').value = item.openStab;
+        },
+        onSaved() {
+          renderInventory();
+        }
+      });
+    }
 
     document.getElementById('invExpiry').value = addDays(180);
     window.addEventListener('DOMContentLoaded', renderInventory);

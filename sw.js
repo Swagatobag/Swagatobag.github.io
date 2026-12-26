@@ -1,8 +1,9 @@
-const CACHE_NAME = 'mdpl-lab-workspace-v3';
+const CACHE_NAME = 'mdpl-lab-workspace-v4';
 const STATIC_ASSETS = [
   './style.css',
   './utils.js',
   './app.js',
+  './barcode-scanner.js',
   './firebase-config.js',
   './manifest.json',
   './assets/avatar.png',
