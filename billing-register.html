@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Daily OPD and home-collection billing ledger with Cash, UPI, Card split, due balances, date filtering, CSV export, and printable day-end closing tally." />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23070b14'/%3E%3Cpath d='M12 6h8v2h-1v6.2l5.4 9.1A2 2 0 0 1 22.7 26H9.3a2 2 0 0 1-1.7-2.7L13 14.2V8h-1V6zm3 2v6.8L10.8 22h10.4L17 14.8V8h-2z' fill='%2300f2fe'/%3E%3C/svg%3E" />
+  <title>Daily Collection & Billing Register | Swagato Bag</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@500;700&display=swap" onload="this.onload=null;this.rel='stylesheet'">
+  <noscript><link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet"></noscript>
+  <link rel="preload" as="style" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" onload="this.onload=null;this.rel='stylesheet'">
+  <noscript><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"></noscript>
+
+  <link rel="stylesheet" href="style.css">
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#091527" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="Daily Collection & Billing Register | Swagato Bag" />
+  <meta property="og:description" content="Daily lab collection register tracking Cash, UPI, Card receipts, discounts, pending dues, and day-end closing tally." />
+  <script src="app.js"></script>
+  <script src="utils.js"></script>
+</head>
+<body class="page-billing">
+  <div id="authCheckOverlay">
+    <div class="spinner"></div>
+    <p style="color: var(--text-muted); font-size: 0.9rem;">Verifying lab portal credentials...</p>
+  </div>
+
+  <header>
+    <div class="brand"><i class="fa-solid fa-indian-rupee-sign"></i><span>Daily Billing Register</span></div>
+    <div class="nav-actions">
+      <a href="test-directory.html" class="nav-btn"><i class="fa-solid fa-list-check"></i> Quotes</a>
+      <a href="index.html" class="nav-btn"><i class="fa-solid fa-house"></i> Home</a>
+      <button id="logoutBtn" class="nav-btn btn-logout" title="Sign Out"><i class="fa-solid fa-power-off"></i></button>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="hero-banner">
+      <div>
+        <h1>Daily Cash, UPI &amp; Collection Closing Register</h1>
+        <p>Record OPD and home-collection bills with automatic discount &amp; due balance calculation, live payment-mode split, CSV export, and printable day-end closing summary.</p>
+      </div>
+      <div class="toolbar-actions">
+        <button type="button" class="btn-secondary" onclick="exportBillCSV()"><i class="fa-solid fa-file-csv"></i> Export CSV</button>
+        <button type="button" class="btn-secondary" onclick="window.print()"><i class="fa-solid fa-print"></i> Print Closing</button>
+      </div>
+    </div>
+
+    <div class="kpi-strip">
+      <div class="kpi-tile"><span class="kpi-label">Net Collected</span><span class="kpi-val kpi-good" id="blNet">₹0</span><span class="kpi-sub" id="blCount">0 bills</span></div>
+      <div class="kpi-tile"><span class="kpi-label">Cash</span><span class="kpi-val" id="blCash">₹0</span><span class="kpi-sub">Drawer balance</span></div>
+      <div class="kpi-tile"><span class="kpi-label">UPI</span><span class="kpi-val" id="blUpi">₹0</span><span class="kpi-sub">PhonePe / GPay / Paytm</span></div>
+      <div class="kpi-tile"><span class="kpi-label">Card / Bank</span><span class="kpi-val" id="blCard">₹0</span><span class="kpi-sub">POS / NEFT</span></div>
+      <div class="kpi-tile"><span class="kpi-label">Total Due</span><span class="kpi-val kpi-warn" id="blDue">₹0</span><span class="kpi-sub">Pending balance</span></div>
+    </div>
+
+    <div class="qc-panel">
+      <div class="panel-header"><h2><i class="fa-solid fa-receipt"></i> Add Receipt / Bill</h2></div>
+      <div class="form-grid">
+        <div class="form-group"><label>Date</label><input type="date" id="blDate" /></div>
+        <div class="form-group"><label>Receipt / Bill # *</label><input id="blNo" placeholder="INV-101" /></div>
+        <div class="form-group"><label>Patient Name *</label><input id="blPatient" placeholder="Name" /></div>
+        <div class="form-group"><label>Tests</label><input id="blTests" placeholder="CBC, Lipid, HbA1c" /></div>
+        <div class="form-group"><label>Gross (₹) *</label><input type="number" min="0" id="blGross" placeholder="1200" /></div>
+        <div class="form-group"><label>Discount (₹)</label><input type="number" min="0" id="blDisc" value="0" /></div>
+        <div class="form-group"><label>Paid (₹)</label><input type="number" min="0" id="blPaid" placeholder="Leave blank = full" /></div>
+        <div class="form-group"><label>Mode</label><select id="blMode"><option>Cash</option><option>UPI</option><option>Card</option><option>Credit</option></select></div>
+        <div class="form-group"><button type="button" class="action-btn" onclick="addBill()"><i class="fa-solid fa-plus"></i> Save Bill</button></div>
+      </div>
+    </div>
+
+    <div class="filter-bar">
+      <div class="form-group" style="flex:0 0 180px;"><input type="date" id="blFilterDate" onchange="renderBills()" /></div>
+      <button type="button" class="btn-secondary" onclick="document.getElementById('blFilterDate').value='';renderBills();">Show All Dates</button>
+      <div class="search-box"><i class="fa-solid fa-magnifying-glass"></i><input id="blSearch" placeholder="Search bill #, patient, or test..." oninput="renderBills()" /></div>
+    </div>
+
+    <div class="table-card">
+      <table>
+        <thead><tr><th>Date</th><th>Bill #</th><th>Patient</th><th>Tests</th><th>Gross</th><th>Disc.</th><th>Paid</th><th>Due</th><th>Mode</th><th>Act.</th></tr></thead>
+        <tbody id="blBody"></tbody>
+      </table>
+      <div id="blEmpty" class="empty-state" style="display:none;">No billing records for this filter.</div>
+    </div>
+  </main>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <footer>&copy; Swagato Bag. Laboratory Incharge &amp; Medical Technologist. Daily Billing Register.</footer>
+
+  <script>
+    const BL_KEY = 'mdpl_billing_v1';
+    const inr = (n) => '₹' + Math.round(Number(n) || 0).toLocaleString('en-IN');
+
+    function addBill() {
+      const no = document.getElementById('blNo').value.trim();
+      const patient = document.getElementById('blPatient').value.trim();
+      const gross = parseFloat(document.getElementById('blGross').value);
+      const disc = Math.max(0, parseFloat(document.getElementById('blDisc').value) || 0);
+      const mode = document.getElementById('blMode').value;
+      if (!no || !patient || isNaN(gross)) return LabUtils.showToast('Enter Bill #, Patient, and Gross amount.');
+      const net = Math.max(0, gross - disc);
+      const paidRaw = document.getElementById('blPaid').value.trim();
+      const paid = mode === 'Credit' ? 0 : (paidRaw === '' ? net : Math.max(0, parseFloat(paidRaw) || 0));
+      const due = Math.max(0, net - paid);
+
+      const list = LabUtils.safeJSON(BL_KEY, []);
+      list.unshift({
+        date: document.getElementById('blDate').value,
+        no, patient,
+        tests: document.getElementById('blTests').value.trim() || '—',
+        gross, disc, paid, due, mode
+      });
+      LabUtils.saveJSON(BL_KEY, list);
+      ['blNo', 'blPatient', 'blTests', 'blGross', 'blPaid'].forEach(k => document.getElementById(k).value = '');
+      document.getElementById('blDisc').value = '0';
+      renderBills();
+      LabUtils.showToast('Bill saved.');
+    }
+
+    function markPaid(idx) {
+      const list = LabUtils.safeJSON(BL_KEY, []);
+      if (!list[idx]) return;
+      list[idx].paid += list[idx].due;
+      list[idx].due = 0;
+      if (list[idx].mode === 'Credit') list[idx].mode = 'Cash';
+      LabUtils.saveJSON(BL_KEY, list);
+      renderBills();
+    }
+
+    function delBill(idx) {
+      const list = LabUtils.safeJSON(BL_KEY, []);
+      list.splice(idx, 1);
+      LabUtils.saveJSON(BL_KEY, list);
+      renderBills();
+    }
+
+    function renderBills() {
+      const list = LabUtils.safeJSON(BL_KEY, []);
+      const fDate = document.getElementById('blFilterDate').value;
+      const q = document.getElementById('blSearch').value.trim().toLowerCase();
+      let net = 0, cash = 0, upi = 0, card = 0, due = 0, count = 0;
+      const tbody = document.getElementById('blBody');
+      tbody.innerHTML = '';
+
+      list.forEach((b, idx) => {
+        if (fDate && b.date !== fDate) return;
+        if (q && ![b.no, b.patient, b.tests, b.mode].join(' ').toLowerCase().includes(q)) return;
+        count++;
+        net += Number(b.paid) || 0;
+        due += Number(b.due) || 0;
+        if (b.mode === 'Cash') cash += Number(b.paid) || 0;
+        else if (b.mode === 'UPI') upi += Number(b.paid) || 0;
+        else if (b.mode === 'Card') card += Number(b.paid) || 0;
+
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td>${LabUtils.esc(b.date)}</td>
+          <td><code>${LabUtils.esc(b.no)}</code></td>
+          <td><strong>${LabUtils.esc(b.patient)}</strong></td>
+          <td style="font-size:0.82rem;">${LabUtils.esc(b.tests)}</td>
+          <td>${inr(b.gross)}</td>
+          <td>${inr(b.disc)}</td>
+          <td style="color:var(--accent-emerald); font-weight:700;">${inr(b.paid)}</td>
+          <td style="color:${b.due > 0 ? 'var(--accent-rose)' : 'var(--text-muted)'}; font-weight:700;">${inr(b.due)}</td>
+          <td><span class="rule-badge ${b.due > 0 ? 'badge-warn' : 'badge-pass'}">${LabUtils.esc(b.mode)}</span></td>
+          <td>
+            <div style="display:flex; gap:0.3rem;">
+              ${b.due > 0 ? `<button type="button" class="btn-icon-sm" title="Mark Due Paid" onclick="markPaid(${idx})"><i class="fa-solid fa-check"></i></button>` : ''}
+              <button type="button" class="btn-icon-sm" title="Delete" onclick="delBill(${idx})"><i class="fa-solid fa-trash-can"></i></button>
+            </div>
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+
+      document.getElementById('blNet').textContent = inr(net);
+      document.getElementById('blCount').textContent = `${count} bill(s)`;
+      document.getElementById('blCash').textContent = inr(cash);
+      document.getElementById('blUpi').textContent = inr(upi);
+      document.getElementById('blCard').textContent = inr(card);
+      document.getElementById('blDue').textContent = inr(due);
+      document.getElementById('blEmpty').style.display = count === 0 ? 'block' : 'none';
+    }
+
+    function exportBillCSV() {
+      const list = LabUtils.safeJSON(BL_KEY, []);
+      const rows = [['Date', 'Bill #', 'Patient', 'Tests', 'Gross', 'Discount', 'Paid', 'Due', 'Mode']];
+      list.forEach(b => rows.push([b.date, b.no, b.patient, b.tests, b.gross, b.disc, b.paid, b.due, b.mode]));
+      LabUtils.exportCSV(`Billing_Register_${new Date().toISOString().slice(0, 10)}.csv`, rows);
+    }
+
+    const today = new Date().toISOString().slice(0, 10);
+    document.getElementById('blDate').value = today;
+    document.getElementById('blFilterDate').value = today;
+    window.addEventListener('DOMContentLoaded', renderBills);
+  </script>
+  <script type="module">
+    import { auth } from "./firebase-config.js";
+    import { onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
+    onAuthStateChanged(auth, (u) => { if (u) document.getElementById("authCheckOverlay").style.display = "none"; else window.location.replace("index.html"); });
+    document.getElementById("logoutBtn").addEventListener("click", async () => { await signOut(auth); window.location.replace("index.html"); });
+  </script>
+  <script>window.si = window.si || function () { (window.siq = window.siq || []).push(arguments); };</script>
+  <script defer src="/_vercel/speed-insights/script.js"></script>
+</body>
+</html>

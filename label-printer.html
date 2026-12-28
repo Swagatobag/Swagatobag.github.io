@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Printable QR code reagent, aliquot, and sample vial label generator compatible with the built-in Barcode Scanner." />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23070b14'/%3E%3Cpath d='M12 6h8v2h-1v6.2l5.4 9.1A2 2 0 0 1 22.7 26H9.3a2 2 0 0 1-1.7-2.7L13 14.2V8h-1V6zm3 2v6.8L10.8 22h10.4L17 14.8V8h-2z' fill='%2300f2fe'/%3E%3C/svg%3E" />
+  <title>QR Reagent & Vial Label Printer | Swagato Bag</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@500;700&display=swap" onload="this.onload=null;this.rel='stylesheet'">
+  <noscript><link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet"></noscript>
+  <link rel="preload" as="style" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" onload="this.onload=null;this.rel='stylesheet'">
+  <noscript><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"></noscript>
+  <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
+
+  <link rel="stylesheet" href="style.css">
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#091527" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="QR Reagent & Vial Label Printer | Swagato Bag" />
+  <meta property="og:description" content="Create printable A4 QR sticker sheets for reagent kits, aliquots, and samples that scan straight into inventory." />
+  <script src="app.js"></script>
+  <script src="utils.js"></script>
+  <style>
+    .label-sheet { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.75rem; margin-top: 1rem; }
+    .label-sheet.cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .label-sheet.cols-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    @media (max-width: 720px) { .label-sheet, .label-sheet.cols-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    .sticker-card {
+      background: #ffffff; color: #0f172a; border: 1px dashed #64748b; border-radius: 8px;
+      padding: 0.7rem; display: flex; align-items: center; gap: 0.65rem; break-inside: avoid;
+    }
+    .sticker-qr { width: 72px; height: 72px; flex-shrink: 0; }
+    .sticker-qr svg { width: 100%; height: 100%; display: block; }
+    .sticker-info { font-size: 0.76rem; line-height: 1.35; min-width: 0; }
+    .sticker-info strong { font-size: 0.85rem; display: block; word-break: break-word; }
+    @media print {
+      .page-labels .hero-banner, .page-labels .qc-panel, .page-labels header, .page-labels footer { display: none !important; }
+      .page-labels .container { padding: 0 !important; max-width: none !important; }
+      .sticker-card { border-color: #94a3b8; }
+    }
+  </style>
+</head>
+<body class="page-labels">
+  <header>
+    <div class="brand"><i class="fa-solid fa-qrcode"></i><span>QR Label Printer</span></div>
+    <div class="nav-actions">
+      <a href="reagent-inventory.html" class="nav-btn"><i class="fa-solid fa-boxes-stacked"></i> Inventory</a>
+      <a href="index.html" class="nav-btn"><i class="fa-solid fa-house"></i> Home</a>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="hero-banner">
+      <div>
+        <h1>Printable QR Reagent &amp; Vial Sticker Studio</h1>
+        <p>Print scannable QR stickers encoded in <code>NAME|LOT|EXP|QTY|ANALYZER</code> format — when scanned by your built-in <strong>Barcode Scanner</strong>, they auto-fill and auto-save directly to Reagent Inventory.</p>
+      </div>
+      <div class="toolbar-actions">
+        <button type="button" class="action-btn" style="width:auto;" onclick="window.print()"><i class="fa-solid fa-print"></i> Print Sticker Sheet</button>
+      </div>
+    </div>
+
+    <div class="qc-panel">
+      <div class="panel-header">
+        <h2><i class="fa-solid fa-tags"></i> Label Builder</h2>
+        <div class="category-pills">
+          <button type="button" class="cat-btn active" onclick="setCols(3, this)">3 Cols</button>
+          <button type="button" class="cat-btn" onclick="setCols(2, this)">2 Cols</button>
+          <button type="button" class="cat-btn" onclick="setCols(4, this)">4 Cols</button>
+        </div>
+      </div>
+      <div class="form-grid">
+        <div class="form-group"><label>Reagent / Label Name *</label><input id="lbName" value="Glucose HK R1/R2" /></div>
+        <div class="form-group"><label>Lot / Sample ID *</label><input id="lbLot" value="GLU-2609" /></div>
+        <div class="form-group"><label>Expiry / Date *</label><input type="date" id="lbExp" /></div>
+        <div class="form-group"><label>Qty per Pack</label><input type="number" min="1" id="lbQty" value="1" /></div>
+        <div class="form-group"><label>Analyzer</label><select id="lbAn"><option>Mindray BS240E</option><option>Mindray CL900i</option><option>Bio-Rad D-10</option><option>Bensphera H33s</option><option>Erba EM200</option><option>Erba H360 / Maglumi 800</option><option>General Lab</option></select></div>
+        <div class="form-group"><label>Copies</label><input type="number" min="1" max="36" id="lbCopies" value="6" /></div>
+        <div class="form-group"><button type="button" class="action-btn" onclick="generateLabels()"><i class="fa-solid fa-wand-magic-sparkles"></i> Generate Sheet</button></div>
+      </div>
+      <p style="font-size:0.78rem; color:var(--text-muted); margin-top:0.65rem;">Encoded QR payload: <code id="lbPayloadPreview">—</code></p>
+    </div>
+
+    <div class="label-sheet" id="labelSheet"></div>
+  </main>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <footer>&copy; Swagato Bag. Laboratory Incharge &amp; Medical Technologist. QR Label Printer.</footer>
+
+  <script>
+    let cols = 3;
+    function setCols(n, btn) {
+      cols = n;
+      document.querySelectorAll('.cat-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      document.getElementById('labelSheet').className = 'label-sheet' + (n === 3 ? '' : ' cols-' + n);
+    }
+
+    function makeQrSvg(text) {
+      if (typeof qrcode === 'undefined') {
+        return `<div style="font-size:0.65rem; border:1px solid #94a3b8; padding:4px; text-align:center;">QR loading…</div>`;
+      }
+      const qr = qrcode(0, 'M');
+      qr.addData(text);
+      qr.make();
+      return qr.createSvgTag({ cellSize: 2, margin: 1 });
+    }
+
+    function generateLabels() {
+      const name = document.getElementById('lbName').value.trim();
+      const lot = document.getElementById('lbLot').value.trim();
+      const exp = document.getElementById('lbExp').value;
+      const qty = Math.max(1, parseInt(document.getElementById('lbQty').value, 10) || 1);
+      const an = document.getElementById('lbAn').value;
+      const copies = Math.min(36, Math.max(1, parseInt(document.getElementById('lbCopies').value, 10) || 6));
+      if (!name || !lot || !exp) return LabUtils.showToast('Enter Name, Lot/ID, and Expiry Date.');
+
+      const payload = `${name}|${lot}|${exp}|${qty}|${an}`;
+      document.getElementById('lbPayloadPreview').textContent = payload;
+      const svg = makeQrSvg(payload);
+      const lab = (window.MDPL && window.MDPL.getLabSettings().docPrefix) || 'MDPL';
+
+      const sheet = document.getElementById('labelSheet');
+      sheet.innerHTML = Array.from({ length: copies }, () => `
+        <div class="sticker-card">
+          <div class="sticker-qr">${svg}</div>
+          <div class="sticker-info">
+            <strong>${LabUtils.esc(name)}</strong>
+            <div>Lot: <b>${LabUtils.esc(lot)}</b></div>
+            <div>Exp: ${LabUtils.esc(exp)} · Qty ${qty}</div>
+            <div style="color:#475569; font-size:0.68rem;">${LabUtils.esc(an)} · ${LabUtils.esc(lab)}</div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    document.getElementById('lbExp').value = new Date(Date.now() + 180 * 86400000).toISOString().slice(0, 10);
+    window.addEventListener('load', generateLabels);
+  </script>
+  <script>window.si = window.si || function () { (window.siq = window.siq || []).push(arguments); };</script>
+  <script defer src="/_vercel/speed-insights/script.js"></script>
+</body>
+</html>

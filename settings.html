@@ -21,6 +21,7 @@
   <meta property="og:title" content="Lab Settings, Branding & Backup | Swagato Bag" />
   <meta property="og:description" content="Lab workspace settings, light/dark theme preference, custom branding for printable A4 forms, and one-click JSON backup and restore for all locally saved logs." />
   <script src="app.js"></script>
+  <script type="module" src="cloud-sync.js"></script>
 </head>
 <body class="page-settings">
   <header>
@@ -132,6 +133,29 @@
         <p class="update-tip"><i class="fa-solid fa-shield-halved"></i> In-place updates replace the old APK while keeping saved lab data as long as future builds share the same signing keystore.</p>
       </div>
     </section>
+
+    <!-- Multi-Device Cloud Sync & Daily Android Reminders -->
+    <div class="utility-grid">
+      <div class="utility-card">
+        <h3><i class="fa-solid fa-cloud"></i> Multi-Device Cloud Sync (Firestore)</h3>
+        <p class="helper" id="cloudSyncStatus">Sync all lab registers across your Android app and PC browsers behind your Portal Login (excludes private update tokens).</p>
+        <div class="toolbar-actions" style="margin-top:0.35rem;">
+          <button type="button" class="action-btn" style="width:auto;" onclick="cloudPush()"><i class="fa-solid fa-cloud-arrow-up"></i> Push Local → Cloud</button>
+          <button type="button" class="btn-secondary" onclick="cloudPull()"><i class="fa-solid fa-cloud-arrow-down"></i> Pull Cloud → Local</button>
+        </div>
+        <p style="font-size:0.75rem; color:var(--text-muted); margin-top:0.4rem;">Requires Cloud Firestore enabled in Firebase Console (rules: allow read/write where <code>request.auth.uid == userId</code>).</p>
+      </div>
+
+      <div class="utility-card">
+        <h3><i class="fa-solid fa-bell"></i> Daily Lab Reminders (Android)</h3>
+        <p class="helper">Get daily local notifications at <strong>9:00 AM</strong> (AM temp &amp; daily maintenance SOP) and <strong>6:00 PM</strong> (PM temp &amp; shift handover) directly on your Android phone.</p>
+        <label class="scan-check" style="margin-top:0.35rem;">
+          <input type="checkbox" id="remDailyToggle" onchange="toggleDailyReminders(this.checked)" />
+          <span>Enable 9:00 AM &amp; 6:00 PM Android reminders</span>
+        </label>
+        <p id="remHint" style="font-size:0.76rem; color:var(--text-muted); margin-top:0.35rem;"></p>
+      </div>
+    </div>
 
     <div class="utility-grid">
       <!-- Lab Branding -->
@@ -260,6 +284,12 @@
       if (key.startsWith('mdpl_templog_')) return 'Cold-Chain Temp Log';
       if (key === 'mdpl_reagent_inventory_v1') return 'Reagent Inventory';
       if (key === 'mdpl_barcode_catalog_v1') return 'Reagent Barcode Catalog';
+      if (key === 'mdpl_diff_log_v1') return 'WBC Differential History';
+      if (key === 'mdpl_outsource_v1') return 'Outsource Sample Tracker';
+      if (key === 'mdpl_billing_v1') return 'Daily Billing Register';
+      if (key === 'mdpl_home_collection_v1') return 'Home Collection Schedule';
+      if (key === 'mdpl_lot_comp_v1') return 'Lot-to-Lot Comparison';
+      if (key === 'mdpl_last_cloud_sync_v1') return 'Cloud Sync Timestamp';
       if (key === 'mdpl_eqas_v1') return 'EQAS / PT';
       if (key === 'mdpl_capa_v1') return 'CAPA Register';
       if (key === 'mdpl_tat_v1') return 'TAT Monitor';
@@ -650,10 +680,71 @@
       }
     }
 
+    async function cloudPush() {
+      const st = document.getElementById('cloudSyncStatus');
+      try {
+        st.textContent = 'Pushing local logs to Firestore…';
+        const res = await window.CloudSync.pushToCloud();
+        st.textContent = `Synced ${res.count} store(s) at ${new Date(res.updatedAt).toLocaleString('en-IN')}.`;
+        showToast(`Pushed ${res.count} stores to Cloud!`);
+      } catch (e) {
+        st.textContent = 'Sync failed: ' + (e.message || e);
+        showToast(e.message || 'Cloud sync failed.');
+      }
+    }
+
+    async function cloudPull() {
+      if (!confirm('Download latest cloud backup and overwrite matching local keys on this device?')) return;
+      const st = document.getElementById('cloudSyncStatus');
+      try {
+        st.textContent = 'Pulling backup from Firestore…';
+        const res = await window.CloudSync.pullFromCloud();
+        loadBrandingForm();
+        refreshStats();
+        st.textContent = `Restored ${res.count} store(s) from ${new Date(res.updatedAt).toLocaleString('en-IN')}.`;
+        showToast(`Pulled ${res.count} stores from Cloud!`);
+      } catch (e) {
+        st.textContent = 'Pull failed: ' + (e.message || e);
+        showToast(e.message || 'Cloud pull failed.');
+      }
+    }
+
+    function toggleDailyReminders(on) {
+      if (window.AndroidBridge && typeof window.AndroidBridge.setDailyReminders === 'function') {
+        window.AndroidBridge.setDailyReminders(!!on);
+      } else {
+        showToast('Daily native reminders run inside the Android APK app.');
+      }
+    }
+
+    function initCloudAndReminders() {
+      const last = window.CloudSync ? window.CloudSync.getLastSync() : (localStorage.getItem('mdpl_last_cloud_sync_v1') || '');
+      if (last) {
+        document.getElementById('cloudSyncStatus').textContent = `Last cloud sync: ${new Date(last).toLocaleString('en-IN')}.`;
+      }
+      const toggle = document.getElementById('remDailyToggle');
+      const hint = document.getElementById('remHint');
+      if (window.AndroidBridge && typeof window.AndroidBridge.getRemindersEnabled === 'function') {
+        try { toggle.checked = !!window.AndroidBridge.getRemindersEnabled(); } catch (e) {}
+        hint.textContent = 'Active inside Android app (uses local AlarmManager — works offline).';
+      } else {
+        toggle.disabled = true;
+        hint.textContent = 'Open Settings inside the Android app (LabWorkspace.apk) to turn on phone notifications.';
+      }
+      // Keep Active Theme KPI live when toggling header Sun/Moon button
+      try {
+        new MutationObserver(() => {
+          const el = document.getElementById('kpiTheme');
+          if (el && window.MDPL) el.textContent = window.MDPL.getTheme() === 'light' ? 'Light' : 'Dark';
+        }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+      } catch (e) {}
+    }
+
     document.addEventListener('DOMContentLoaded', () => {
       loadBrandingForm();
       refreshStats();
       initAppUpdater();
+      initCloudAndReminders();
     });
   </script>
 

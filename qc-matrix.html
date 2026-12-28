@@ -95,6 +95,14 @@
           <input type="number" id="newRunValue" step="0.01" placeholder="e.g. 102.5" />
         </div>
         <div class="form-group">
+          <label for="qcLevel">Control Level</label>
+          <select id="qcLevel" onchange="onLevelChange()">
+            <option value="L1">Level 1 (Normal)</option>
+            <option value="L2">Level 2 (Abnormal Low/High)</option>
+            <option value="L3">Level 3 (Pathological)</option>
+          </select>
+        </div>
+        <div class="form-group">
           <button type="button" class="action-btn" onclick="addManualRun()"><i class="fa-solid fa-plus"></i> Log Run</button>
         </div>
       </div>
@@ -253,11 +261,23 @@
     };
 
     let currentKey = 'BS240E_Glucose';
+    let currentLevel = 'L1';
     let mean = 100.0;
     let sd = 4.0;
     let tea = 10.0;
     let runs = []; // array of { val: number, ts: string }
     let ljChart = null;
+
+    function levelStorageKey(key, level) {
+      return STORAGE_PREFIX + key + (level === 'L1' ? '' : '_' + level);
+    }
+
+    function onLevelChange() {
+      const el = document.getElementById('qcLevel');
+      currentLevel = el ? el.value : 'L1';
+      loadState(currentKey);
+      renderAll();
+    }
 
     function nowStamp() {
       const d = new Date();
@@ -267,30 +287,31 @@
 
     function saveState() {
       try {
-        localStorage.setItem(STORAGE_PREFIX + currentKey, JSON.stringify({ mean, sd, tea, runs }));
+        localStorage.setItem(levelStorageKey(currentKey, currentLevel), JSON.stringify({ mean, sd, tea, runs }));
       } catch (e) { /* storage unavailable */ }
     }
 
     function loadState(key) {
       currentKey = key;
       const profile = analyzerProfiles[key];
+      const mult = currentLevel === 'L2' ? 1.55 : (currentLevel === 'L3' ? 2.15 : 1.0);
       try {
-        const raw = localStorage.getItem(STORAGE_PREFIX + key);
+        const raw = localStorage.getItem(levelStorageKey(key, currentLevel));
         if (raw) {
           const parsed = JSON.parse(raw);
-          mean = parseFloat(parsed.mean) || profile.mean;
-          sd = Math.max(0.001, parseFloat(parsed.sd) || profile.sd);
+          mean = parseFloat(parsed.mean) || Number((profile.mean * mult).toFixed(2));
+          sd = Math.max(0.001, parseFloat(parsed.sd) || Number((profile.sd * mult).toFixed(3)));
           tea = Math.max(0.1, parseFloat(parsed.tea) || profile.tea);
           runs = Array.isArray(parsed.runs) && parsed.runs.length ? parsed.runs : buildPreset('clean', mean, sd);
         } else {
-          mean = profile.mean;
-          sd = profile.sd;
+          mean = Number((profile.mean * mult).toFixed(2));
+          sd = Number((profile.sd * mult).toFixed(3));
           tea = profile.tea;
           runs = buildPreset('clean', mean, sd);
         }
       } catch (e) {
-        mean = profile.mean;
-        sd = profile.sd;
+        mean = Number((profile.mean * mult).toFixed(2));
+        sd = Number((profile.sd * mult).toFixed(3));
         tea = profile.tea;
         runs = buildPreset('clean', mean, sd);
       }

@@ -3,12 +3,15 @@ package com.swagatobag.labworkspace;
 import android.Manifest;
 import android.annotation.SuppressLint;
 import android.app.Activity;
+import android.app.AlarmManager;
 import android.app.AlertDialog;
+import android.app.PendingIntent;
 import android.content.ActivityNotFoundException;
 import android.content.ContentResolver;
 import android.content.ContentValues;
 import android.content.Context;
 import android.content.Intent;
+import android.content.SharedPreferences;
 import android.content.pm.PackageInfo;
 import android.content.pm.PackageManager;
 import android.content.res.AssetManager;
@@ -54,6 +57,7 @@ import java.net.HttpURLConnection;
 import java.net.URL;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
+import java.util.Calendar;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
@@ -713,6 +717,50 @@ public class MainActivity extends Activity {
                 }
             }).start();
         }
+
+        @JavascriptInterface
+        public boolean getRemindersEnabled() {
+            return getSharedPreferences("lab_prefs", MODE_PRIVATE).getBoolean("daily_reminders", false);
+        }
+
+        @JavascriptInterface
+        public void setDailyReminders(boolean enabled) {
+            runOnUiThread(() -> {
+                SharedPreferences prefs = getSharedPreferences("lab_prefs", MODE_PRIVATE);
+                prefs.edit().putBoolean("daily_reminders", enabled).apply();
+                if (enabled && Build.VERSION.SDK_INT >= 33) {
+                    if (checkSelfPermission("android.permission.POST_NOTIFICATIONS") != PackageManager.PERMISSION_GRANTED) {
+                        requestPermissions(new String[]{"android.permission.POST_NOTIFICATIONS"}, 1003);
+                    }
+                }
+                scheduleDailyReminder(101, 9, 0, "Morning Lab Check (9:00 AM)", "Log AM fridge/room temp and start daily analyzer SOP checks.", enabled);
+                scheduleDailyReminder(102, 18, 0, "Evening Lab Check (6:00 PM)", "Log PM cold-chain temp, check open CAPAs & shift handover.", enabled);
+                Toast.makeText(MainActivity.this, enabled ? "Daily 9 AM & 6 PM reminders enabled!" : "Daily reminders turned off.", Toast.LENGTH_SHORT).show();
+            });
+        }
+    }
+
+    private void scheduleDailyReminder(int id, int hour, int minute, String title, String body, boolean enable) {
+        AlarmManager am = (AlarmManager) getSystemService(Context.ALARM_SERVICE);
+        if (am == null) return;
+        Intent intent = new Intent(this, ReminderReceiver.class);
+        intent.putExtra("id", id);
+        intent.putExtra("title", title);
+        intent.putExtra("body", body);
+        int flags = Build.VERSION.SDK_INT >= 23 ? PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT : PendingIntent.FLAG_UPDATE_CURRENT;
+        PendingIntent pi = PendingIntent.getBroadcast(this, id, intent, flags);
+        if (!enable) {
+            am.cancel(pi);
+            return;
+        }
+        Calendar cal = Calendar.getInstance();
+        cal.set(Calendar.HOUR_OF_DAY, hour);
+        cal.set(Calendar.MINUTE, minute);
+        cal.set(Calendar.SECOND, 0);
+        if (cal.getTimeInMillis() <= System.currentTimeMillis()) {
+            cal.add(Calendar.DAY_OF_YEAR, 1);
+        }
+        am.setInexactRepeating(AlarmManager.RTC_WAKEUP, cal.getTimeInMillis(), AlarmManager.INTERVAL_DAY, pi);
     }
 
     private static class HttpResult {

@@ -117,7 +117,13 @@
     { title: 'Patient Prep (EN / বাংলা / हिन्दी)', sub: 'Fasting, OGTT, 24-hr urine, MSU, sputum & stool with QR codes', href: 'patient-prep.html', icon: 'fa-person-circle-check', cat: 'Open' },
     { title: 'Printable Blank A4 Forms', sub: 'Maintenance, panic call, temp chart, spill, PEP & rejection forms', href: 'forms.html', icon: 'fa-print', cat: 'Open' },
     { title: 'Settings, Branding & Backup', sub: 'Lab name/logo branding, auto-lock, JSON backup/restore & theme', href: 'settings.html', icon: 'fa-gear', cat: 'Open' },
-    { title: 'Admin Control Panel', sub: 'Traffic monitor, NABL audit pack, quick-add hub & security', href: 'admin.html', icon: 'fa-user-shield', cat: 'Admin' }
+    { title: 'Admin Control Panel', sub: 'Traffic monitor, NABL audit pack, quick-add hub & security', href: 'admin.html', icon: 'fa-user-shield', cat: 'Admin' },
+    { title: 'WBC Differential Counter', sub: 'Touch 100/200/500-cell smear counter with ANC/ALC, nRBC & LIMS copy', href: 'diff-counter.html', icon: 'fa-droplet', cat: 'Open' },
+    { title: 'Outsource / Referral Tracker', sub: 'Send-out samples, partner labs, overdue alerts & WhatsApp follow-up', href: 'outsource-log.html', icon: 'fa-truck-fast', cat: 'Login' },
+    { title: 'Daily Billing Register', sub: 'Cash/UPI/Card collection ledger, discounts, dues & day-end tally', href: 'billing-register.html', icon: 'fa-indian-rupee-sign', cat: 'Login' },
+    { title: 'Home Collection Schedule', sub: 'Phlebotomist visits, fasting flag, call button & WhatsApp confirm', href: 'home-collection.html', icon: 'fa-house-medical', cat: 'Login' },
+    { title: 'Lot-to-Lot Comparison', sub: 'ISO 15189 paired old/new lot bias, r, regression & verdict', href: 'lot-comparison.html', icon: 'fa-scale-balanced', cat: 'Login' },
+    { title: 'QR Label Printer', sub: 'Printable A4 QR reagent & vial stickers scannable into inventory', href: 'label-printer.html', icon: 'fa-qrcode', cat: 'Open' }
   ];
 
   let cmdOverlay = null, cmdInput = null, cmdList = null, selectedIdx = 0, currentMatches = [];
@@ -223,11 +229,11 @@
     },
     {
       label: 'Lab Operations (Portal Login)',
-      items: ['reagent-inventory.html', 'temp-log.html', 'eqas-capa.html', 'tat-monitor.html', 'shift-handover.html', 'delta-check.html', 'calibration-amc.html', 'staff-compliance.html']
+      items: ['reagent-inventory.html', 'temp-log.html', 'eqas-capa.html', 'tat-monitor.html', 'shift-handover.html', 'delta-check.html', 'lot-comparison.html', 'outsource-log.html', 'billing-register.html', 'home-collection.html', 'calibration-amc.html', 'staff-compliance.html']
     },
     {
       label: 'Bench & Patient Tools',
-      items: ['phlebotomy-planner.html', 'test-directory.html', 'reference-ranges.html', 'sample-rejection.html', 'microscopy-bench.html', 'patient-prep.html', 'forms.html']
+      items: ['diff-counter.html', 'label-printer.html', 'phlebotomy-planner.html', 'test-directory.html', 'reference-ranges.html', 'sample-rejection.html', 'microscopy-bench.html', 'patient-prep.html', 'forms.html']
     },
     {
       label: 'System & Admin',
@@ -306,7 +312,7 @@
         </div>
         <div class="nd-search-wrap">
           <i class="fa-solid fa-magnifying-glass"></i>
-          <input type="text" id="ndSearchInput" placeholder="Filter 24 modules..." autocomplete="off" />
+          <input type="text" id="ndSearchInput" placeholder="Filter 30 modules..." autocomplete="off" />
         </div>
         <nav class="nd-body" id="ndBody"></nav>
         <div class="nd-footer">
@@ -540,12 +546,22 @@
     document.head.appendChild(s);
   }
 
+  function loadVoiceHelper() {
+    if (!document.querySelector('[data-voice], #tempNote, #shReruns, #shCallbacks, #shNotes, #hoNote, #callClinician, #qa_t_note')) return;
+    if (document.querySelector('script[src*="voice-input.js"]')) return;
+    const s = document.createElement('script');
+    s.src = 'voice-input.js';
+    s.defer = true;
+    document.head.appendChild(s);
+  }
+
   document.addEventListener('DOMContentLoaded', () => {
     injectHeaderControls();
     applyLabBranding();
     recordPageView();
     setupIdleAutoLock();
     load3DEngine();
+    loadVoiceHelper();
     registerServiceWorker();
   });
 

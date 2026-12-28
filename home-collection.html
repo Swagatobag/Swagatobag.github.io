@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Home blood collection and phlebotomist visit scheduler — track patient address, slot time, fasting instructions, tubes needed, one-tap call, and WhatsApp booking confirmation." />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23070b14'/%3E%3Cpath d='M12 6h8v2h-1v6.2l5.4 9.1A2 2 0 0 1 22.7 26H9.3a2 2 0 0 1-1.7-2.7L13 14.2V8h-1V6zm3 2v6.8L10.8 22h10.4L17 14.8V8h-2z' fill='%2300f2fe'/%3E%3C/svg%3E" />
+  <title>Home Collection Schedule | Swagato Bag</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@500;700&display=swap" onload="this.onload=null;this.rel='stylesheet'">
+  <noscript><link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet"></noscript>
+  <link rel="preload" as="style" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" onload="this.onload=null;this.rel='stylesheet'">
+  <noscript><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"></noscript>
+
+  <link rel="stylesheet" href="style.css">
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#091527" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="Home Collection Schedule | Swagato Bag" />
+  <meta property="og:description" content="Manage home phlebotomy visits, fasting prep, slot times, quick call, and WhatsApp confirmations." />
+  <script src="app.js"></script>
+  <script src="utils.js"></script>
+</head>
+<body class="page-home-collection">
+  <div id="authCheckOverlay">
+    <div class="spinner"></div>
+    <p style="color: var(--text-muted); font-size: 0.9rem;">Verifying lab portal credentials...</p>
+  </div>
+
+  <header>
+    <div class="brand"><i class="fa-solid fa-house-medical"></i><span>Home Collection Schedule</span></div>
+    <div class="nav-actions">
+      <a href="phlebotomy-planner.html" class="nav-btn"><i class="fa-solid fa-syringe"></i> Tube Planner</a>
+      <a href="index.html" class="nav-btn"><i class="fa-solid fa-house"></i> Home</a>
+      <button id="logoutBtn" class="nav-btn btn-logout" title="Sign Out"><i class="fa-solid fa-power-off"></i></button>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="hero-banner">
+      <div>
+        <h1>Home Collection &amp; Phlebotomist Scheduler</h1>
+        <p>Plan morning fasting home visits, keep patient addresses &amp; tube requirements handy, dial patients with one tap, and send instant WhatsApp confirmations.</p>
+      </div>
+      <div class="toolbar-actions">
+        <a href="phlebotomy-planner.html" class="btn-secondary"><i class="fa-solid fa-syringe"></i> Tube Planner</a>
+        <button type="button" class="btn-secondary" onclick="exportHcCSV()"><i class="fa-solid fa-file-csv"></i> Export CSV</button>
+      </div>
+    </div>
+
+    <div class="kpi-strip">
+      <div class="kpi-tile"><span class="kpi-label">Scheduled</span><span class="kpi-val" id="hcSched">0</span><span class="kpi-sub">Upcoming visits</span></div>
+      <div class="kpi-tile"><span class="kpi-label">Fasting Cases</span><span class="kpi-val kpi-warn" id="hcFast">0</span><span class="kpi-sub">Early slot priority</span></div>
+      <div class="kpi-tile"><span class="kpi-label">Collected</span><span class="kpi-val kpi-good" id="hcDone">0</span><span class="kpi-sub">Completed</span></div>
+      <div class="kpi-tile"><span class="kpi-label">Total Visits</span><span class="kpi-val" id="hcTotal">0</span><span class="kpi-sub">All records</span></div>
+    </div>
+
+    <div class="qc-panel">
+      <div class="panel-header"><h2><i class="fa-solid fa-calendar-plus"></i> Book Home Visit</h2></div>
+      <div class="form-grid">
+        <div class="form-group"><label>Patient Name *</label><input id="hcName" placeholder="Full name" /></div>
+        <div class="form-group"><label>Phone *</label><input type="tel" id="hcPhone" placeholder="98XXXXXXXX" /></div>
+        <div class="form-group"><label>Visit Date *</label><input type="date" id="hcDate" /></div>
+        <div class="form-group"><label>Time Slot</label><input type="time" id="hcTime" value="07:30" /></div>
+        <div class="form-group"><label>Address / Landmark *</label><input id="hcAddr" placeholder="Flat, Street, Landmark" /></div>
+        <div class="form-group"><label>Tests / Tubes</label><input id="hcTests" placeholder="FBS, Lipid, TSH (Grey+SST)" /></div>
+        <div class="form-group"><label>Phlebotomist</label><input id="hcStaff" placeholder="Staff name" /></div>
+        <div class="form-group"><label class="scan-check" style="margin-top:1.55rem;"><input type="checkbox" id="hcFasting" /><span>Fasting required</span></label></div>
+        <div class="form-group"><button type="button" class="action-btn" onclick="addHc()"><i class="fa-solid fa-plus"></i> Add Visit</button></div>
+      </div>
+    </div>
+
+    <div class="filter-bar">
+      <div class="search-box"><i class="fa-solid fa-magnifying-glass"></i><input id="hcSearch" placeholder="Search patient, address, phone, or phlebotomist..." oninput="renderHc()" /></div>
+      <div class="category-pills">
+        <button type="button" class="cat-btn active" onclick="setHcFilter('all', this)">All</button>
+        <button type="button" class="cat-btn" onclick="setHcFilter('Scheduled', this)">Scheduled</button>
+        <button type="button" class="cat-btn" onclick="setHcFilter('Collected', this)">Collected</button>
+      </div>
+    </div>
+
+    <div class="table-card">
+      <table>
+        <thead><tr><th>Slot</th><th>Patient / Phone</th><th>Address</th><th>Tests / Tubes</th><th>Staff</th><th>Status</th><th>Actions</th></tr></thead>
+        <tbody id="hcBody"></tbody>
+      </table>
+      <div id="hcEmpty" class="empty-state" style="display:none;">No home collection visits scheduled.</div>
+    </div>
+  </main>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <footer>&copy; Swagato Bag. Laboratory Incharge &amp; Medical Technologist. Home Collection Schedule.</footer>
+
+  <script>
+    const HC_KEY = 'mdpl_home_collection_v1';
+    let hcFilter = 'all';
+
+    function setHcFilter(v, btn) {
+      hcFilter = v;
+      document.querySelectorAll('.cat-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      renderHc();
+    }
+
+    function addHc() {
+      const name = document.getElementById('hcName').value.trim();
+      const phone = document.getElementById('hcPhone').value.trim();
+      const date = document.getElementById('hcDate').value;
+      const addr = document.getElementById('hcAddr').value.trim();
+      if (!name || !phone || !date || !addr) return LabUtils.showToast('Fill Name, Phone, Date, and Address.');
+      const list = LabUtils.safeJSON(HC_KEY, []);
+      list.unshift({
+        name, phone, date,
+        time: document.getElementById('hcTime').value,
+        addr,
+        tests: document.getElementById('hcTests').value.trim() || '—',
+        staff: document.getElementById('hcStaff').value.trim() || 'Unassigned',
+        fasting: document.getElementById('hcFasting').checked,
+        status: 'Scheduled'
+      });
+      LabUtils.saveJSON(HC_KEY, list);
+      ['hcName', 'hcPhone', 'hcAddr', 'hcTests'].forEach(k => document.getElementById(k).value = '');
+      document.getElementById('hcFasting').checked = false;
+      renderHc();
+      LabUtils.showToast('Home visit added.');
+    }
+
+    function toggleHc(idx) {
+      const list = LabUtils.safeJSON(HC_KEY, []);
+      if (!list[idx]) return;
+      list[idx].status = list[idx].status === 'Collected' ? 'Scheduled' : 'Collected';
+      LabUtils.saveJSON(HC_KEY, list);
+      renderHc();
+    }
+
+    function sendHcWa(idx) {
+      const it = LabUtils.safeJSON(HC_KEY, [])[idx];
+      if (!it) return;
+      const lab = (window.MDPL && window.MDPL.getLabSettings().labName) || 'MDPL Diagnostic Laboratory';
+      const fastNote = it.fasting ? ' Please maintain 10-12 hrs overnight fasting (plain water allowed).' : '';
+      const msg = `Hello ${it.name}, your home blood collection with ${lab} is confirmed for ${it.date} at ${it.time}. Tests: ${it.tests}.${fastNote} Phlebotomist: ${it.staff}.`;
+      const digits = it.phone.replace(/\D/g, '');
+      const waNum = digits.length === 10 ? '91' + digits : digits;
+      window.open(`https://wa.me/${waNum}?text=${encodeURIComponent(msg)}`, '_blank', 'noopener');
+    }
+
+    function delHc(idx) {
+      const list = LabUtils.safeJSON(HC_KEY, []);
+      list.splice(idx, 1);
+      LabUtils.saveJSON(HC_KEY, list);
+      renderHc();
+    }
+
+    function renderHc() {
+      const list = LabUtils.safeJSON(HC_KEY, []);
+      const q = document.getElementById('hcSearch').value.trim().toLowerCase();
+      let sched = 0, fast = 0, done = 0, shown = 0;
+      const tbody = document.getElementById('hcBody');
+      tbody.innerHTML = '';
+
+      list.forEach((it, idx) => {
+        if (it.status === 'Collected') done++;
+        else { sched++; if (it.fasting) fast++; }
+        if (hcFilter !== 'all' && it.status !== hcFilter) return;
+        if (q && ![it.name, it.phone, it.addr, it.tests, it.staff].join(' ').toLowerCase().includes(q)) return;
+        shown++;
+
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td style="white-space:nowrap;"><strong>${LabUtils.esc(it.date)}</strong><br><span style="color:var(--accent-cyan); font-size:0.82rem;">${LabUtils.esc(it.time)}</span></td>
+          <td><strong>${LabUtils.esc(it.name)}</strong>${it.fasting ? ' <span class="rule-badge badge-warn">Fasting</span>' : ''}<br><a href="tel:${LabUtils.esc(it.phone)}" style="color:var(--accent-cyan); font-size:0.82rem; text-decoration:none;"><i class="fa-solid fa-phone"></i> ${LabUtils.esc(it.phone)}</a></td>
+          <td style="font-size:0.83rem; max-width:210px;">${LabUtils.esc(it.addr)}</td>
+          <td style="font-size:0.83rem;">${LabUtils.esc(it.tests)}</td>
+          <td>${LabUtils.esc(it.staff)}</td>
+          <td><span class="rule-badge ${it.status === 'Collected' ? 'badge-pass' : 'badge-warn'}">${LabUtils.esc(it.status)}</span></td>
+          <td>
+            <div style="display:flex; gap:0.3rem;">
+              <button type="button" class="btn-icon-sm" title="Mark ${it.status === 'Collected' ? 'Scheduled' : 'Collected'}" onclick="toggleHc(${idx})"><i class="fa-solid ${it.status === 'Collected' ? 'fa-rotate-left' : 'fa-check'}"></i></button>
+              <button type="button" class="btn-icon-sm" title="Send WhatsApp confirmation" onclick="sendHcWa(${idx})"><i class="fa-brands fa-whatsapp"></i></button>
+              <button type="button" class="btn-icon-sm" title="Delete" onclick="delHc(${idx})"><i class="fa-solid fa-trash-can"></i></button>
+            </div>
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+
+      document.getElementById('hcSched').textContent = sched;
+      document.getElementById('hcFast').textContent = fast;
+      document.getElementById('hcDone').textContent = done;
+      document.getElementById('hcTotal').textContent = list.length;
+      document.getElementById('hcEmpty').style.display = shown === 0 ? 'block' : 'none';
+    }
+
+    function exportHcCSV() {
+      const list = LabUtils.safeJSON(HC_KEY, []);
+      const rows = [['Date', 'Time', 'Patient', 'Phone', 'Address', 'Tests', 'Fasting', 'Phlebotomist', 'Status']];
+      list.forEach(it => rows.push([it.date, it.time, it.name, it.phone, it.addr, it.tests, it.fasting ? 'Yes' : 'No', it.staff, it.status]));
+      LabUtils.exportCSV(`Home_Collection_${new Date().toISOString().slice(0, 10)}.csv`, rows);
+    }
+
+    document.getElementById('hcDate').value = new Date().toISOString().slice(0, 10);
+    window.addEventListener('DOMContentLoaded', renderHc);
+  </script>
+  <script type="module">
+    import { auth } from "./firebase-config.js";
+    import { onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
+    onAuthStateChanged(auth, (u) => { if (u) document.getElementById("authCheckOverlay").style.display = "none"; else window.location.replace("index.html"); });
+    document.getElementById("logoutBtn").addEventListener("click", async () => { await signOut(auth); window.location.replace("index.html"); });
+  </script>
+  <script>window.si = window.si || function () { (window.siq = window.siq || []).push(arguments); };</script>
+  <script defer src="/_vercel/speed-insights/script.js"></script>
+</body>
+</html>
