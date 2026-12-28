@@ -6,15 +6,28 @@ set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 ROOT_DIR="$(cd "$SCRIPT_DIR/.." && pwd)"
-SDK="${ANDROID_HOME:-/opt/android-sdk}"
-BUILD_TOOLS="$SDK/build-tools/35.0.0"
-PLATFORM_JAR="$SDK/platforms/android-35/android.jar"
+SDK="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/opt/android-sdk}}"
+if [ -d "$SDK/build-tools/35.0.0" ]; then
+  BUILD_TOOLS="$SDK/build-tools/35.0.0"
+else
+  BUILD_TOOLS="$(ls -d "$SDK/build-tools/"* | sort -V | tail -n 1)"
+fi
+if [ -f "$SDK/platforms/android-35/android.jar" ]; then
+  PLATFORM_JAR="$SDK/platforms/android-35/android.jar"
+else
+  PLATFORM_JAR="$(ls -d "$SDK/platforms/android-"*/android.jar | sort -V | tail -n 1)"
+fi
 
 APP_SRC="$SCRIPT_DIR/app/src/main"
 BUILD_DIR="$SCRIPT_DIR/build"
 WWW_DIR="$APP_SRC/assets/www"
 OUT_APK="$BUILD_DIR/LabWorkspace.apk"
-KEYSTORE="$BUILD_DIR/debug.keystore"
+VERSION_CODE="${VERSION_CODE:-1}"
+VERSION_NAME="${VERSION_NAME:-1.0.$VERSION_CODE}"
+KEYSTORE="${KEYSTORE_PATH:-$BUILD_DIR/debug.keystore}"
+KEYSTORE_PASS="${KEYSTORE_PASS:-android}"
+KEY_ALIAS="${KEY_ALIAS:-androiddebugkey}"
+KEY_PASS="${KEY_PASS:-android}"
 
 echo "==> 1. Syncing latest web files into assets/www/..."
 rm -rf "$WWW_DIR" "$BUILD_DIR"
@@ -40,8 +53,8 @@ echo "==> 3. Linking APK & generating R.java..."
   --java "$BUILD_DIR/gen" \
   --min-sdk-version 24 \
   --target-sdk-version 35 \
-  --version-code 1 \
-  --version-name "1.0.0" \
+  --version-code "$VERSION_CODE" \
+  --version-name "$VERSION_NAME" \
   -A "$APP_SRC/assets" \
   "$BUILD_DIR/compiled_res/res.zip"
 
@@ -79,9 +92,9 @@ fi
 
 "$BUILD_TOOLS/apksigner" sign \
   --ks "$KEYSTORE" \
-  --ks-key-alias androiddebugkey \
-  --ks-pass pass:android \
-  --key-pass pass:android \
+  --ks-key-alias "$KEY_ALIAS" \
+  --ks-pass "pass:$KEYSTORE_PASS" \
+  --key-pass "pass:$KEY_PASS" \
   --out "$OUT_APK" \
   "$BUILD_DIR/aligned.apk"
 
