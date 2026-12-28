@@ -9,6 +9,7 @@ import android.content.ContentResolver;
 import android.content.ContentValues;
 import android.content.Context;
 import android.content.Intent;
+import android.content.pm.PackageInfo;
 import android.content.pm.PackageManager;
 import android.content.res.AssetManager;
 import android.graphics.Color;
@@ -20,6 +21,7 @@ import android.print.PrintAttributes;
 import android.print.PrintDocumentAdapter;
 import android.print.PrintManager;
 import android.provider.MediaStore;
+import android.provider.Settings;
 import android.util.Base64;
 import android.view.View;
 import android.view.Window;
@@ -37,18 +39,27 @@ import android.webkit.WebViewClient;
 import android.widget.Toast;
 import android.window.OnBackInvokedDispatcher;
 
+import org.json.JSONArray;
+import org.json.JSONObject;
+
+import java.io.BufferedReader;
 import java.io.ByteArrayInputStream;
 import java.io.File;
 import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
+import java.io.InputStreamReader;
 import java.io.OutputStream;
+import java.net.HttpURLConnection;
+import java.net.URL;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 /**
  * Swagato Bag — Clinical Lab Workspace Android App
@@ -479,6 +490,301 @@ public class MainActivity extends Activity {
         @JavascriptInterface
         public void showToast(String msg) {
             runOnUiThread(() -> Toast.makeText(MainActivity.this, msg, Toast.LENGTH_LONG).show());
+        }
+
+        @JavascriptInterface
+        public String getAppInfo() {
+            try {
+                PackageInfo pi = getPackageManager().getPackageInfo(getPackageName(), 0);
+                long vCode = Build.VERSION.SDK_INT >= 28 ? pi.getLongVersionCode() : pi.versionCode;
+                boolean canInstall = Build.VERSION.SDK_INT < 26 || getPackageManager().canRequestPackageInstalls();
+                JSONObject info = new JSONObject();
+                info.put("isAndroid", true);
+                info.put("packageName", getPackageName());
+                info.put("versionName", pi.versionName != null ? pi.versionName : "1.0.0");
+                info.put("versionCode", vCode);
+                info.put("canInstall", canInstall);
+                return info.toString();
+            } catch (Exception e) {
+                return "{\"isAndroid\":true,\"versionName\":\"1.0.0\",\"versionCode\":1,\"canInstall\":false}";
+            }
+        }
+
+        @JavascriptInterface
+        public void openInstallPermissionSettings() {
+            runOnUiThread(() -> {
+                if (Build.VERSION.SDK_INT >= 26) {
+                    try {
+                        Intent intent = new Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:" + getPackageName()));
+                        startActivity(intent);
+                        Toast.makeText(MainActivity.this, "Enable 'Allow from this source', then return and tap Install.", Toast.LENGTH_LONG).show();
+                    } catch (Exception e) {
+                        Toast.makeText(MainActivity.this, "Open Android Settings → Apps → Special app access → Install unknown apps.", Toast.LENGTH_LONG).show();
+                    }
+                }
+            });
+        }
+
+        @JavascriptInterface
+        public void checkForUpdate(String token) {
+            final String authToken = token == null ? "" : token.trim();
+            new Thread(() -> {
+                JSONObject out = new JSONObject();
+                try {
+                    String relUrl = "https://api.github.com/repos/Swagatobag/Swagatobag.github.io/releases/tags/latest";
+                    HttpResult res = openFollowingRedirects(relUrl, "application/vnd.github+json", authToken);
+                    if (res.code == 404 || res.code == 401 || res.code == 403) {
+                        if (res.conn != null) res.conn.disconnect();
+                        out.put("ok", false);
+                        out.put("authRequired", true);
+                        out.put("error", res.code == 404
+                            ? "Private repo — add a read-only GitHub token below or open Releases in browser."
+                            : "GitHub rejected token (HTTP " + res.code + "). Check token permissions.");
+                        emitJs("window.__onAppUpdateChecked", out.toString());
+                        return;
+                    }
+                    if (res.code != 200) {
+                        if (res.conn != null) res.conn.disconnect();
+                        out.put("ok", false);
+                        out.put("error", "GitHub returned HTTP " + res.code);
+                        emitJs("window.__onAppUpdateChecked", out.toString());
+                        return;
+                    }
+
+                    String body = readAll(res.conn.getInputStream());
+                    res.conn.disconnect();
+                    JSONObject rel = new JSONObject(body);
+                    String relName = rel.optString("name", "");
+                    String relNotes = rel.optString("body", "");
+                    String htmlUrl = rel.optString("html_url", "https://github.com/Swagatobag/Swagatobag.github.io/releases/tag/latest");
+
+                    String apkUrl = "";
+                    String assetApiUrl = "";
+                    long apkSize = 0;
+                    String updatedAt = rel.optString("published_at", "");
+                    String versionJsonApiUrl = "";
+
+                    JSONArray assets = rel.optJSONArray("assets");
+                    if (assets != null) {
+                        for (int i = 0; i < assets.length(); i++) {
+                            JSONObject a = assets.getJSONObject(i);
+                            String nm = a.optString("name", "");
+                            if ("LabWorkspace.apk".equalsIgnoreCase(nm)) {
+                                apkUrl = a.optString("browser_download_url", "");
+                                assetApiUrl = a.optString("url", "");
+                                apkSize = a.optLong("size", 0);
+                                updatedAt = a.optString("updated_at", updatedAt);
+                            } else if ("version.json".equalsIgnoreCase(nm)) {
+                                versionJsonApiUrl = a.optString("url", "");
+                            }
+                        }
+                    }
+
+                    String latestVersionName = "";
+                    long latestVersionCode = 0;
+
+                    // Prefer version.json metadata when uploaded by CI
+                    if (!versionJsonApiUrl.isEmpty()) {
+                        try {
+                            HttpResult vr = openFollowingRedirects(versionJsonApiUrl, "application/octet-stream", authToken);
+                            if (vr.code == 200) {
+                                JSONObject vj = new JSONObject(readAll(vr.conn.getInputStream()));
+                                latestVersionName = vj.optString("versionName", "");
+                                latestVersionCode = vj.optLong("versionCode", 0);
+                                if (vj.has("notes") && !vj.optString("notes").isEmpty()) relNotes = vj.optString("notes");
+                                if (vj.has("updatedAt") && !vj.optString("updatedAt").isEmpty()) updatedAt = vj.optString("updatedAt");
+                            }
+                            if (vr.conn != null) vr.conn.disconnect();
+                        } catch (Exception ignored) {}
+                    }
+
+                    // Fallback: parse v1.0.x from release title
+                    if (latestVersionName.isEmpty()) {
+                        Matcher m = Pattern.compile("v?(\\d+\\.\\d+\\.(\\d+))").matcher(relName);
+                        if (m.find()) {
+                            latestVersionName = m.group(1);
+                            try { latestVersionCode = Long.parseLong(m.group(2)); } catch (Exception ignored) {}
+                        }
+                    }
+
+                    out.put("ok", true);
+                    out.put("releaseName", relName);
+                    out.put("versionName", latestVersionName.isEmpty() ? "latest" : latestVersionName);
+                    out.put("versionCode", latestVersionCode);
+                    out.put("apkUrl", apkUrl);
+                    out.put("assetApiUrl", assetApiUrl);
+                    out.put("apkSize", apkSize);
+                    out.put("updatedAt", updatedAt);
+                    out.put("notes", relNotes);
+                    out.put("htmlUrl", htmlUrl);
+                    emitJs("window.__onAppUpdateChecked", out.toString());
+                } catch (Exception e) {
+                    try {
+                        out.put("ok", false);
+                        out.put("error", e.getMessage() != null ? e.getMessage() : "Network error");
+                    } catch (Exception ignored) {}
+                    emitJs("window.__onAppUpdateChecked", out.toString());
+                }
+            }).start();
+        }
+
+        @JavascriptInterface
+        public void downloadAndInstallUpdate(String apkUrl, String assetApiUrl, String token) {
+            if (Build.VERSION.SDK_INT >= 26 && !getPackageManager().canRequestPackageInstalls()) {
+                emitProgress("permission", 0, "Allow 'Install unknown apps' for Lab Workspace first, then tap Install again.");
+                openInstallPermissionSettings();
+                return;
+            }
+            final String authToken = token == null ? "" : token.trim();
+            final boolean useApi = !authToken.isEmpty() && assetApiUrl != null && !assetApiUrl.trim().isEmpty();
+            final String targetUrl = useApi ? assetApiUrl.trim() : (apkUrl != null ? apkUrl.trim() : "");
+            if (targetUrl.isEmpty()) {
+                emitProgress("error", 0, "No APK download URL available.");
+                return;
+            }
+
+            new Thread(() -> {
+                HttpURLConnection conn = null;
+                try {
+                    emitProgress("downloading", 2, "Connecting to GitHub...");
+                    HttpResult res = openFollowingRedirects(
+                        targetUrl,
+                        useApi ? "application/octet-stream" : "application/vnd.android.package-archive",
+                        useApi ? authToken : ""
+                    );
+                    conn = res.conn;
+                    if (res.code != 200) {
+                        emitProgress("error", 0, "Download failed (HTTP " + res.code + "). Check token or open Releases in browser.");
+                        return;
+                    }
+
+                    long total = conn.getContentLengthLong();
+                    File outFile = ApkFileProvider.getUpdateFile(MainActivity.this);
+                    File tmpFile = new File(outFile.getParentFile(), "LabWorkspace.apk.part");
+                    long downloaded = 0;
+                    int lastPct = -1;
+                    byte[] header = new byte[4];
+                    int headerRead = 0;
+
+                    try (InputStream is = conn.getInputStream(); FileOutputStream fos = new FileOutputStream(tmpFile)) {
+                        byte[] buf = new byte[16384];
+                        int n;
+                        while ((n = is.read(buf)) != -1) {
+                            if (headerRead < 4) {
+                                int copy = Math.min(4 - headerRead, n);
+                                System.arraycopy(buf, 0, header, headerRead, copy);
+                                headerRead += copy;
+                            }
+                            fos.write(buf, 0, n);
+                            downloaded += n;
+                            if (total > 0) {
+                                int pct = (int) Math.min(100, (downloaded * 100L) / total);
+                                if (pct != lastPct) {
+                                    lastPct = pct;
+                                    emitProgress("downloading", pct, String.format(Locale.US, "Downloading update… %d%% (%.2f / %.2f MB)", pct, downloaded / 1048576.0, total / 1048576.0));
+                                }
+                            } else {
+                                emitProgress("downloading", 50, String.format(Locale.US, "Downloading update… %.2f MB", downloaded / 1048576.0));
+                            }
+                        }
+                    }
+
+                    // Validate ZIP/APK magic header (PK\x03\x04) and minimum size
+                    boolean validApk = downloaded > 50000 && headerRead == 4
+                        && header[0] == 0x50 && header[1] == 0x4B && header[2] == 0x03 && header[3] == 0x04;
+                    if (!validApk) {
+                        tmpFile.delete();
+                        emitProgress("error", 0, "Downloaded file is not a valid APK (possibly private repo login page).");
+                        return;
+                    }
+
+                    if (outFile.exists()) outFile.delete();
+                    if (!tmpFile.renameTo(outFile)) {
+                        emitProgress("error", 0, "Could not finalize downloaded APK.");
+                        return;
+                    }
+
+                    emitProgress("installing", 100, "Launching Android updater… Tap Update to replace old version.");
+                    runOnUiThread(() -> launchApkInstaller());
+                } catch (Exception e) {
+                    emitProgress("error", 0, "Update error: " + (e.getMessage() != null ? e.getMessage() : "unknown"));
+                } finally {
+                    if (conn != null) conn.disconnect();
+                }
+            }).start();
+        }
+    }
+
+    private static class HttpResult {
+        int code;
+        HttpURLConnection conn;
+        HttpResult(int c, HttpURLConnection h) { code = c; conn = h; }
+    }
+
+    private HttpResult openFollowingRedirects(String startUrl, String accept, String bearerToken) throws IOException {
+        String currentUrl = startUrl;
+        String origHost = new URL(startUrl).getHost();
+        for (int hops = 0; hops < 6; hops++) {
+            HttpURLConnection conn = (HttpURLConnection) new URL(currentUrl).openConnection();
+            conn.setInstanceFollowRedirects(false);
+            conn.setConnectTimeout(15000);
+            conn.setReadTimeout(30000);
+            conn.setRequestProperty("User-Agent", "LabWorkspace-Android/1.0");
+            if (accept != null && !accept.isEmpty()) conn.setRequestProperty("Accept", accept);
+            String host = conn.getURL().getHost();
+            // Only send GitHub token to the original GitHub host (never leak on S3/blob redirect!)
+            if (bearerToken != null && !bearerToken.isEmpty() && host.equalsIgnoreCase(origHost)) {
+                conn.setRequestProperty("Authorization", "Bearer " + bearerToken);
+            }
+            int code = conn.getResponseCode();
+            if (code == 301 || code == 302 || code == 303 || code == 307 || code == 308) {
+                String loc = conn.getHeaderField("Location");
+                conn.disconnect();
+                if (loc == null || loc.isEmpty()) return new HttpResult(code, null);
+                currentUrl = new URL(new URL(currentUrl), loc).toString();
+                continue;
+            }
+            return new HttpResult(code, conn);
+        }
+        throw new IOException("Too many redirects");
+    }
+
+    private String readAll(InputStream is) throws IOException {
+        StringBuilder sb = new StringBuilder();
+        try (BufferedReader br = new BufferedReader(new InputStreamReader(is, StandardCharsets.UTF_8))) {
+            String line;
+            while ((line = br.readLine()) != null) sb.append(line).append('\n');
+        }
+        return sb.toString();
+    }
+
+    private void emitProgress(String state, int pct, String msg) {
+        try {
+            JSONObject obj = new JSONObject();
+            obj.put("state", state);
+            obj.put("pct", pct);
+            obj.put("msg", msg);
+            emitJs("window.__onAppUpdateProgress", obj.toString());
+        } catch (Exception ignored) {}
+    }
+
+    private void emitJs(String fnName, String jsonArg) {
+        runOnUiThread(() -> {
+            if (webView == null) return;
+            String js = "if(typeof " + fnName + "==='function'){" + fnName + "(" + jsonArg + ");}";
+            webView.evaluateJavascript(js, null);
+        });
+    }
+
+    private void launchApkInstaller() {
+        try {
+            Uri apkUri = ApkFileProvider.getUpdateUri();
+            Intent intent = new Intent(Intent.ACTION_VIEW);
+            intent.setDataAndType(apkUri, "application/vnd.android.package-archive");
+            intent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_ACTIVITY_NEW_TASK);
+            startActivity(intent);
+        } catch (Exception e) {
+            Toast.makeText(this, "Could not launch installer: " + e.getMessage(), Toast.LENGTH_LONG).show();
         }
     }
 

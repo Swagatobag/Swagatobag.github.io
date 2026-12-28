@@ -4895,3 +4895,284 @@ html[data-theme="light"] .hamburger-btn {
     display: none !important;
   }
 }
+
+/* 27. App Updates & Version Manager Card (settings.html)
+   -------------------------------------------------------------------------- */
+.update-card {
+  background: linear-gradient(135deg, rgba(16, 44, 78, 0.88) 0%, rgba(10, 28, 52, 0.92) 60%, rgba(9, 46, 56, 0.88) 100%);
+  border: 1px solid rgba(56, 189, 248, 0.3);
+  border-radius: 22px;
+  padding: 1.55rem 1.7rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  box-shadow:
+    0 20px 44px -20px rgba(0, 0, 0, 0.65),
+    0 4px 0 rgba(4, 16, 30, 0.48),
+    0 1px 0 rgba(255, 255, 255, 0.14) inset;
+}
+
+.update-card-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.9rem;
+}
+
+.update-brand-row {
+  display: flex;
+  align-items: center;
+  gap: 0.95rem;
+}
+
+.update-icon-badge {
+  width: 52px;
+  height: 52px;
+  border-radius: 15px;
+  background: var(--accent-gradient);
+  color: #051320;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.45rem;
+  flex-shrink: 0;
+  box-shadow: 0 8px 22px -6px rgba(0, 242, 254, 0.5), 0 3px 0 rgba(2, 102, 158, 0.6);
+}
+
+.update-brand-row h2 {
+  font-family: var(--font-display);
+  font-size: 1.28rem;
+  color: var(--text-main);
+  line-height: 1.2;
+}
+
+.update-sub {
+  font-size: 0.84rem;
+  color: var(--text-muted);
+  margin-top: 0.15rem;
+}
+
+.update-status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.42rem;
+  font-size: 0.76rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  padding: 0.36rem 0.85rem;
+  border-radius: 999px;
+  background: rgba(148, 163, 184, 0.16);
+  border: 1px solid rgba(148, 163, 184, 0.3);
+  color: var(--text-secondary);
+}
+
+.update-status-pill.status-ok {
+  background: var(--tint-emerald);
+  border-color: rgba(16, 185, 129, 0.42);
+  color: #34d399;
+}
+
+.update-status-pill.status-available {
+  background: var(--tint-cyan);
+  border-color: rgba(0, 242, 254, 0.55);
+  color: var(--accent-cyan);
+  box-shadow: 0 0 18px -4px rgba(0, 242, 254, 0.5);
+}
+
+.update-status-pill.status-downloading {
+  background: var(--tint-blue);
+  border-color: rgba(56, 189, 248, 0.45);
+  color: var(--accent-sky);
+}
+
+.update-status-pill.status-warn {
+  background: var(--tint-amber);
+  border-color: rgba(245, 158, 11, 0.45);
+  color: #fbbf24;
+}
+
+.update-meta-box {
+  background: rgba(6, 18, 34, 0.48);
+  border: 1px solid var(--card-border);
+  border-radius: 14px;
+  padding: 0.9rem 1.05rem;
+}
+
+.update-meta-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin-bottom: 0.25rem;
+}
+
+.update-meta-head strong {
+  font-family: var(--font-display);
+  font-size: 0.98rem;
+  color: var(--text-main);
+}
+
+.update-meta-stats {
+  font-size: 0.78rem;
+  color: var(--accent-cyan);
+  font-weight: 600;
+}
+
+.update-notes {
+  font-size: 0.84rem;
+  color: var(--text-secondary);
+  line-height: 1.5;
+}
+
+.update-progress-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 0.42rem;
+}
+
+.update-progress-track {
+  width: 100%;
+  height: 10px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.08);
+  overflow: hidden;
+  border: 1px solid var(--card-border);
+}
+
+.update-progress-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #00f2fe 0%, #10b981 100%);
+  transition: width 0.22s ease;
+  box-shadow: 0 0 12px rgba(0, 242, 254, 0.5);
+}
+
+.update-progress-label {
+  font-size: 0.8rem;
+  color: var(--text-secondary);
+  font-weight: 600;
+}
+
+.update-actions-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+  align-items: center;
+}
+
+.update-btn-primary,
+.update-btn-install {
+  width: auto !important;
+  align-self: auto;
+}
+
+.update-btn-install {
+  background: linear-gradient(135deg, #10b981 0%, #06b6d4 100%) !important;
+}
+
+.update-footer-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+  padding-top: 0.65rem;
+  border-top: 1px solid var(--card-border);
+}
+
+.update-adv-toggle {
+  background: transparent;
+  border: none;
+  color: var(--accent-cyan);
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.38rem;
+}
+
+.update-adv-toggle:hover {
+  text-decoration: underline;
+}
+
+.update-adv-panel {
+  background: rgba(6, 18, 34, 0.42);
+  border: 1px dashed var(--card-border);
+  border-radius: 14px;
+  padding: 0.95rem 1.05rem;
+}
+
+.update-token-row {
+  display: flex;
+  gap: 0.5rem;
+  align-items: stretch;
+  flex-wrap: wrap;
+}
+
+.update-token-row input {
+  flex: 1 1 220px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid var(--card-border);
+  border-radius: 10px;
+  padding: 0.58rem 0.8rem;
+  color: var(--text-main);
+  font-size: 0.84rem;
+}
+
+.update-tip {
+  margin-top: 0.55rem;
+  font-size: 0.76rem;
+  color: var(--text-muted);
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+/* Light Mode Parity for App Updates Card */
+html[data-theme="light"] .update-card {
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.96) 0%, rgba(235, 246, 255, 0.94) 65%, rgba(232, 252, 245, 0.92) 100%);
+  border-color: rgba(2, 132, 199, 0.28);
+  box-shadow:
+    0 18px 36px -20px rgba(15, 23, 42, 0.18),
+    0 4px 0 rgba(148, 190, 224, 0.36),
+    0 1px 0 rgba(255, 255, 255, 0.95) inset;
+}
+
+html[data-theme="light"] .update-icon-badge {
+  color: #ffffff;
+}
+
+html[data-theme="light"] .update-meta-box,
+html[data-theme="light"] .update-adv-panel {
+  background: rgba(255, 255, 255, 0.82);
+}
+
+html[data-theme="light"] .update-token-row input {
+  background: #ffffff;
+  color: #0f172a;
+}
+
+html[data-theme="light"] .update-status-pill.status-ok { color: #047857; }
+html[data-theme="light"] .update-status-pill.status-available { color: #0369a1; }
+html[data-theme="light"] .update-status-pill.status-warn { color: #b45309; }
+
+@media (max-width: 640px) {
+  .update-card {
+    padding: 1.2rem 1.1rem;
+  }
+
+  .update-actions-row > * {
+    flex: 1 1 100%;
+    justify-content: center;
+  }
+}
+
+@media print {
+  .update-card {
+    display: none !important;
+  }
+}

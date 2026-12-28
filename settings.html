@@ -68,6 +68,71 @@
       </div>
     </div>
 
+    <!-- App Updates & Auto-Installer Card -->
+    <section class="update-card" id="appUpdateCard" aria-label="App Updates">
+      <div class="update-card-top">
+        <div class="update-brand-row">
+          <div class="update-icon-badge" id="updIconBadge">
+            <i class="fa-solid fa-cloud-arrow-down" id="updIcon"></i>
+          </div>
+          <div>
+            <h2>App Updates</h2>
+            <p class="update-sub" id="updCurrentVersion">Checking app environment...</p>
+          </div>
+        </div>
+        <span class="update-status-pill" id="updStatusPill"><i class="fa-solid fa-circle-dot"></i> Ready</span>
+      </div>
+
+      <div class="update-meta-box" id="updMetaBox" style="display:none;">
+        <div class="update-meta-head">
+          <strong id="updLatestTitle">Latest Version</strong>
+          <span class="update-meta-stats" id="updMetaStats"></span>
+        </div>
+        <p class="update-notes" id="updReleaseNotes"></p>
+      </div>
+
+      <div class="update-progress-wrap" id="updProgressWrap" style="display:none;">
+        <div class="update-progress-track">
+          <div class="update-progress-fill" id="updProgressFill" style="width:0%;"></div>
+        </div>
+        <div class="update-progress-label" id="updProgressLabel">Preparing download...</div>
+      </div>
+
+      <div class="update-actions-row">
+        <button type="button" class="action-btn update-btn-primary" id="updCheckBtn" onclick="checkAppUpdates()">
+          <i class="fa-solid fa-rotate"></i> Check for Updates
+        </button>
+        <button type="button" class="action-btn update-btn-install" id="updInstallBtn" style="display:none;" onclick="installAppUpdate()">
+          <i class="fa-solid fa-download"></i> Download &amp; Install Update
+        </button>
+        <a href="https://github.com/Swagatobag/Swagatobag.github.io/releases/tag/latest" target="_blank" rel="noopener noreferrer" class="btn-secondary">
+          <i class="fa-solid fa-arrow-up-right-from-square"></i> Open Releases
+        </a>
+      </div>
+
+      <div class="update-footer-bar">
+        <label class="scan-check">
+          <input type="checkbox" id="updAutoCheck" checked onchange="saveAutoCheckPref()" />
+          <span>Auto-check when opening Settings</span>
+        </label>
+        <button type="button" class="update-adv-toggle" id="updAdvToggle" onclick="toggleUpdateAdvanced()">
+          <i class="fa-solid fa-key"></i> Private Repo Access
+        </button>
+      </div>
+
+      <div class="update-adv-panel" id="updAdvPanel" style="display:none;">
+        <p class="helper" style="margin-bottom:0.55rem;">
+          Your GitHub repository is currently <strong>private</strong>. To let the Android app check and download updates directly inside Settings, paste a read-only GitHub token (stored only on this device, excluded from JSON backups) — or simply tap <strong>Open Releases</strong> above.
+        </p>
+        <div class="update-token-row">
+          <input type="password" id="updGithubToken" placeholder="github_pat_... (Contents: Read-only)" autocomplete="off" />
+          <button type="button" class="btn-secondary" onclick="saveUpdateToken()"><i class="fa-solid fa-floppy-disk"></i> Save</button>
+          <button type="button" class="btn-secondary btn-danger-ghost" onclick="clearUpdateToken()"><i class="fa-solid fa-trash"></i></button>
+        </div>
+        <p class="update-tip"><i class="fa-solid fa-shield-halved"></i> In-place updates replace the old APK while keeping saved lab data as long as future builds share the same signing keystore.</p>
+      </div>
+    </section>
+
     <div class="utility-grid">
       <!-- Lab Branding -->
       <div class="utility-card">
@@ -326,7 +391,7 @@
         exportedAt: new Date().toISOString(),
         data: {}
       };
-      getMdplKeys().forEach(k => { payload.data[k] = localStorage.getItem(k); });
+      getMdplKeys().filter(k => k !== 'mdpl_update_token_v1').forEach(k => { payload.data[k] = localStorage.getItem(k); });
       const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
@@ -372,9 +437,223 @@
       showToast('All local lab data cleared.');
     }
 
+    // ---------- App Updates & In-App Android APK Installer ----------
+    const UPD_TOKEN_KEY = 'mdpl_update_token_v1';
+    const UPD_AUTO_KEY = 'mdpl_auto_update_check_v1';
+    let appInfo = { isAndroid: false, versionName: 'Web / PWA', versionCode: 0, canInstall: false };
+    let latestUpdate = null;
+
+    function getUpdateToken() {
+      try { return localStorage.getItem(UPD_TOKEN_KEY) || ''; } catch (e) { return ''; }
+    }
+
+    function setUpdateStatus(label, tone, iconClass) {
+      const pill = document.getElementById('updStatusPill');
+      if (!pill) return;
+      pill.className = 'update-status-pill' + (tone ? ' status-' + tone : '');
+      pill.innerHTML = `<i class="${iconClass || 'fa-solid fa-circle-dot'}"></i> ${label}`;
+    }
+
+    function initAppUpdater() {
+      if (window.AndroidBridge && typeof window.AndroidBridge.getAppInfo === 'function') {
+        try {
+          appInfo = JSON.parse(window.AndroidBridge.getAppInfo());
+        } catch (e) {}
+      }
+      const verEl = document.getElementById('updCurrentVersion');
+      if (verEl) {
+        if (appInfo.isAndroid) {
+          verEl.innerHTML = `Installed: <strong>v${appInfo.versionName}</strong> · Build #${appInfo.versionCode}`;
+        } else {
+          verEl.innerHTML = `Running as <strong>Web App (PWA)</strong> · Android APK available via GitHub Releases`;
+        }
+      }
+      const tokEl = document.getElementById('updGithubToken');
+      if (tokEl) tokEl.value = getUpdateToken();
+
+      const autoEl = document.getElementById('updAutoCheck');
+      let autoOn = true;
+      try { autoOn = localStorage.getItem(UPD_AUTO_KEY) !== '0'; } catch (e) {}
+      if (autoEl) autoEl.checked = autoOn;
+
+      if (appInfo.isAndroid && autoOn) {
+        setTimeout(() => checkAppUpdates(true), 700);
+      }
+    }
+
+    function saveAutoCheckPref() {
+      const checked = document.getElementById('updAutoCheck').checked;
+      try { localStorage.setItem(UPD_AUTO_KEY, checked ? '1' : '0'); } catch (e) {}
+    }
+
+    function toggleUpdateAdvanced() {
+      const panel = document.getElementById('updAdvPanel');
+      panel.style.display = panel.style.display === 'none' ? '' : 'none';
+    }
+
+    function saveUpdateToken() {
+      const val = document.getElementById('updGithubToken').value.trim();
+      try { localStorage.setItem(UPD_TOKEN_KEY, val); } catch (e) {}
+      showToast(val ? 'Read-only GitHub token saved locally.' : 'Token cleared.');
+    }
+
+    function clearUpdateToken() {
+      document.getElementById('updGithubToken').value = '';
+      try { localStorage.removeItem(UPD_TOKEN_KEY); } catch (e) {}
+      showToast('Saved GitHub token removed.');
+    }
+
+    window.__onAppUpdateChecked = function (res) {
+      const checkBtn = document.getElementById('updCheckBtn');
+      const installBtn = document.getElementById('updInstallBtn');
+      const metaBox = document.getElementById('updMetaBox');
+      const titleEl = document.getElementById('updLatestTitle');
+      const statsEl = document.getElementById('updMetaStats');
+      const notesEl = document.getElementById('updReleaseNotes');
+      const iconEl = document.getElementById('updIcon');
+
+      checkBtn.disabled = false;
+      checkBtn.innerHTML = '<i class="fa-solid fa-rotate"></i> Check for Updates';
+      iconEl.className = 'fa-solid fa-cloud-arrow-down';
+
+      if (!res || !res.ok) {
+        setUpdateStatus(res && res.authRequired ? 'Token needed' : 'Check failed', 'warn', 'fa-solid fa-triangle-exclamation');
+        metaBox.style.display = '';
+        titleEl.textContent = res && res.authRequired ? 'Private Repository Access Required' : 'Could Not Reach GitHub';
+        statsEl.textContent = '';
+        notesEl.textContent = (res && res.error) || 'Please check your internet connection or tap Open Releases.';
+        installBtn.style.display = 'none';
+        if (res && res.authRequired) {
+          document.getElementById('updAdvPanel').style.display = '';
+        }
+        return;
+      }
+
+      latestUpdate = res;
+      const sizeKB = res.apkSize ? Math.round(res.apkSize / 1024) + ' KB' : '';
+      const dateStr = res.updatedAt ? new Date(res.updatedAt).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' }) : '';
+      metaBox.style.display = '';
+      titleEl.textContent = `Latest Release: v${res.versionName}`;
+      statsEl.textContent = [sizeKB, dateStr].filter(Boolean).join(' · ');
+      notesEl.textContent = res.notes || 'Bug fixes and workspace improvements.';
+
+      const hasNewer = !appInfo.isAndroid || (res.versionCode > 0 && res.versionCode > Number(appInfo.versionCode || 0));
+      if (hasNewer && (res.apkUrl || res.assetApiUrl)) {
+        setUpdateStatus(`Update v${res.versionName}`, 'available', 'fa-solid fa-sparkles');
+        installBtn.style.display = '';
+        installBtn.innerHTML = `<i class="fa-solid fa-download"></i> Install v${res.versionName}`;
+        iconEl.className = 'fa-solid fa-circle-arrow-up';
+      } else {
+        setUpdateStatus('Up to date', 'ok', 'fa-solid fa-circle-check');
+        installBtn.style.display = '';
+        installBtn.innerHTML = `<i class="fa-solid fa-rotate"></i> Reinstall v${res.versionName}`;
+      }
+    };
+
+    window.__onAppUpdateProgress = function (ev) {
+      const wrap = document.getElementById('updProgressWrap');
+      const fill = document.getElementById('updProgressFill');
+      const label = document.getElementById('updProgressLabel');
+      const installBtn = document.getElementById('updInstallBtn');
+      const checkBtn = document.getElementById('updCheckBtn');
+      wrap.style.display = '';
+
+      const pct = Math.max(0, Math.min(100, ev.pct || 0));
+      fill.style.width = pct + '%';
+      label.textContent = ev.msg || '';
+
+      if (ev.state === 'downloading') {
+        setUpdateStatus(`Downloading ${pct}%`, 'downloading', 'fa-solid fa-spinner fa-spin');
+        installBtn.disabled = true;
+        checkBtn.disabled = true;
+      } else if (ev.state === 'installing') {
+        setUpdateStatus('Installing…', 'ok', 'fa-solid fa-circle-check');
+        installBtn.disabled = false;
+        checkBtn.disabled = false;
+        showToast('Tap Update on Android prompt to replace old version.');
+      } else if (ev.state === 'permission') {
+        setUpdateStatus('Allow installs', 'warn', 'fa-solid fa-shield-halved');
+        installBtn.disabled = false;
+        checkBtn.disabled = false;
+      } else if (ev.state === 'error') {
+        setUpdateStatus('Update failed', 'warn', 'fa-solid fa-triangle-exclamation');
+        installBtn.disabled = false;
+        checkBtn.disabled = false;
+        showToast(ev.msg || 'Update download failed.');
+      }
+    };
+
+    function checkAppUpdates(silent) {
+      const checkBtn = document.getElementById('updCheckBtn');
+      const iconEl = document.getElementById('updIcon');
+      checkBtn.disabled = true;
+      checkBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Checking…';
+      iconEl.className = 'fa-solid fa-spinner fa-spin';
+      setUpdateStatus('Checking…', 'downloading', 'fa-solid fa-spinner fa-spin');
+
+      const token = getUpdateToken();
+      if (window.AndroidBridge && typeof window.AndroidBridge.checkForUpdate === 'function') {
+        window.AndroidBridge.checkForUpdate(token);
+        return;
+      }
+
+      // Browser / PWA fallback: check Service Worker + GitHub Releases API
+      if ('serviceWorker' in navigator) {
+        navigator.serviceWorker.getRegistration().then(reg => { if (reg) reg.update().catch(() => {}); });
+      }
+      const headers = { 'Accept': 'application/vnd.github+json' };
+      if (token) headers['Authorization'] = 'Bearer ' + token;
+      fetch('https://api.github.com/repos/Swagatobag/Swagatobag.github.io/releases/tags/latest', { headers })
+        .then(async (r) => {
+          if (r.status === 404 || r.status === 401 || r.status === 403) {
+            window.__onAppUpdateChecked({
+              ok: false,
+              authRequired: true,
+              error: 'Your repo is private — save a read-only GitHub token below to check here, or tap Open Releases.'
+            });
+            return;
+          }
+          if (!r.ok) {
+            window.__onAppUpdateChecked({ ok: false, error: 'GitHub returned HTTP ' + r.status });
+            return;
+          }
+          const rel = await r.json();
+          const apk = (rel.assets || []).find(a => a.name.toLowerCase() === 'labworkspace.apk');
+          const m = (rel.name || '').match(/v?(\d+\.\d+\.(\d+))/);
+          window.__onAppUpdateChecked({
+            ok: true,
+            releaseName: rel.name || '',
+            versionName: m ? m[1] : 'latest',
+            versionCode: m ? parseInt(m[2], 10) : 0,
+            apkUrl: apk ? apk.browser_download_url : (rel.html_url || ''),
+            assetApiUrl: apk ? apk.url : '',
+            apkSize: apk ? apk.size : 0,
+            updatedAt: (apk && apk.updated_at) || rel.published_at || '',
+            notes: rel.body || ''
+          });
+        })
+        .catch(() => {
+          if (!silent) window.__onAppUpdateChecked({ ok: false, error: 'Could not reach GitHub. Check internet connection.' });
+        });
+    }
+
+    function installAppUpdate() {
+      if (!latestUpdate) return checkAppUpdates();
+      if (window.AndroidBridge && typeof window.AndroidBridge.downloadAndInstallUpdate === 'function') {
+        window.AndroidBridge.downloadAndInstallUpdate(
+          latestUpdate.apkUrl || '',
+          latestUpdate.assetApiUrl || '',
+          getUpdateToken()
+        );
+      } else {
+        window.open(latestUpdate.apkUrl || 'https://github.com/Swagatobag/Swagatobag.github.io/releases/tag/latest', '_blank', 'noopener');
+      }
+    }
+
     document.addEventListener('DOMContentLoaded', () => {
       loadBrandingForm();
       refreshStats();
+      initAppUpdater();
     });
   </script>
 

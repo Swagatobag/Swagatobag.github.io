@@ -53,18 +53,39 @@ jobs:
           path: android-app/build/LabWorkspace.apk
           retention-days: 30
 
+      - name: Generate version.json metadata
+        run: |
+          APK="android-app/build/LabWorkspace.apk"
+          SHA=$(sha256sum "$APK" | awk '{print $1}')
+          SIZE=$(stat -c%s "$APK")
+          NOW=$(date -u +"%Y-%m-%dT%H:%M:%SZ")
+          MSG=$(git log -1 --pretty=%s | python3 -c "import json,sys; print(json.dumps(sys.stdin.read().strip()))")
+          cat > android-app/build/version.json <<EOF
+          {
+            "versionCode": ${{ github.run_number }},
+            "versionName": "1.0.${{ github.run_number }}",
+            "sha256": "$SHA",
+            "size": $SIZE,
+            "updatedAt": "$NOW",
+            "notes": $MSG,
+            "apkUrl": "https://github.com/${{ github.repository }}/releases/download/latest/LabWorkspace.apk"
+          }
+          EOF
+          cat android-app/build/version.json
+
       - name: Replace old APK in rolling "latest" GitHub Release
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           TAG="latest"
           TITLE="Lab Workspace Android App (Latest — v1.0.${{ github.run_number }})"
-          NOTES="Auto-built from commit ${{ github.sha }}. Every update replaces the old LabWorkspace.apk here so you always have one download link."
+          COMMIT_MSG="$(git log -1 --pretty=%s)"
+          NOTES="Latest build from commit ${{ github.sha }}: ${COMMIT_MSG}. Every update replaces the old LabWorkspace.apk here."
           if gh release view "$TAG" >/dev/null 2>&1; then
-            gh release upload "$TAG" android-app/build/LabWorkspace.apk --clobber
+            gh release upload "$TAG" android-app/build/LabWorkspace.apk android-app/build/version.json --clobber
             gh release edit "$TAG" --title "$TITLE" --notes "$NOTES" --latest
           else
-            gh release create "$TAG" android-app/build/LabWorkspace.apk \
+            gh release create "$TAG" android-app/build/LabWorkspace.apk android-app/build/version.json \
               --title "$TITLE" \
               --notes "$NOTES" \
               --latest

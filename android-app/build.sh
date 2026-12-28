@@ -63,7 +63,7 @@ javac --release 11 \
   -classpath "$PLATFORM_JAR" \
   -d "$BUILD_DIR/classes" \
   "$BUILD_DIR/gen/com/swagatobag/labworkspace/R.java" \
-  "$APP_SRC/java/com/swagatobag/labworkspace/MainActivity.java"
+  "$APP_SRC/java/com/swagatobag/labworkspace/"*.java
 
 echo "==> 5. Converting classes to DEX with d8..."
 "$BUILD_TOOLS/d8" \
