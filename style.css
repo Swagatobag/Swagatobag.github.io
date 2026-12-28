@@ -6,17 +6,17 @@
 /* 1. Design Tokens
    -------------------------------------------------------------------------- */
 :root {
-  /* Core Surfaces */
-  --bg-dark: hsl(222, 48%, 5%);
-  --bg-elevated: hsl(222, 44%, 8%);
-  --card-bg: rgba(15, 23, 42, 0.72);
-  --card-bg-strong: rgba(15, 23, 42, 0.88);
-  --surface-subtle: rgba(255, 255, 255, 0.03);
-  --surface-hover: rgba(255, 255, 255, 0.06);
+  /* Core Surfaces — Deep Sapphire & Oceanic Teal (dimensional, not flat black) */
+  --bg-dark: hsl(212, 52%, 8%);
+  --bg-elevated: hsl(210, 48%, 12%);
+  --card-bg: linear-gradient(145deg, rgba(18, 36, 62, 0.78) 0%, rgba(10, 22, 42, 0.84) 100%);
+  --card-bg-strong: rgba(14, 28, 50, 0.92);
+  --surface-subtle: rgba(148, 210, 255, 0.05);
+  --surface-hover: rgba(148, 210, 255, 0.09);
 
   /* Borders */
-  --card-border: rgba(255, 255, 255, 0.09);
-  --card-border-hover: rgba(0, 242, 254, 0.36);
+  --card-border: rgba(125, 211, 252, 0.16);
+  --card-border-hover: rgba(0, 242, 254, 0.48);
 
   /* Brand & Clinical Accents */
   --accent-cyan: #00f2fe;
@@ -75,8 +75,10 @@ body {
   font-family: var(--font-sans);
   background-color: var(--bg-dark);
   background-image:
-    radial-gradient(ellipse 80% 50% at 15% 0%, rgba(0, 242, 254, 0.06), transparent 60%),
-    radial-gradient(ellipse 65% 45% at 90% 100%, rgba(16, 185, 129, 0.045), transparent 55%);
+    radial-gradient(ellipse 85% 55% at 12% 0%, rgba(0, 212, 255, 0.16), transparent 58%),
+    radial-gradient(ellipse 70% 50% at 92% 18%, rgba(56, 189, 248, 0.12), transparent 55%),
+    radial-gradient(ellipse 72% 52% at 85% 100%, rgba(16, 185, 129, 0.12), transparent 55%),
+    linear-gradient(180deg, #091527 0%, #0d1f36 48%, #081526 100%);
   background-attachment: fixed;
   color: var(--text-main);
   min-height: 100vh;
@@ -4119,5 +4121,436 @@ html[data-theme="light"] .scan-raw-code {
   .scan-modal-overlay,
   .btn-scan-barcode {
     display: none !important;
+  }
+}
+
+/* 25. Responsive 3D Design System (Phone, Tablet & PC)
+   -------------------------------------------------------------------------- */
+#bg-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 0;
+  pointer-events: none;
+}
+
+/* Keep page chrome cleanly elevated above ambient 3D canvas */
+body > header,
+body > main,
+body > .container,
+body > footer {
+  position: relative;
+  z-index: 1;
+}
+
+/* Tactile 3D Hero Card & Interactive Specimen Stage */
+.page-home .hero {
+  background: linear-gradient(140deg, rgba(16, 42, 74, 0.88) 0%, rgba(10, 26, 48, 0.9) 55%, rgba(8, 38, 52, 0.88) 100%);
+  border: 1px solid rgba(56, 189, 248, 0.28);
+  box-shadow:
+    0 28px 65px -20px rgba(0, 0, 0, 0.65),
+    0 1px 0 rgba(255, 255, 255, 0.14) inset,
+    0 -1px 0 rgba(0, 0, 0, 0.35) inset;
+  position: relative;
+  gap: 2rem;
+}
+
+.page-home .hero::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(120deg, rgba(255, 255, 255, 0.06) 0%, transparent 32%, transparent 68%, rgba(16, 185, 129, 0.07) 100%);
+  pointer-events: none;
+  border-radius: inherit;
+}
+
+/* 3D Rotating Orbital Rings around Hero Avatar */
+.avatar-wrapper {
+  perspective: 600px;
+}
+
+.avatar-orbit {
+  position: absolute;
+  inset: -16px;
+  border-radius: 50%;
+  border: 2px solid rgba(0, 242, 254, 0.48);
+  pointer-events: none;
+  transform-style: preserve-3d;
+  z-index: 0;
+}
+
+.avatar-wrapper .avatar {
+  position: relative;
+  z-index: 2;
+}
+
+.avatar-orbit-1 {
+  transform: rotateX(68deg) rotateZ(0deg);
+  animation: orbitSpin3dA 9s linear infinite;
+  box-shadow: 0 0 12px rgba(0, 242, 254, 0.28);
+}
+
+.avatar-orbit-2 {
+  inset: -22px;
+  border-color: rgba(16, 185, 129, 0.38);
+  transform: rotateX(68deg) rotateY(48deg) rotateZ(0deg);
+  animation: orbitSpin3dB 12s linear infinite reverse;
+}
+
+@keyframes orbitSpin3dA {
+  from { transform: rotateX(68deg) rotateZ(0deg); }
+  to { transform: rotateX(68deg) rotateZ(360deg); }
+}
+
+@keyframes orbitSpin3dB {
+  from { transform: rotateX(66deg) rotateY(42deg) rotateZ(0deg); }
+  to { transform: rotateX(66deg) rotateY(42deg) rotateZ(360deg); }
+}
+
+.hero-3d-wrap {
+  position: relative;
+  z-index: 2;
+  flex: 0 0 290px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.65rem;
+}
+
+.hero-3d-viewport {
+  width: 290px;
+  height: 224px;
+  border-radius: 20px;
+  position: relative;
+  overflow: hidden;
+  background: radial-gradient(circle at 50% 42%, rgba(0, 242, 254, 0.14) 0%, rgba(6, 20, 38, 0.72) 72%);
+  border: 1px solid rgba(125, 211, 252, 0.26);
+  box-shadow:
+    0 20px 38px -18px rgba(0, 0, 0, 0.75),
+    0 1px 0 rgba(255, 255, 255, 0.18) inset,
+    0 0 24px rgba(0, 242, 254, 0.08) inset;
+  touch-action: none;
+  cursor: grab;
+}
+
+.hero-3d-viewport:active {
+  cursor: grabbing;
+}
+
+.hero-3d-viewport canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.hero-3d-hint {
+  position: absolute;
+  top: 0.55rem;
+  left: 0.65rem;
+  font-size: 0.66rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: rgba(224, 242, 254, 0.85);
+  background: rgba(6, 20, 38, 0.6);
+  border: 1px solid rgba(125, 211, 252, 0.24);
+  padding: 0.2rem 0.5rem;
+  border-radius: 999px;
+  pointer-events: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+}
+
+.hero-3d-controls {
+  display: flex;
+  gap: 0.38rem;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.hero-3d-pill {
+  background: rgba(15, 36, 62, 0.72);
+  border: 1px solid rgba(125, 211, 252, 0.22);
+  color: var(--text-secondary);
+  font-size: 0.71rem;
+  font-weight: 600;
+  padding: 0.28rem 0.62rem;
+  border-radius: 999px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.28rem;
+  transition: transform 0.16s var(--ease-out), background-color 0.2s, border-color 0.2s, color 0.2s, box-shadow 0.2s;
+  box-shadow: 0 3px 0 rgba(0, 0, 0, 0.28);
+}
+
+.hero-3d-pill:hover {
+  border-color: var(--accent-cyan);
+  color: var(--accent-cyan);
+  transform: translateY(-1px);
+}
+
+.hero-3d-pill.active {
+  background: var(--accent-gradient);
+  border-color: transparent;
+  color: #051320;
+  font-weight: 700;
+  box-shadow: 0 3px 0 rgba(2, 132, 199, 0.6), 0 8px 18px -6px rgba(0, 242, 254, 0.4);
+}
+
+.hero-3d-pill:active {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 rgba(0, 0, 0, 0.25);
+}
+
+/* Real CSS 3D Perspective Tilt Cards & Moving Specular Glare */
+.card-3d {
+  --rx: 0deg;
+  --ry: 0deg;
+  --gx: 50%;
+  --gy: 30%;
+  position: relative;
+  overflow: hidden;
+  transform-style: preserve-3d;
+  transform: perspective(900px) rotateX(var(--rx)) rotateY(var(--ry));
+  box-shadow:
+    0 14px 28px -16px rgba(0, 0, 0, 0.62),
+    0 4px 0 rgba(4, 16, 30, 0.45),
+    0 1px 0 rgba(255, 255, 255, 0.12) inset;
+  transition:
+    transform 0.24s var(--ease-out),
+    box-shadow 0.24s var(--ease-out),
+    border-color 0.24s var(--ease-out),
+    background-color 0.24s var(--ease-out);
+  will-change: transform;
+}
+
+.card-3d::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: radial-gradient(
+    260px circle at var(--gx) var(--gy),
+    rgba(255, 255, 255, 0.14),
+    rgba(0, 242, 254, 0.05) 38%,
+    transparent 65%
+  );
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.25s var(--ease-out);
+}
+
+.card-3d.tilting {
+  transition: transform 0.06s linear, box-shadow 0.2s ease, border-color 0.2s ease;
+  box-shadow:
+    0 24px 44px -16px rgba(0, 0, 0, 0.72),
+    0 6px 0 rgba(4, 18, 34, 0.5),
+    0 1px 0 rgba(255, 255, 255, 0.22) inset,
+    0 0 22px -6px rgba(0, 242, 254, 0.24);
+}
+
+.card-3d.tilting::after {
+  opacity: 1;
+}
+
+.card-3d:active {
+  transform: perspective(900px) translateY(2px) scale(0.988);
+  box-shadow:
+    0 6px 14px -8px rgba(0, 0, 0, 0.55),
+    0 1px 0 rgba(4, 16, 30, 0.45),
+    0 1px 0 rgba(255, 255, 255, 0.1) inset;
+}
+
+.card-3d .portal-tile-icon,
+.card-3d .analyzer-icon,
+.card-3d .stat-number {
+  transform: translateZ(18px);
+  display: inline-block;
+  text-shadow: 0 6px 16px rgba(0, 242, 254, 0.28);
+}
+
+/* Tactile 3D Buttons */
+.action-btn,
+.submit-btn,
+.portal-btn {
+  box-shadow:
+    0 4px 0 rgba(2, 102, 158, 0.65),
+    0 10px 20px -10px rgba(0, 242, 254, 0.45),
+    0 1px 0 rgba(255, 255, 255, 0.28) inset;
+  transition: transform 0.14s var(--ease-out), box-shadow 0.14s var(--ease-out), filter 0.2s;
+}
+
+.action-btn:hover,
+.submit-btn:hover,
+.portal-btn:hover {
+  transform: translateY(-2px);
+  box-shadow:
+    0 6px 0 rgba(2, 102, 158, 0.65),
+    0 14px 26px -10px rgba(0, 242, 254, 0.52),
+    0 1px 0 rgba(255, 255, 255, 0.34) inset;
+}
+
+.action-btn:active,
+.submit-btn:active,
+.portal-btn:active {
+  transform: translateY(2px);
+  box-shadow:
+    0 1px 0 rgba(2, 102, 158, 0.65),
+    0 4px 10px -6px rgba(0, 242, 254, 0.35);
+}
+
+/* Light Mode 3D Depth Parity */
+html[data-theme="light"] body {
+  background-image:
+    radial-gradient(ellipse 80% 55% at 10% 0%, rgba(14, 165, 233, 0.14), transparent 58%),
+    radial-gradient(ellipse 68% 50% at 92% 100%, rgba(16, 185, 129, 0.12), transparent 55%),
+    linear-gradient(180deg, #eff6fc 0%, #e4effa 52%, #edf5fc 100%);
+}
+
+html[data-theme="light"] .page-home .hero {
+  background: linear-gradient(140deg, rgba(255, 255, 255, 0.94) 0%, rgba(235, 246, 255, 0.92) 60%, rgba(232, 252, 245, 0.9) 100%);
+  border-color: rgba(2, 132, 199, 0.25);
+  box-shadow:
+    0 24px 52px -22px rgba(15, 23, 42, 0.2),
+    0 6px 0 rgba(148, 190, 224, 0.35),
+    0 1px 0 rgba(255, 255, 255, 0.95) inset;
+}
+
+html[data-theme="light"] .hero-3d-viewport {
+  background: radial-gradient(circle at 50% 42%, rgba(14, 165, 233, 0.14) 0%, rgba(240, 249, 255, 0.9) 75%);
+  border-color: rgba(2, 132, 199, 0.26);
+  box-shadow:
+    0 16px 32px -18px rgba(15, 23, 42, 0.22),
+    0 1px 0 rgba(255, 255, 255, 0.9) inset;
+}
+
+html[data-theme="light"] .hero-3d-hint {
+  background: rgba(255, 255, 255, 0.85);
+  color: #0369a1;
+  border-color: rgba(2, 132, 199, 0.25);
+}
+
+html[data-theme="light"] .hero-3d-pill {
+  background: rgba(255, 255, 255, 0.92);
+  border-color: rgba(15, 23, 42, 0.14);
+  color: #334155;
+  box-shadow: 0 3px 0 rgba(148, 163, 184, 0.38);
+}
+
+html[data-theme="light"] .hero-3d-pill.active {
+  background: var(--accent-gradient);
+  border-color: transparent;
+  color: #ffffff;
+  box-shadow: 0 3px 0 rgba(3, 105, 161, 0.65), 0 8px 16px -6px rgba(2, 132, 199, 0.35);
+}
+
+html[data-theme="light"] .card-3d {
+  box-shadow:
+    0 12px 26px -14px rgba(15, 23, 42, 0.18),
+    0 4px 0 rgba(186, 206, 226, 0.42),
+    0 1px 0 rgba(255, 255, 255, 0.95) inset;
+}
+
+html[data-theme="light"] .card-3d.tilting {
+  box-shadow:
+    0 22px 40px -16px rgba(2, 132, 199, 0.26),
+    0 6px 0 rgba(148, 190, 224, 0.5),
+    0 1px 0 rgba(255, 255, 255, 1) inset;
+}
+
+html[data-theme="light"] .card-3d::after {
+  background: radial-gradient(
+    260px circle at var(--gx) var(--gy),
+    rgba(255, 255, 255, 0.55),
+    rgba(14, 165, 233, 0.08) 40%,
+    transparent 65%
+  );
+}
+
+html[data-theme="light"] .card-3d .portal-tile-icon,
+html[data-theme="light"] .card-3d .analyzer-icon,
+html[data-theme="light"] .card-3d .stat-number {
+  text-shadow: 0 4px 12px rgba(2, 132, 199, 0.18);
+}
+
+/* Tablet & Phone Responsive Refinements */
+@media (max-width: 960px) {
+  .page-home .hero {
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    gap: 1.5rem;
+  }
+
+  .page-home .hero .hero-info {
+    flex: 0 0 auto;
+    width: 100%;
+  }
+
+  .page-home .hero .contact-links {
+    justify-content: center;
+  }
+
+  .hero-3d-wrap {
+    flex: 0 0 auto;
+    width: 100%;
+    max-width: 340px;
+  }
+
+  .hero-3d-viewport {
+    width: 100%;
+    height: 220px;
+  }
+}
+
+@media (max-width: 560px) {
+  .hero-3d-wrap {
+    max-width: 100%;
+  }
+
+  .hero-3d-viewport {
+    height: 205px;
+    border-radius: 16px;
+  }
+
+  .avatar-orbit {
+    inset: -12px;
+  }
+
+  .avatar-orbit-2 {
+    inset: -16px;
+  }
+}
+
+/* Respect Reduced Motion & User 3D Toggle */
+html.no-3d .avatar-orbit,
+html.no-3d #bg-canvas {
+  display: none !important;
+}
+
+html.no-3d .card-3d {
+  transform: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .avatar-orbit {
+    animation: none !important;
+  }
+}
+
+@media print {
+  #bg-canvas,
+  .hero-3d-wrap,
+  .avatar-orbit {
+    display: none !important;
+  }
+
+  .card-3d {
+    transform: none !important;
+    box-shadow: none !important;
   }
 }

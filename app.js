@@ -41,7 +41,7 @@
   function applyTheme(theme) {
     document.documentElement.setAttribute('data-theme', theme);
     const metaTheme = document.querySelector('meta[name="theme-color"]');
-    if (metaTheme) metaTheme.setAttribute('content', theme === 'light' ? '#f2f6fb' : '#070b14');
+    if (metaTheme) metaTheme.setAttribute('content', theme === 'light' ? '#eff6fc' : '#091527');
     document.querySelectorAll('[data-theme-toggle]').forEach((btn) => {
       const icon = btn.querySelector('i');
       if (icon) icon.className = theme === 'light' ? 'fa-solid fa-moon' : 'fa-solid fa-sun';
@@ -379,16 +379,26 @@
     }
   });
 
+  function load3DEngine() {
+    if (window.MDPL3D || document.querySelector('script[src*="effects-3d.js"]')) return;
+    const s = document.createElement('script');
+    s.src = 'effects-3d.js';
+    s.defer = true;
+    document.head.appendChild(s);
+  }
+
   document.addEventListener('DOMContentLoaded', () => {
     injectHeaderControls();
     applyLabBranding();
     recordPageView();
     setupIdleAutoLock();
+    load3DEngine();
     registerServiceWorker();
   });
 
   window.addEventListener('load', () => {
     applyLabBranding();
     syncChartsTheme(getTheme());
+    if (window.MDPL3D && window.MDPL3D.refreshTilt) window.MDPL3D.refreshTilt();
   });
 })();
