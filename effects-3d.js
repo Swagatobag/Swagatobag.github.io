@@ -129,7 +129,7 @@
   }
 
   function resizeBg() {
-    const dpr = Math.min(window.devicePixelRatio || 1, 1.75);
+    const dpr = window.innerWidth < 768 ? Math.min(window.devicePixelRatio || 1, 1.25) : Math.min(window.devicePixelRatio || 1, 1.75);
     bgW = window.innerWidth;
     bgH = window.innerHeight;
     bgCanvas.width = Math.floor(bgW * dpr);
@@ -142,7 +142,7 @@
   function buildBgObjects() {
     const mobile = bgW < 640;
     const isHome = document.body.classList.contains('page-home');
-    const count = isHome ? (mobile ? 14 : 26) : (mobile ? 8 : 14);
+    const count = isHome ? (mobile ? 10 : 22) : (mobile ? 6 : 12);
     bgNodes = [];
     for (let i = 0; i < count; i++) {
       bgNodes.push({
@@ -193,24 +193,26 @@
 
     bgCtx.clearRect(0, 0, bgW, bgH);
 
-    // Volumetric soft depth glow clouds (breaks up flat black!)
-    const g1 = bgCtx.createRadialGradient(
-      bgW * (0.18 + smoothPX * 0.06), bgH * (0.18 + smoothPY * 0.05), 10,
-      bgW * 0.2, bgH * 0.2, Math.max(bgW, bgH) * 0.48
-    );
-    g1.addColorStop(0, light ? 'rgba(14, 165, 233, 0.15)' : 'rgba(0, 210, 255, 0.14)');
-    g1.addColorStop(1, 'rgba(0, 0, 0, 0)');
-    bgCtx.fillStyle = g1;
-    bgCtx.fillRect(0, 0, bgW, bgH);
+    // Volumetric soft depth glow clouds (on desktop; mobile uses GPU-composited body gradients)
+    if (bgW >= 768) {
+      const g1 = bgCtx.createRadialGradient(
+        bgW * (0.18 + smoothPX * 0.06), bgH * (0.18 + smoothPY * 0.05), 10,
+        bgW * 0.2, bgH * 0.2, Math.max(bgW, bgH) * 0.48
+      );
+      g1.addColorStop(0, light ? 'rgba(14, 165, 233, 0.15)' : 'rgba(0, 210, 255, 0.14)');
+      g1.addColorStop(1, 'rgba(0, 0, 0, 0)');
+      bgCtx.fillStyle = g1;
+      bgCtx.fillRect(0, 0, bgW, bgH);
 
-    const g2 = bgCtx.createRadialGradient(
-      bgW * (0.84 - smoothPX * 0.05), bgH * (0.76 - smoothPY * 0.05), 10,
-      bgW * 0.82, bgH * 0.78, Math.max(bgW, bgH) * 0.46
-    );
-    g2.addColorStop(0, light ? 'rgba(16, 185, 129, 0.12)' : 'rgba(16, 185, 129, 0.11)');
-    g2.addColorStop(1, 'rgba(0, 0, 0, 0)');
-    bgCtx.fillStyle = g2;
-    bgCtx.fillRect(0, 0, bgW, bgH);
+      const g2 = bgCtx.createRadialGradient(
+        bgW * (0.84 - smoothPX * 0.05), bgH * (0.76 - smoothPY * 0.05), 10,
+        bgW * 0.82, bgH * 0.78, Math.max(bgW, bgH) * 0.46
+      );
+      g2.addColorStop(0, light ? 'rgba(16, 185, 129, 0.12)' : 'rgba(16, 185, 129, 0.11)');
+      g2.addColorStop(1, 'rgba(0, 0, 0, 0)');
+      bgCtx.fillStyle = g2;
+      bgCtx.fillRect(0, 0, bgW, bgH);
+    }
 
     const cx = bgW * 0.5;
     const cy = bgH * 0.5;

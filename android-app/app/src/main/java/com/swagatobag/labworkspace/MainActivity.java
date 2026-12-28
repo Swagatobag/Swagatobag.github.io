@@ -91,6 +91,9 @@ public class MainActivity extends Activity {
         s.setDisplayZoomControls(false);
         s.setCacheMode(WebSettings.LOAD_DEFAULT);
         s.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);
+        if (Build.VERSION.SDK_INT >= 23) {
+            s.setOffscreenPreRaster(true);
+        }
 
         webView.addJavascriptInterface(new AndroidBridge(), "AndroidBridge");
 
@@ -245,7 +248,7 @@ public class MainActivity extends Activity {
                 String mime = guessMime(path);
                 Map<String, String> headers = new HashMap<>();
                 headers.put("Access-Control-Allow-Origin", "https://" + APP_HOST);
-                headers.put("Cache-Control", "no-cache");
+                headers.put("Cache-Control", "public, max-age=3600");
                 return new WebResourceResponse(mime, "UTF-8", 200, "OK", headers, is);
             } catch (IOException e) {
                 // Support extensionless cleanUrls like /dashboard -> dashboard.html

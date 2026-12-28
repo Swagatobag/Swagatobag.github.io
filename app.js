@@ -214,9 +214,150 @@
     if (cmdOverlay) cmdOverlay.classList.remove('open');
   }
 
+  let navDrawerOverlay = null, navDrawerInput = null, navDrawerBody = null;
+
+  const DRAWER_GROUPS = [
+    {
+      label: 'Overview & Core Clinical',
+      items: ['index.html', 'dashboard.html', 'qc-matrix.html', 'analyzers.html', 'safety-sop.html', 'critical-alerts.html', 'credentials.html']
+    },
+    {
+      label: 'Lab Operations (Portal Login)',
+      items: ['reagent-inventory.html', 'temp-log.html', 'eqas-capa.html', 'tat-monitor.html', 'shift-handover.html', 'delta-check.html', 'calibration-amc.html', 'staff-compliance.html']
+    },
+    {
+      label: 'Bench & Patient Tools',
+      items: ['phlebotomy-planner.html', 'test-directory.html', 'reference-ranges.html', 'sample-rejection.html', 'microscopy-bench.html', 'patient-prep.html', 'forms.html']
+    },
+    {
+      label: 'System & Admin',
+      items: ['settings.html', 'admin.html']
+    }
+  ];
+
+  function currentPageFile() {
+    const f = (location.pathname.split('/').pop() || 'index.html').toLowerCase();
+    return f.includes('.') ? f : (f + '.html');
+  }
+
+  function renderNavDrawer(filterText) {
+    if (!navDrawerBody) return;
+    const q = (filterText || '').trim().toLowerCase();
+    const cur = currentPageFile();
+    const byHref = {};
+    NAV_INDEX.forEach((it) => { byHref[it.href.toLowerCase()] = it; });
+
+    let html = '';
+    DRAWER_GROUPS.forEach((grp) => {
+      const matched = grp.items
+        .map((href) => byHref[href])
+        .filter((it) => it && (!q || (it.title + ' ' + it.sub + ' ' + it.cat).toLowerCase().includes(q)));
+      if (!matched.length) return;
+      html += `<div class="nd-group-label">${grp.label}</div>`;
+      matched.forEach((it) => {
+        const active = it.href.toLowerCase() === cur ? ' active' : '';
+        const lockBadge = it.cat === 'Login' ? '<span class="nd-badge">Login</span>' : (it.cat === 'Admin' ? '<span class="nd-badge nd-badge-admin">Admin</span>' : '');
+        html += `
+          <a href="${it.href}" class="nd-link${active}">
+            <i class="fa-solid ${it.icon}"></i>
+            <span class="nd-link-title">${it.title}</span>
+            ${lockBadge}
+          </a>`;
+      });
+    });
+    navDrawerBody.innerHTML = html || '<div class="nd-empty">No matching pages.</div>';
+  }
+
+  function syncDrawerToggles() {
+    if (!navDrawerOverlay) return;
+    const tBtn = navDrawerOverlay.querySelector('#ndThemeBtn');
+    const light = getTheme() === 'light';
+    if (tBtn) {
+      tBtn.innerHTML = light
+        ? '<i class="fa-solid fa-moon"></i> Dark Mode'
+        : '<i class="fa-solid fa-sun"></i> Light Mode';
+    }
+    const dBtn = navDrawerOverlay.querySelector('#nd3dBtn');
+    const on3d = !(window.MDPL3D && window.MDPL3D.isEnabled && !window.MDPL3D.isEnabled());
+    if (dBtn) {
+      dBtn.classList.toggle('active', on3d);
+      dBtn.innerHTML = on3d
+        ? '<i class="fa-solid fa-cube"></i> 3D On'
+        : '<i class="fa-regular fa-square"></i> 3D Off';
+    }
+  }
+
+  function ensureNavDrawer() {
+    if (navDrawerOverlay) return;
+    navDrawerOverlay = document.createElement('div');
+    navDrawerOverlay.id = 'appNavDrawerOverlay';
+    navDrawerOverlay.className = 'nav-drawer-overlay';
+    navDrawerOverlay.setAttribute('aria-hidden', 'true');
+    navDrawerOverlay.innerHTML = `
+      <aside class="nav-drawer-panel" role="dialog" aria-modal="true" aria-label="Navigation Menu">
+        <div class="nd-header">
+          <a href="index.html" class="nd-brand">
+            <i class="fa-solid fa-flask-vial"></i>
+            <span>Lab Workspace</span>
+          </a>
+          <button type="button" class="btn-icon-sm nd-close" id="ndCloseBtn" aria-label="Close menu">
+            <i class="fa-solid fa-xmark"></i>
+          </button>
+        </div>
+        <div class="nd-search-wrap">
+          <i class="fa-solid fa-magnifying-glass"></i>
+          <input type="text" id="ndSearchInput" placeholder="Filter 24 modules..." autocomplete="off" />
+        </div>
+        <nav class="nd-body" id="ndBody"></nav>
+        <div class="nd-footer">
+          <button type="button" class="nd-foot-btn" id="ndThemeBtn"><i class="fa-solid fa-sun"></i> Light Mode</button>
+          <button type="button" class="nd-foot-btn active" id="nd3dBtn"><i class="fa-solid fa-cube"></i> 3D On</button>
+        </div>
+      </aside>
+    `;
+    document.body.appendChild(navDrawerOverlay);
+    navDrawerInput = navDrawerOverlay.querySelector('#ndSearchInput');
+    navDrawerBody = navDrawerOverlay.querySelector('#ndBody');
+
+    navDrawerOverlay.addEventListener('click', (e) => {
+      if (e.target === navDrawerOverlay) closeNavDrawer();
+    });
+    navDrawerOverlay.querySelector('#ndCloseBtn').addEventListener('click', closeNavDrawer);
+    navDrawerInput.addEventListener('input', () => renderNavDrawer(navDrawerInput.value));
+    navDrawerOverlay.querySelector('#ndThemeBtn').addEventListener('click', () => {
+      toggleTheme();
+      syncDrawerToggles();
+    });
+    navDrawerOverlay.querySelector('#nd3dBtn').addEventListener('click', () => {
+      if (window.MDPL3D && typeof window.MDPL3D.setEnabled === 'function') {
+        window.MDPL3D.setEnabled(!window.MDPL3D.isEnabled());
+        syncDrawerToggles();
+      }
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && navDrawerOverlay.classList.contains('open')) closeNavDrawer();
+    });
+  }
+
+  function openNavDrawer() {
+    ensureNavDrawer();
+    navDrawerInput.value = '';
+    renderNavDrawer('');
+    syncDrawerToggles();
+    navDrawerOverlay.classList.add('open');
+    navDrawerOverlay.setAttribute('aria-hidden', 'false');
+    document.body.style.overflow = 'hidden';
+  }
+
+  function closeNavDrawer() {
+    if (!navDrawerOverlay) return;
+    navDrawerOverlay.classList.remove('open');
+    navDrawerOverlay.setAttribute('aria-hidden', 'true');
+    document.body.style.overflow = '';
+  }
+
   function injectHeaderControls() {
     const isHome = document.body.classList.contains('page-home');
-    const isSettings = document.body.classList.contains('page-settings');
     const actions = document.querySelector('header:not(.hero) .nav-actions, header:not(.hero) .user-actions');
 
     const makeSearchBtn = () => {
@@ -239,30 +380,42 @@
       return b;
     };
 
-    const makeSettingsLink = () => {
-      const a = document.createElement('a');
-      a.href = 'settings.html';
-      a.className = 'app-util-btn';
-      a.setAttribute('title', 'Lab Settings & Backup');
-      a.setAttribute('aria-label', 'Lab Settings & Backup');
-      a.innerHTML = '<i class="fa-solid fa-gear"></i>';
-      return a;
+    const makeMenuBtn = () => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'app-util-btn hamburger-btn';
+      b.setAttribute('aria-label', 'Open navigation menu');
+      b.setAttribute('title', 'Menu');
+      b.innerHTML = '<i class="fa-solid fa-bars"></i>';
+      b.addEventListener('click', openNavDrawer);
+      return b;
     };
 
     if (actions) {
+      document.body.classList.add('has-hamburger-header');
       const logoutBtn = actions.querySelector('#logoutBtn');
-      const items = [makeSearchBtn(), makeThemeBtn()];
-      if (!isSettings) items.push(makeSettingsLink());
-      items.forEach(el => {
-        if (logoutBtn) actions.insertBefore(el, logoutBtn);
-        else actions.appendChild(el);
+      const items = [makeSearchBtn(), makeThemeBtn(), makeMenuBtn()];
+      items.forEach((el) => {
+        if (logoutBtn && el.classList.contains('hamburger-btn')) {
+          actions.appendChild(el);
+        } else if (logoutBtn) {
+          actions.insertBefore(el, logoutBtn);
+        } else {
+          actions.appendChild(el);
+        }
       });
     } else if (isHome) {
       const container = document.querySelector('.container');
       if (container && !document.querySelector('.home-quick-bar')) {
         const bar = document.createElement('div');
-        bar.className = 'home-quick-bar';
-        bar.append(makeSearchBtn(), makeThemeBtn(), makeSettingsLink());
+        bar.className = 'home-quick-bar home-clean-bar';
+        const brandChip = document.createElement('span');
+        brandChip.className = 'home-bar-brand';
+        brandChip.innerHTML = '<i class="fa-solid fa-flask-vial"></i> Lab Workspace';
+        const rightWrap = document.createElement('div');
+        rightWrap.className = 'home-bar-actions';
+        rightWrap.append(makeSearchBtn(), makeThemeBtn(), makeMenuBtn());
+        bar.append(brandChip, rightWrap);
         container.insertBefore(bar, container.firstChild);
       }
     }
