@@ -1,0 +1,491 @@
+package com.swagatobag.labworkspace;
+
+import android.Manifest;
+import android.annotation.SuppressLint;
+import android.app.Activity;
+import android.app.AlertDialog;
+import android.content.ActivityNotFoundException;
+import android.content.ContentResolver;
+import android.content.ContentValues;
+import android.content.Context;
+import android.content.Intent;
+import android.content.pm.PackageManager;
+import android.content.res.AssetManager;
+import android.graphics.Color;
+import android.net.Uri;
+import android.os.Build;
+import android.os.Bundle;
+import android.os.Environment;
+import android.print.PrintAttributes;
+import android.print.PrintDocumentAdapter;
+import android.print.PrintManager;
+import android.provider.MediaStore;
+import android.util.Base64;
+import android.view.View;
+import android.view.Window;
+import android.view.WindowInsetsController;
+import android.webkit.JavascriptInterface;
+import android.webkit.JsResult;
+import android.webkit.PermissionRequest;
+import android.webkit.ValueCallback;
+import android.webkit.WebChromeClient;
+import android.webkit.WebResourceRequest;
+import android.webkit.WebResourceResponse;
+import android.webkit.WebSettings;
+import android.webkit.WebView;
+import android.webkit.WebViewClient;
+import android.widget.Toast;
+import android.window.OnBackInvokedDispatcher;
+
+import java.io.ByteArrayInputStream;
+import java.io.File;
+import java.io.FileOutputStream;
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.OutputStream;
+import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+
+/**
+ * Swagato Bag — Clinical Lab Workspace Android App
+ * Serves bundled web workspace from assets/www/ over virtual HTTPS origin
+ * (https://appassets.androidplatform.net/) so ES Modules (Firebase Auth),
+ * WebRTC camera barcode scanning, 3D Canvas, and localStorage work reliably.
+ */
+public class MainActivity extends Activity {
+
+    private static final String APP_HOST = "appassets.androidplatform.net";
+    private static final String START_URL = "https://" + APP_HOST + "/index.html";
+    private static final int REQ_CAMERA = 1001;
+    private static final int REQ_FILE_CHOOSER = 1002;
+
+    private WebView webView;
+    private PermissionRequest pendingWebPermission;
+    private ValueCallback<Uri[]> filePathCallback;
+
+    @SuppressLint({"SetJavaScriptEnabled", "AddJavascriptInterface"})
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+
+        applySystemBars("#091527", false);
+
+        webView = new WebView(this);
+        webView.setBackgroundColor(Color.parseColor("#091527"));
+        setContentView(webView);
+
+        WebSettings s = webView.getSettings();
+        s.setJavaScriptEnabled(true);
+        s.setDomStorageEnabled(true);
+        s.setDatabaseEnabled(true);
+        s.setAllowFileAccess(false);
+        s.setAllowContentAccess(true);
+        s.setMediaPlaybackRequiresUserGesture(false);
+        s.setUseWideViewPort(true);
+        s.setLoadWithOverviewMode(true);
+        s.setBuiltInZoomControls(false);
+        s.setDisplayZoomControls(false);
+        s.setCacheMode(WebSettings.LOAD_DEFAULT);
+        s.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);
+
+        webView.addJavascriptInterface(new AndroidBridge(), "AndroidBridge");
+
+        webView.setWebViewClient(new LocalAssetWebViewClient());
+        webView.setWebChromeClient(new LabWebChromeClient());
+
+        // Handle Blob / Data / HTTP downloads triggered by CSV & JSON export buttons
+        webView.setDownloadListener((url, userAgent, contentDisposition, mimetype, contentLength) -> {
+            if (url == null) return;
+            if (url.startsWith("http://") || url.startsWith("https://")) {
+                openExternal(Uri.parse(url));
+            } else {
+                Toast.makeText(this, "Preparing file export...", Toast.LENGTH_SHORT).show();
+            }
+        });
+
+        // Android 13+ predictive back support
+        if (Build.VERSION.SDK_INT >= 33) {
+            getOnBackInvokedDispatcher().registerOnBackInvokedCallback(
+                OnBackInvokedDispatcher.PRIORITY_DEFAULT,
+                this::handleBack
+            );
+        }
+
+        if (savedInstanceState != null) {
+            webView.restoreState(savedInstanceState);
+        } else {
+            webView.loadUrl(START_URL);
+        }
+    }
+
+    @Override
+    protected void onSaveInstanceState(Bundle outState) {
+        super.onSaveInstanceState(outState);
+        if (webView != null) webView.saveState(outState);
+    }
+
+    private void handleBack() {
+        if (webView != null && webView.canGoBack()) {
+            webView.goBack();
+        } else {
+            finish();
+        }
+    }
+
+    @Override
+    @SuppressWarnings("deprecation")
+    public void onBackPressed() {
+        handleBack();
+    }
+
+    private void applySystemBars(String hexColor, boolean isLight) {
+        try {
+            int color = Color.parseColor(hexColor);
+            Window window = getWindow();
+            window.setStatusBarColor(color);
+            window.setNavigationBarColor(color);
+            if (Build.VERSION.SDK_INT >= 30) {
+                WindowInsetsController ctrl = window.getInsetsController();
+                if (ctrl != null) {
+                    int flags = WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS
+                              | WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS;
+                    ctrl.setSystemBarsAppearance(isLight ? flags : 0, flags);
+                }
+            } else if (Build.VERSION.SDK_INT >= 23) {
+                int vis = window.getDecorView().getSystemUiVisibility();
+                if (isLight) {
+                    vis |= View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR;
+                } else {
+                    vis &= ~View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR;
+                }
+                window.getDecorView().setSystemUiVisibility(vis);
+            }
+        } catch (Exception ignored) {}
+    }
+
+    private void openExternal(Uri uri) {
+        try {
+            Intent intent = new Intent(Intent.ACTION_VIEW, uri);
+            startActivity(intent);
+        } catch (ActivityNotFoundException e) {
+            Toast.makeText(this, "No app found to open link.", Toast.LENGTH_SHORT).show();
+        }
+    }
+
+    private void injectNativeHooks(WebView view) {
+        String js = "(function(){"
+            + "if(window.__androidHooksDone)return;window.__androidHooksDone=true;"
+            // Override window.print to launch native Android PrintManager (PDF / Printer)
+            + "window.print=function(){if(window.AndroidBridge&&AndroidBridge.printPage){AndroidBridge.printPage();}};"
+            // Intercept anchor downloads for blob: CSV/JSON exports so they save to Android Downloads
+            + "var origClick=HTMLAnchorElement.prototype.click;"
+            + "HTMLAnchorElement.prototype.click=function(){"
+            + "  var href=this.getAttribute('href')||this.href||'';"
+            + "  var dl=this.getAttribute('download');"
+            + "  if(dl&&href.indexOf('blob:')===0&&window.AndroidBridge){"
+            + "    var fname=dl||'export.txt';"
+            + "    fetch(href).then(function(r){return r.blob();}).then(function(b){"
+            + "      var rd=new FileReader();"
+            + "      rd.onloadend=function(){"
+            + "        var res=String(rd.result||'');var idx=res.indexOf(',');"
+            + "        var b64=idx>=0?res.slice(idx+1):res;"
+            + "        AndroidBridge.saveBase64File(fname,b.type||'application/octet-stream',b64);"
+            + "      };rd.readAsDataURL(b);"
+            + "    }).catch(function(){AndroidBridge.showToast('Download failed.');});"
+            + "    return;"
+            + "  }"
+            + "  return origClick.apply(this,arguments);"
+            + "};"
+            // Sync Android status/nav bar color with Light/Dark theme toggle
+            + "function syncBars(){"
+            + "  var light=document.documentElement.getAttribute('data-theme')==='light';"
+            + "  if(window.AndroidBridge&&AndroidBridge.setTheme){AndroidBridge.setTheme(light?'#eff6fc':'#091527',light);}"
+            + "}"
+            + "syncBars();"
+            + "try{new MutationObserver(syncBars).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});}catch(e){}"
+            + "})();";
+        view.evaluateJavascript(js, null);
+    }
+
+    // ---------- Local Virtual HTTPS Asset Server ----------
+    private class LocalAssetWebViewClient extends WebViewClient {
+        @Override
+        public WebResourceResponse shouldInterceptRequest(WebView view, WebResourceRequest request) {
+            Uri uri = request.getUrl();
+            if (uri == null || !APP_HOST.equalsIgnoreCase(uri.getHost())) {
+                return super.shouldInterceptRequest(view, request);
+            }
+
+            String path = uri.getPath();
+            if (path == null || path.isEmpty() || "/".equals(path)) {
+                path = "/index.html";
+            }
+            // Strip leading slash and prevent path traversal
+            if (path.startsWith("/")) path = path.substring(1);
+            if (path.contains("..")) {
+                return textResponse(403, "Forbidden", "text/plain", "Forbidden");
+            }
+
+            // Clean stub for Vercel Speed Insights & Service Worker inside offline APK
+            if (path.startsWith("_vercel/")) {
+                return textResponse(200, "OK", "application/javascript", "/* vercel stub in android app */");
+            }
+            if ("sw.js".equals(path)) {
+                return textResponse(200, "OK", "application/javascript", "self.addEventListener('install',()=>self.skipWaiting());");
+            }
+
+            AssetManager am = getAssets();
+            String assetPath = "www/" + path;
+            try {
+                InputStream is = am.open(assetPath);
+                String mime = guessMime(path);
+                Map<String, String> headers = new HashMap<>();
+                headers.put("Access-Control-Allow-Origin", "https://" + APP_HOST);
+                headers.put("Cache-Control", "no-cache");
+                return new WebResourceResponse(mime, "UTF-8", 200, "OK", headers, is);
+            } catch (IOException e) {
+                // Support extensionless cleanUrls like /dashboard -> dashboard.html
+                if (!path.contains(".")) {
+                    try {
+                        InputStream is = am.open("www/" + path + ".html");
+                        Map<String, String> headers = new HashMap<>();
+                        headers.put("Access-Control-Allow-Origin", "https://" + APP_HOST);
+                        return new WebResourceResponse("text/html", "UTF-8", 200, "OK", headers, is);
+                    } catch (IOException ignored) {}
+                }
+                return textResponse(404, "Not Found", "text/plain", "Not found: " + path);
+            }
+        }
+
+        @Override
+        public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
+            Uri uri = request.getUrl();
+            if (uri == null) return false;
+            String scheme = uri.getScheme() != null ? uri.getScheme().toLowerCase(Locale.US) : "";
+            String host = uri.getHost() != null ? uri.getHost().toLowerCase(Locale.US) : "";
+
+            if ("mailto".equals(scheme) || "tel".equals(scheme) || "sms".equals(scheme) || "whatsapp".equals(scheme)) {
+                openExternal(uri);
+                return true;
+            }
+            if (("http".equals(scheme) || "https".equals(scheme)) && !APP_HOST.equals(host)) {
+                openExternal(uri);
+                return true;
+            }
+            return false;
+        }
+
+        @Override
+        public void onPageFinished(WebView view, String url) {
+            super.onPageFinished(view, url);
+            injectNativeHooks(view);
+        }
+    }
+
+    private WebResourceResponse textResponse(int code, String reason, String mime, String body) {
+        Map<String, String> headers = new HashMap<>();
+        headers.put("Access-Control-Allow-Origin", "*");
+        return new WebResourceResponse(
+            mime,
+            "UTF-8",
+            code,
+            reason,
+            headers,
+            new ByteArrayInputStream(body.getBytes(StandardCharsets.UTF_8))
+        );
+    }
+
+    private String guessMime(String path) {
+        String lower = path.toLowerCase(Locale.US);
+        if (lower.endsWith(".html") || lower.endsWith(".htm")) return "text/html";
+        if (lower.endsWith(".css")) return "text/css";
+        if (lower.endsWith(".js") || lower.endsWith(".mjs")) return "application/javascript";
+        if (lower.endsWith(".json")) return "application/json";
+        if (lower.endsWith(".png")) return "image/png";
+        if (lower.endsWith(".jpg") || lower.endsWith(".jpeg")) return "image/jpeg";
+        if (lower.endsWith(".svg")) return "image/svg+xml";
+        if (lower.endsWith(".webp")) return "image/webp";
+        if (lower.endsWith(".ico")) return "image/x-icon";
+        if (lower.endsWith(".xml")) return "application/xml";
+        if (lower.endsWith(".txt")) return "text/plain";
+        if (lower.endsWith(".woff2")) return "font/woff2";
+        return "application/octet-stream";
+    }
+
+    // ---------- Camera, File Picker, JS Alert / Confirm ----------
+    private class LabWebChromeClient extends WebChromeClient {
+        @Override
+        public void onPermissionRequest(PermissionRequest request) {
+            runOnUiThread(() -> {
+                String[] requested = request.getResources();
+                boolean needsCamera = false;
+                for (String r : requested) {
+                    if (PermissionRequest.RESOURCE_VIDEO_CAPTURE.equals(r)) {
+                        needsCamera = true;
+                        break;
+                    }
+                }
+                if (needsCamera) {
+                    if (checkSelfPermission(Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED) {
+                        request.grant(new String[]{PermissionRequest.RESOURCE_VIDEO_CAPTURE});
+                    } else {
+                        pendingWebPermission = request;
+                        requestPermissions(new String[]{Manifest.permission.CAMERA}, REQ_CAMERA);
+                    }
+                } else {
+                    request.grant(requested);
+                }
+            });
+        }
+
+        @Override
+        public boolean onShowFileChooser(WebView view, ValueCallback<Uri[]> callback, FileChooserParams params) {
+            if (filePathCallback != null) {
+                filePathCallback.onReceiveValue(null);
+            }
+            filePathCallback = callback;
+            try {
+                Intent intent = params.createIntent();
+                startActivityForResult(intent, REQ_FILE_CHOOSER);
+                return true;
+            } catch (ActivityNotFoundException e) {
+                filePathCallback = null;
+                Toast.makeText(MainActivity.this, "No file picker available.", Toast.LENGTH_SHORT).show();
+                return false;
+            }
+        }
+
+        @Override
+        public boolean onJsAlert(WebView view, String url, String message, JsResult result) {
+            new AlertDialog.Builder(MainActivity.this)
+                .setTitle("Lab Workspace")
+                .setMessage(message)
+                .setPositiveButton("OK", (d, w) -> result.confirm())
+                .setOnCancelListener(d -> result.confirm())
+                .show();
+            return true;
+        }
+
+        @Override
+        public boolean onJsConfirm(WebView view, String url, String message, JsResult result) {
+            new AlertDialog.Builder(MainActivity.this)
+                .setTitle("Lab Workspace")
+                .setMessage(message)
+                .setPositiveButton("OK", (d, w) -> result.confirm())
+                .setNegativeButton("Cancel", (d, w) -> result.cancel())
+                .setOnCancelListener(d -> result.cancel())
+                .show();
+            return true;
+        }
+    }
+
+    @Override
+    public void onRequestPermissionsResult(int requestCode, String[] permissions, int[] grantResults) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults);
+        if (requestCode == REQ_CAMERA && pendingWebPermission != null) {
+            boolean granted = grantResults.length > 0 && grantResults[0] == PackageManager.PERMISSION_GRANTED;
+            if (granted) {
+                pendingWebPermission.grant(new String[]{PermissionRequest.RESOURCE_VIDEO_CAPTURE});
+            } else {
+                pendingWebPermission.deny();
+                Toast.makeText(this, "Camera permission denied — use Upload Photo or USB Gun tab.", Toast.LENGTH_LONG).show();
+            }
+            pendingWebPermission = null;
+        }
+    }
+
+    @Override
+    protected void onActivityResult(int requestCode, int resultCode, Intent data) {
+        super.onActivityResult(requestCode, resultCode, data);
+        if (requestCode == REQ_FILE_CHOOSER && filePathCallback != null) {
+            Uri[] results = null;
+            if (resultCode == Activity.RESULT_OK && data != null) {
+                String dataString = data.getDataString();
+                if (data.getClipData() != null) {
+                    List<Uri> uris = new ArrayList<>();
+                    for (int i = 0; i < data.getClipData().getItemCount(); i++) {
+                        uris.add(data.getClipData().getItemAt(i).getUri());
+                    }
+                    results = uris.toArray(new Uri[0]);
+                } else if (dataString != null) {
+                    results = new Uri[]{Uri.parse(dataString)};
+                }
+            }
+            filePathCallback.onReceiveValue(results);
+            filePathCallback = null;
+        }
+    }
+
+    // ---------- Native JS Bridge (Print, File Export, Theme Sync) ----------
+    private class AndroidBridge {
+        @JavascriptInterface
+        public void printPage() {
+            runOnUiThread(() -> {
+                PrintManager pm = (PrintManager) getSystemService(Context.PRINT_SERVICE);
+                if (pm == null || webView == null) return;
+                String jobName = "LabWorkspace_" + System.currentTimeMillis();
+                PrintDocumentAdapter adapter = webView.createPrintDocumentAdapter(jobName);
+                pm.print(jobName, adapter, new PrintAttributes.Builder().build());
+            });
+        }
+
+        @JavascriptInterface
+        public void saveBase64File(String fileName, String mimeType, String base64Data) {
+            try {
+                String safeName = (fileName == null || fileName.trim().isEmpty())
+                    ? "lab_export_" + System.currentTimeMillis()
+                    : fileName.replaceAll("[^a-zA-Z0-9._-]", "_");
+                byte[] bytes = Base64.decode(base64Data, Base64.DEFAULT);
+                String mime = (mimeType == null || mimeType.trim().isEmpty()) ? "application/octet-stream" : mimeType;
+
+                if (Build.VERSION.SDK_INT >= 29) {
+                    ContentValues cv = new ContentValues();
+                    cv.put(MediaStore.Downloads.DISPLAY_NAME, safeName);
+                    cv.put(MediaStore.Downloads.MIME_TYPE, mime);
+                    cv.put(MediaStore.Downloads.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS);
+                    ContentResolver cr = getContentResolver();
+                    Uri uri = cr.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, cv);
+                    if (uri != null) {
+                        try (OutputStream os = cr.openOutputStream(uri)) {
+                            if (os != null) os.write(bytes);
+                        }
+                    }
+                } else {
+                    File dlDir = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS);
+                    if (!dlDir.exists()) dlDir.mkdirs();
+                    File out = new File(dlDir, safeName);
+                    try (FileOutputStream fos = new FileOutputStream(out)) {
+                        fos.write(bytes);
+                    }
+                }
+                showToast("Saved to Downloads: " + safeName);
+            } catch (Exception e) {
+                showToast("Could not save file: " + e.getMessage());
+            }
+        }
+
+        @JavascriptInterface
+        public void setTheme(String hexColor, boolean isLight) {
+            runOnUiThread(() -> applySystemBars(hexColor, isLight));
+        }
+
+        @JavascriptInterface
+        public void showToast(String msg) {
+            runOnUiThread(() -> Toast.makeText(MainActivity.this, msg, Toast.LENGTH_LONG).show());
+        }
+    }
+
+    @Override
+    protected void onDestroy() {
+        if (webView != null) {
+            webView.stopLoading();
+            webView.destroy();
+            webView = null;
+        }
+        super.onDestroy();
+    }
+}
