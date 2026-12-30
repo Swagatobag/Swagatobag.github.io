@@ -155,7 +155,12 @@
 
     cmdOverlay.addEventListener('click', (e) => { if (e.target === cmdOverlay) closeCommandPalette(); });
     cmdOverlay.querySelector('#cmdCloseBtn').addEventListener('click', closeCommandPalette);
-    cmdInput.addEventListener('input', () => { selectedIdx = 0; renderCmdList(); });
+    let cmdDebounceTimer = null;
+    cmdInput.addEventListener('input', () => {
+      selectedIdx = 0;
+      clearTimeout(cmdDebounceTimer);
+      cmdDebounceTimer = setTimeout(renderCmdList, 140);
+    });
     cmdInput.addEventListener('keydown', (e) => {
       if (e.key === 'ArrowDown') {
         e.preventDefault();
@@ -329,7 +334,11 @@
       if (e.target === navDrawerOverlay) closeNavDrawer();
     });
     navDrawerOverlay.querySelector('#ndCloseBtn').addEventListener('click', closeNavDrawer);
-    navDrawerInput.addEventListener('input', () => renderNavDrawer(navDrawerInput.value));
+    let ndDebounceTimer = null;
+    navDrawerInput.addEventListener('input', () => {
+      clearTimeout(ndDebounceTimer);
+      ndDebounceTimer = setTimeout(() => renderNavDrawer(navDrawerInput.value), 140);
+    });
     navDrawerOverlay.querySelector('#ndThemeBtn').addEventListener('click', () => {
       toggleTheme();
       syncDrawerToggles();
@@ -431,7 +440,7 @@
 
   function applyLabBranding() {
     const s = getLabSettings();
-    const logoSrc = s.logoDataUrl || (s.showLogoOnForms ? 'assets/logo.jpg' : '');
+    const logoSrc = s.logoDataUrl || (s.showLogoOnForms ? 'assets/logo.webp' : '');
     document.querySelectorAll('.print-sheet-header').forEach((header) => {
       const p = header.querySelector('p');
       if (p && s.labName && !p.dataset.branded) {
@@ -448,6 +457,10 @@
         img.src = logoSrc;
         img.alt = s.labName || 'Lab logo';
         img.className = 'print-brand-logo';
+        img.loading = 'lazy';
+        img.decoding = 'async';
+        img.width = 54;
+        img.height = 54;
         header.insertBefore(img, header.firstChild);
       }
     });
@@ -555,13 +568,52 @@
     document.head.appendChild(s);
   }
 
+  function loadCoreHelpers() {
+    if (!window.LabResilience && !document.querySelector('script[src*="resilience.js"]')) {
+      const s = document.createElement('script');
+      s.src = 'resilience.js';
+      s.defer = true;
+      document.head.appendChild(s);
+    }
+    if (!window.LabUtils && !document.querySelector('script[src*="utils.js"]')) {
+      const s = document.createElement('script');
+      s.src = 'utils.js';
+      s.defer = true;
+      document.head.appendChild(s);
+    }
+  }
+
+  function runDailyAutoBackup() {
+    try {
+      const KEY = 'mdpl_auto_backup_v1';
+      const prevRaw = localStorage.getItem(KEY);
+      const prev = prevRaw ? JSON.parse(prevRaw) : null;
+      if (prev && prev.ts && (Date.now() - new Date(prev.ts).getTime()) < 86400000) return;
+      const data = {};
+      let approxBytes = 0;
+      for (let i = 0; i < localStorage.length; i++) {
+        const k = localStorage.key(i);
+        if (!k || !k.startsWith('mdpl_')) continue;
+        if (k === KEY || k === 'mdpl_update_token_v1' || k === 'mdpl_error_log_v1') continue;
+        const v = localStorage.getItem(k) || '';
+        approxBytes += k.length + v.length;
+        if (approxBytes > 1200000) return; // safety cap (~1.2 MB)
+        data[k] = v;
+      }
+      if (!Object.keys(data).length) return;
+      localStorage.setItem(KEY, JSON.stringify({ ts: new Date().toISOString(), count: Object.keys(data).length, data }));
+    } catch (e) {}
+  }
+
   document.addEventListener('DOMContentLoaded', () => {
+    loadCoreHelpers();
     injectHeaderControls();
     applyLabBranding();
     recordPageView();
     setupIdleAutoLock();
     load3DEngine();
     loadVoiceHelper();
+    runDailyAutoBackup();
     registerServiceWorker();
   });
 

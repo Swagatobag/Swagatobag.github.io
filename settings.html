@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
+    <meta name="robots" content="noindex, nofollow" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="description" content="Lab workspace settings, light/dark theme preference, custom branding for printable A4 forms, and one-click JSON backup and restore for all locally saved logs." />
   <title>Lab Settings, Branding & Backup | Swagato Bag</title>
@@ -233,7 +234,9 @@
               <i class="fa-solid fa-upload"></i> Import Backup
               <input type="file" id="importFile" accept="application/json,.json" style="display:none;" onchange="importBackup(event)" />
             </label>
+            <button type="button" class="btn-secondary" onclick="restoreAutoSnapshot()"><i class="fa-solid fa-clock-rotate-left"></i> Restore Auto-Snapshot</button>
           </div>
+          <p id="autoSnapMeta" style="font-size:0.75rem; color:var(--text-muted); margin-top:0.35rem;"></p>
         </div>
 
         <div class="form-group">
@@ -738,6 +741,30 @@
           if (el && window.MDPL) el.textContent = window.MDPL.getTheme() === 'light' ? 'Light' : 'Dark';
         }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
       } catch (e) {}
+      try {
+        const snap = JSON.parse(localStorage.getItem('mdpl_auto_backup_v1') || 'null');
+        const meta = document.getElementById('autoSnapMeta');
+        if (meta && snap && snap.ts) {
+          meta.textContent = `Last automatic daily snapshot: ${new Date(snap.ts).toLocaleString('en-IN')} (${snap.count || 0} stores)`;
+        }
+      } catch (e) {}
+    }
+
+    function restoreAutoSnapshot() {
+      try {
+        const snap = JSON.parse(localStorage.getItem('mdpl_auto_backup_v1') || 'null');
+        if (!snap || !snap.data) return showToast('No automatic snapshot available yet.');
+        if (!confirm(`Restore automatic snapshot from ${new Date(snap.ts).toLocaleString('en-IN')} (${snap.count || 0} stores)?`)) return;
+        Object.entries(snap.data).forEach(([k, v]) => {
+          if (k.startsWith('mdpl_') && k !== 'mdpl_update_token_v1') localStorage.setItem(k, String(v));
+        });
+        if (window.LabUtils && LabUtils.cache) LabUtils.cache.clear();
+        loadBrandingForm();
+        refreshStats();
+        showToast('Auto-snapshot restored!');
+      } catch (e) {
+        showToast('Could not restore snapshot.');
+      }
     }
 
     document.addEventListener('DOMContentLoaded', () => {

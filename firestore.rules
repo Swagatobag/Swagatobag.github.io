@@ -1,0 +1,20 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Strict data-ownership rule: signed-in users may ONLY read/write their own workspace backup
+    match /users/{userId}/workspace/{docId} {
+      allow read: if request.auth != null && request.auth.uid == userId;
+      allow create, update: if request.auth != null
+        && request.auth.uid == userId
+        && request.resource.data.keys().hasAll(['app', 'updatedAt', 'data'])
+        && request.resource.data.data is map
+        && request.resource.data.app == 'SwagatoBag-LabWorkspace';
+      allow delete: if request.auth != null && request.auth.uid == userId;
+    }
+
+    // Default deny everything else
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

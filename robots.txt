@@ -1,16 +1,54 @@
 User-agent: *
 Allow: /
+Disallow: /admin
 Disallow: /admin.html
+Disallow: /settings
+Disallow: /settings.html
+Disallow: /dashboard
 Disallow: /dashboard.html
+Disallow: /qc-matrix
 Disallow: /qc-matrix.html
+Disallow: /credentials
 Disallow: /credentials.html
+Disallow: /reagent-inventory
 Disallow: /reagent-inventory.html
+Disallow: /temp-log
 Disallow: /temp-log.html
+Disallow: /eqas-capa
 Disallow: /eqas-capa.html
+Disallow: /tat-monitor
 Disallow: /tat-monitor.html
+Disallow: /shift-handover
 Disallow: /shift-handover.html
+Disallow: /delta-check
 Disallow: /delta-check.html
+Disallow: /calibration-amc
 Disallow: /calibration-amc.html
+Disallow: /staff-compliance
 Disallow: /staff-compliance.html
+Disallow: /outsource-log
+Disallow: /outsource-log.html
+Disallow: /billing-register
+Disallow: /billing-register.html
+Disallow: /home-collection
+Disallow: /home-collection.html
+Disallow: /lot-comparison
+Disallow: /lot-comparison.html
+
+# Block common aggressive scrapers / training crawlers from portal pages
+User-agent: Bytespider
+Disallow: /
+
+User-agent: CCBot
+Disallow: /
+
+User-agent: GPTBot
+Disallow: /
+
+User-agent: AhrefsBot
+Disallow: /
+
+User-agent: SemrushBot
+Disallow: /
 
 Sitemap: https://portfolio-portfolio-4108.vercel.app/sitemap.xml

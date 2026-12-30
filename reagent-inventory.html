@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
+    <meta name="robots" content="noindex, nofollow" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="description" content="Clinical laboratory reagent, calibrator, and control lot tracker with expiry warnings, open-vial stability, reorder thresholds, and CSV export." />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23070b14'/%3E%3Cpath d='M12 6h8v2h-1v6.2l5.4 9.1A2 2 0 0 1 22.7 26H9.3a2 2 0 0 1-1.7-2.7L13 14.2V8h-1V6zm3 2v6.8L10.8 22h10.4L17 14.8V8h-2z' fill='%2300f2fe'/%3E%3C/svg%3E" />
@@ -183,6 +184,7 @@
         <tbody id="invBody"></tbody>
       </table>
       <div id="invEmpty" class="empty-state" style="display:none;">No inventory lots match your current filter.</div>
+      <div id="invPagination"></div>
     </div>
   </main>
 
@@ -254,13 +256,18 @@
       return { diffDays, isExpired, isExpiring, isLow };
     }
 
-    function renderInventory() {
+    let invPage = 1;
+    const INV_PAGE_SIZE = 15;
+
+    function renderInventory(resetPage) {
+      if (resetPage) invPage = 1;
       const items = getItems();
       const q = document.getElementById('invSearch').value.trim().toLowerCase();
       const tbody = document.getElementById('invBody');
       tbody.innerHTML = '';
 
-      let okCount = 0, expCount = 0, expiredCount = 0, lowCount = 0, shown = 0;
+      let okCount = 0, expCount = 0, expiredCount = 0, lowCount = 0;
+      const filtered = [];
 
       items.forEach((item, idx) => {
         const st = getStatusInfo(item);
@@ -277,9 +284,15 @@
           (statusFilter === 'expired' && st.isExpired) ||
           (statusFilter === 'low' && st.isLow);
 
-        if (!matchQ || !matchS) return;
-        shown++;
+        if (matchQ && matchS) filtered.push({ item, idx, st });
+      });
 
+      const meta = (window.LabUtils && LabUtils.paginate)
+        ? LabUtils.paginate(filtered, invPage, INV_PAGE_SIZE)
+        : { items: filtered, page: 1, totalPages: 1, totalItems: filtered.length };
+      invPage = meta.page;
+
+      meta.items.forEach(({ item, idx, st }) => {
         let badges = '';
         if (st.isExpired) badges += `<span class="rule-badge badge-reject">Expired</span> `;
         else if (st.isExpiring) badges += `<span class="rule-badge badge-warn">${st.diffDays}d left</span> `;
@@ -312,58 +325,78 @@
       document.getElementById('kpiExpiring').textContent = expCount;
       document.getElementById('kpiExpired').textContent = expiredCount;
       document.getElementById('kpiLow').textContent = lowCount;
-      document.getElementById('invCount').textContent = `${shown} of ${items.length} lots`;
-      document.getElementById('invEmpty').style.display = shown === 0 ? 'block' : 'none';
+      document.getElementById('invCount').textContent = `${filtered.length} of ${items.length} lots`;
+      document.getElementById('invEmpty').style.display = filtered.length === 0 ? 'block' : 'none';
+      if (window.LabUtils && LabUtils.renderPagination) {
+        LabUtils.renderPagination(document.getElementById('invPagination'), meta, (next) => {
+          invPage = next;
+          renderInventory(false);
+        });
+      }
     }
 
     function addLot() {
-      const name = document.getElementById('invName').value.trim();
-      const lot = document.getElementById('invLot').value.trim();
-      const expiry = document.getElementById('invExpiry').value;
-      const qty = parseInt(document.getElementById('invQty').value, 10);
-      const min = parseInt(document.getElementById('invMin').value, 10);
-      if (!name || !lot || !expiry || isNaN(qty)) {
-        showToast('Enter Reagent Name, Lot #, Qty, and Expiry Date.');
-        return;
-      }
+      const nameV = LabUtils.validate.text(document.getElementById('invName').value, { required: true, label: 'Reagent Name', max: 100 });
+      const lotV = LabUtils.validate.text(document.getElementById('invLot').value, { required: true, label: 'Lot #', max: 60 });
+      const expV = LabUtils.validate.isoDate(document.getElementById('invExpiry').value);
+      const qtyV = LabUtils.validate.number(document.getElementById('invQty').value, { min: 0, max: 100000, label: 'Qty' });
+      const minV = LabUtils.validate.number(document.getElementById('invMin').value || 1, { min: 0, max: 100000, label: 'Reorder Min' });
+      if (!nameV.ok) return showToast(nameV.error);
+      if (!lotV.ok) return showToast(lotV.error);
+      if (!expV.ok) return showToast(expV.error);
+      if (!qtyV.ok) return showToast(qtyV.error);
+
       const list = getItems();
       list.unshift({
-        name,
+        name: nameV.value,
         analyzer: document.getElementById('invAnalyzer').value,
-        lot,
+        lot: lotV.value,
         temp: document.getElementById('invTemp').value,
-        qty: Math.max(0, qty),
-        min: Math.max(0, isNaN(min) ? 1 : min),
-        expiry,
-        openStab: document.getElementById('invOpenStability').value.trim()
+        qty: Math.round(qtyV.value),
+        min: minV.ok ? Math.round(minV.value) : 1,
+        expiry: expV.value,
+        openStab: LabUtils.sanitizeText(document.getElementById('invOpenStability').value, 60)
       });
       saveItems(list);
       document.getElementById('invName').value = '';
       document.getElementById('invLot').value = '';
       document.getElementById('invOpenStability').value = '';
-      renderInventory();
+      renderInventory(true);
       showToast('Reagent lot saved.');
     }
 
     function adjustQty(idx, delta) {
       const list = getItems();
       if (!list[idx]) return;
-      list[idx].qty = Math.max(0, list[idx].qty + delta);
-      saveItems(list);
-      renderInventory();
+      const prevQty = list[idx].qty;
+      list[idx].qty = Math.max(0, prevQty + delta);
+      // Optimistic update with rollback if persistence fails
+      const ok = (window.LabUtils && LabUtils.saveJSON) ? LabUtils.saveJSON(INV_KEY, list) : (saveItems(list), true);
+      if (!ok) {
+        list[idx].qty = prevQty;
+        showToast('Could not save change — reverted.');
+      }
+      renderInventory(false);
     }
 
     function deleteLot(idx) {
       const list = getItems();
-      list.splice(idx, 1);
-      saveItems(list);
-      renderInventory();
+      if (!list[idx]) return;
+      const removed = list.splice(idx, 1)[0];
+      const ok = (window.LabUtils && LabUtils.saveJSON) ? LabUtils.saveJSON(INV_KEY, list) : (saveItems(list), true);
+      if (!ok) {
+        list.splice(idx, 0, removed);
+        showToast('Could not delete lot — reverted.');
+      } else {
+        showToast(`Removed ${removed.name} (${removed.lot}).`);
+      }
+      renderInventory(false);
     }
 
     function loadStarterInventory() {
       if (!confirm('Replace current list with starter reagent inventory samples?')) return;
       saveItems(getDefaultStarter());
-      renderInventory();
+      renderInventory(true);
       showToast('Starter inventory loaded.');
     }
 
@@ -371,7 +404,7 @@
       statusFilter = val;
       document.querySelectorAll('.cat-btn').forEach(b => b.classList.remove('active'));
       btn.classList.add('active');
-      renderInventory();
+      renderInventory(true);
     }
 
     function exportInventoryCSV() {
@@ -393,15 +426,18 @@
 
     const invSearch = document.getElementById('invSearch');
     const invSearchWrap = document.getElementById('invSearchWrap');
+    const debouncedInvRender = (window.LabUtils && LabUtils.debounce)
+      ? LabUtils.debounce(() => renderInventory(true), 160)
+      : () => renderInventory(true);
     invSearch.addEventListener('input', () => {
       invSearchWrap.classList.toggle('has-value', invSearch.value.length > 0);
-      renderInventory();
+      debouncedInvRender();
     });
     document.getElementById('clearInvSearch').addEventListener('click', () => {
       invSearch.value = '';
       invSearchWrap.classList.remove('has-value');
       invSearch.focus();
-      renderInventory();
+      renderInventory(true);
     });
 
     function openInventoryBarcodeScanner() {

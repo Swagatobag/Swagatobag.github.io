@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
+    <meta name="robots" content="noindex, nofollow" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="description" content="Firebase-authenticated Admin Control Panel for monitoring local traffic, viewing lab KPIs across all modules, quick-adding records, backups, and security checks." />
   <meta property="og:type" content="website" />
@@ -259,11 +260,31 @@
       <div class="utility-card">
         <h3><i class="fa-solid fa-shield-halved"></i> Admin Security Checklist</h3>
         <ul class="spec-list">
-          <li><i class="fa-solid fa-check"></i> <span><strong>No hardcoded passwords:</strong> Admin login is authenticated by Firebase Auth and allowlisted by email (<code>swagatobag@gmail.com</code>).</span></li>
+          <li><i class="fa-solid fa-check"></i> <span><strong>No hardcoded passwords:</strong> Admin login is authenticated by Firebase Auth (salted scrypt hashing) and allowlisted by email (<code>swagatobag@gmail.com</code>).</span></li>
           <li><i class="fa-solid fa-check"></i> <span><strong>Disable open sign-up:</strong> In Firebase Console → Authentication → Settings → User actions, turn off <em>Enable create (sign-up)</em> so only accounts you add can enter.</span></li>
           <li><i class="fa-solid fa-check"></i> <span><strong>Restrict API key:</strong> In Google Cloud Console → Credentials, add HTTP referrer restrictions for your Vercel domain.</span></li>
           <li><i class="fa-solid fa-check"></i> <span><strong>Rotate password if shared:</strong> Change your Firebase admin password in Firebase Console → Authentication → Users if it was ever typed into chat or notes.</span></li>
         </ul>
+      </div>
+
+      <!-- System Health, Circuit Breaker & Error Monitoring -->
+      <div class="utility-card" id="mdplHealthCard" style="margin-top:1.5rem;">
+        <div class="toolbar-row" style="margin-bottom:0.75rem;">
+          <h3 style="margin:0;"><i class="fa-solid fa-heart-pulse"></i> System Health &amp; Error Monitor</h3>
+          <div class="toolbar-actions">
+            <button type="button" class="btn-secondary" onclick="exportErrorLog()"><i class="fa-solid fa-download"></i> Export Logs</button>
+            <button type="button" class="btn-secondary btn-danger-ghost" onclick="clearErrorLog()"><i class="fa-solid fa-trash"></i> Clear</button>
+          </div>
+        </div>
+        <div class="kpi-strip" style="margin-bottom:0.85rem;">
+          <div class="kpi-tile"><span class="kpi-label">Logged Errors</span><span class="kpi-val" id="hlErrCount">0</span><span class="kpi-sub">Ring buffer (max 50)</span></div>
+          <div class="kpi-tile"><span class="kpi-label">Circuit Breakers</span><span class="kpi-val kpi-good" id="hlCircuits">CLOSED</span><span class="kpi-sub">API protection</span></div>
+          <div class="kpi-tile"><span class="kpi-label">Client Cache</span><span class="kpi-val" id="hlCache">0</span><span class="kpi-sub">TTL/LRU entries</span></div>
+          <div class="kpi-tile"><span class="kpi-label">Auto-Backup</span><span class="kpi-val" id="hlBackup">—</span><span class="kpi-sub">Daily local snapshot</span></div>
+        </div>
+        <div id="hlErrorList" class="health-err-list">
+          <div class="empty-state" style="padding:0.9rem;">No runtime errors recorded in this browser.</div>
+        </div>
       </div>
 
       <!-- Printable Monthly NABL Audit Pack -->
@@ -393,6 +414,70 @@
           <td><a href="${href}" class="btn-secondary" style="padding:0.25rem 0.65rem; font-size:0.76rem;">Open</a></td>
         </tr>
       `).join('');
+      if (window.renderHealthPanel) window.renderHealthPanel();
+    };
+
+    window.renderHealthPanel = function () {
+      const errs = (window.LabResilience && LabResilience.getErrors) ? LabResilience.getErrors() : safeJSON('mdpl_error_log_v1', []);
+      const errCountEl = document.getElementById('hlErrCount');
+      if (errCountEl) {
+        errCountEl.textContent = errs.length;
+        errCountEl.className = 'kpi-val ' + (errs.length > 0 ? 'kpi-warn' : 'kpi-good');
+      }
+      const circEl = document.getElementById('hlCircuits');
+      if (circEl) {
+        const states = (window.LabResilience && LabResilience.getCircuitStates) ? LabResilience.getCircuitStates() : [];
+        const openCount = states.filter(c => c.state === 'OPEN').length;
+        circEl.textContent = openCount > 0 ? `${openCount} OPEN` : 'CLOSED';
+        circEl.className = 'kpi-val ' + (openCount > 0 ? 'kpi-bad' : 'kpi-good');
+      }
+      const cacheEl = document.getElementById('hlCache');
+      if (cacheEl && window.LabUtils && LabUtils.cache) {
+        const st = LabUtils.cache.stats();
+        cacheEl.textContent = `${st.entries} / ${st.max}`;
+      }
+      const bkEl = document.getElementById('hlBackup');
+      if (bkEl) {
+        const snap = safeJSON('mdpl_auto_backup_v1', null);
+        if (snap && snap.ts) {
+          bkEl.textContent = new Date(snap.ts).toLocaleDateString('en-IN', { day: '2-digit', month: 'short' });
+          bkEl.className = 'kpi-val kpi-good';
+        } else {
+          bkEl.textContent = 'Pending';
+        }
+      }
+      const listEl = document.getElementById('hlErrorList');
+      if (listEl) {
+        const escFn = (window.LabUtils && LabUtils.esc) ? LabUtils.esc : (s) => String(s || '');
+        if (!errs.length) {
+          listEl.innerHTML = '<div class="empty-state" style="padding:0.9rem;">No runtime errors recorded in this browser.</div>';
+        } else {
+          listEl.innerHTML = errs.slice(0, 20).map(e => `
+            <div class="health-err-row">
+              <strong>${escFn(e.context)}</strong> · <span style="color:var(--text-muted);">${escFn(e.page)} · ${new Date(e.ts).toLocaleString('en-IN')}</span>
+              <div style="color:var(--accent-rose); margin-top:0.15rem;">${escFn(e.message)}</div>
+            </div>
+          `).join('');
+        }
+      }
+    };
+
+    window.exportErrorLog = function () {
+      const errs = (window.LabResilience && LabResilience.getErrors) ? LabResilience.getErrors() : safeJSON('mdpl_error_log_v1', []);
+      const blob = new Blob([JSON.stringify(errs, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `LabWorkspace_Errors_${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+    };
+
+    window.clearErrorLog = function () {
+      if (window.LabResilience) LabResilience.clearErrors();
+      else localStorage.removeItem('mdpl_error_log_v1');
+      if (window.renderHealthPanel) window.renderHealthPanel();
+      showToast('Error log cleared.');
     };
 
     window.resetTraffic = function () {
@@ -428,10 +513,10 @@
       const staff = safeJSON('mdpl_staff_compliance_v1', []);
 
       const sheet = document.getElementById('auditPackSheet');
-      const logoSrc = s.logoDataUrl || (s.showLogoOnForms ? 'assets/logo.jpg' : '');
+      const logoSrc = s.logoDataUrl || (s.showLogoOnForms ? 'assets/logo.webp' : '');
       sheet.innerHTML = `
         <div class="print-sheet-header">
-          ${logoSrc ? `<img src="${logoSrc}" alt="Logo" class="print-brand-logo" />` : ''}
+          ${logoSrc ? `<img src="${logoSrc}" alt="Logo" class="print-brand-logo" width="54" height="54" loading="lazy" decoding="async" />` : ''}
           <div>
             <h2>MONTHLY MANAGEMENT REVIEW &amp; NABL AUDIT PACK</h2>
             <p>${[s.labName, s.address, s.phone].filter(Boolean).join(' · ')} — Generated ${new Date().toLocaleString('en-IN')}</p>
@@ -633,6 +718,13 @@
     form.addEventListener("submit", async (e) => {
       e.preventDefault();
       alertBox.style.display = "none";
+      if (window.LabResilience && typeof window.LabResilience.rateLimit === "function") {
+        const rl = window.LabResilience.rateLimit("admin_login", 5, 60000);
+        if (!rl.allowed) {
+          showErr(`Too many login attempts. Please wait ${rl.retryAfterSec}s.`);
+          return;
+        }
+      }
       try {
         await signInWithEmailAndPassword(
           auth,
@@ -640,6 +732,7 @@
           document.getElementById("adminPassword").value
         );
       } catch (err) {
+        if (window.LabResilience) window.LabResilience.reportError(err, "admin_login");
         showErr(err.message.replace("Firebase: ", ""));
       }
     });

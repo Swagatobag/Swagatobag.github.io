@@ -1,7 +1,8 @@
-const CACHE_NAME = 'mdpl-lab-workspace-v8';
+const CACHE_NAME = 'mdpl-lab-workspace-v9';
 const STATIC_ASSETS = [
   './style.css',
   './utils.js',
+  './resilience.js',
   './app.js',
   './effects-3d.js',
   './barcode-scanner.js',
@@ -9,7 +10,9 @@ const STATIC_ASSETS = [
   './cloud-sync.js',
   './firebase-config.js',
   './manifest.json',
+  './assets/avatar.webp',
   './assets/avatar.png',
+  './assets/logo.webp',
   './assets/logo.jpg'
 ];
 
