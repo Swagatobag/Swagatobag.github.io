@@ -107,34 +107,205 @@ async function decryptObject(encMap, passphrase) {
   }
 }
 
+const REALTIME_PREF_KEY = 'mdpl_realtime_sync_v1';
+const DEVICE_ID_KEY = 'mdpl_device_id_v1';
+
+let realtimeUnsub = null;
+let realtimeActive = false;
+let isApplyingRemote = false;
+let lastKnownRemoteTs = '';
+let pushDebounceTimer = null;
+let storageHookInstalled = false;
+let origSetItem = null;
+let sessionPassphrase = '';
+let currentStatus = { state: 'idle', msg: 'Manual sync mode', queued: 0, updatedAt: '' };
+
+function getDeviceId() {
+  try {
+    let id = localStorage.getItem(DEVICE_ID_KEY);
+    if (!id) {
+      id = 'dev_' + Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4);
+      localStorage.setItem(DEVICE_ID_KEY, id);
+    }
+    return id;
+  } catch (e) {
+    return 'dev_local';
+  }
+}
+
+function isRealtimeEnabled() {
+  try { return localStorage.getItem(REALTIME_PREF_KEY) === '1'; } catch (e) { return false; }
+}
+
+function setRealtimePref(on) {
+  try { localStorage.setItem(REALTIME_PREF_KEY, on ? '1' : '0'); } catch (e) {}
+}
+
+function isOnlineNow() {
+  try {
+    if (window.AndroidBridge && typeof window.AndroidBridge.isOnline === 'function') {
+      return Boolean(window.AndroidBridge.isOnline());
+    }
+  } catch (e) {}
+  return typeof navigator === 'undefined' ? true : navigator.onLine !== false;
+}
+
+async function emitStatus(state, msg, updatedAt) {
+  let queued = 0;
+  try {
+    if (window.AppCache && window.AppCache.getQueueCount) {
+      queued = await window.AppCache.getQueueCount();
+    }
+  } catch (e) {}
+  currentStatus = {
+    state: state || currentStatus.state,
+    msg: msg || '',
+    queued,
+    updatedAt: updatedAt || currentStatus.updatedAt || (function () { try { return localStorage.getItem(LAST_SYNC_KEY) || ''; } catch (e) { return ''; } })(),
+    realtime: realtimeActive
+  };
+  try {
+    if (typeof window.__onCloudSyncStatus === 'function') window.__onCloudSyncStatus(currentStatus);
+    window.dispatchEvent(new CustomEvent('mdpl:sync-status', { detail: currentStatus }));
+  } catch (e) {}
+}
+
+function isSyncableKey(k) {
+  return Boolean(
+    k && k.startsWith('mdpl_') &&
+    !EXCLUDED_KEYS.has(k) &&
+    k !== REALTIME_PREF_KEY &&
+    k !== DEVICE_ID_KEY
+  );
+}
+
+function applyDataMapLocally(data, remoteTs) {
+  const keys = Object.keys(data || {}).filter(isSyncableKey);
+  isApplyingRemote = true;
+  try {
+    keys.forEach((k) => {
+      const val = String(data[k]);
+      if (val.length <= 400000 && localStorage.getItem(k) !== val) {
+        if (origSetItem) origSetItem.call(localStorage, k, val);
+        else localStorage.setItem(k, val);
+      }
+    });
+    if (window.LabUtils && window.LabUtils.cache) window.LabUtils.cache.clear();
+    if (data.mdpl_theme && window.MDPL && window.MDPL.setTheme) window.MDPL.setTheme(data.mdpl_theme);
+    if (remoteTs) {
+      lastKnownRemoteTs = remoteTs;
+      saveLastSync(remoteTs);
+    }
+  } finally {
+    isApplyingRemote = false;
+  }
+  return keys.length;
+}
+
+function scheduleAutoPush(changedKey) {
+  if (!realtimeActive || isApplyingRemote) return;
+  if (!isOnlineNow()) {
+    if (window.AppCache && window.AppCache.enqueueSync) {
+      window.AppCache.enqueueSync('local_write', changedKey).then(() => {
+        emitStatus('offline', 'Offline — change queued for auto-sync');
+      });
+    }
+    return;
+  }
+  clearTimeout(pushDebounceTimer);
+  emitStatus('syncing', 'Syncing local change…');
+  pushDebounceTimer = setTimeout(async () => {
+    try {
+      await window.CloudSync.pushToCloud(sessionPassphrase, { silent: true });
+      if (window.AppCache && window.AppCache.clearQueue) await window.AppCache.clearQueue();
+      emitStatus('live', 'Live synced across devices');
+    } catch (e) {
+      if (window.AppCache && window.AppCache.enqueueSync) {
+        await window.AppCache.enqueueSync('retry', changedKey);
+      }
+      emitStatus('warn', 'Sync delayed — queued to retry');
+    }
+  }, 2200);
+}
+
+function installStorageHook() {
+  if (storageHookInstalled) return;
+  try {
+    origSetItem = Storage.prototype.setItem;
+    Storage.prototype.setItem = function (key, value) {
+      origSetItem.call(this, key, value);
+      if (this === localStorage && realtimeActive && !isApplyingRemote && isSyncableKey(String(key))) {
+        scheduleAutoPush(String(key));
+      }
+    };
+    storageHookInstalled = true;
+  } catch (e) {}
+}
+
+async function flushOfflineQueue() {
+  if (!realtimeActive || !isOnlineNow()) return;
+  let count = 0;
+  try {
+    if (window.AppCache && window.AppCache.getQueueCount) {
+      count = await window.AppCache.getQueueCount();
+    }
+  } catch (e) {}
+  if (count <= 0) return;
+  emitStatus('syncing', `Flushing ${count} queued change(s)…`);
+  try {
+    await window.CloudSync.pushToCloud(sessionPassphrase, { silent: true });
+    if (window.AppCache && window.AppCache.clearQueue) await window.AppCache.clearQueue();
+    emitStatus('live', 'Back online — queued changes synced');
+  } catch (e) {
+    emitStatus('warn', 'Reconnect sync failed — will retry');
+  }
+}
+
+window.addEventListener('online', () => { flushOfflineQueue(); });
+window.addEventListener('offline', () => { if (realtimeActive) emitStatus('offline', 'Offline — queuing changes locally'); });
+window.__mdplFlushSyncQueue = flushOfflineQueue;
+
 window.CloudSync = {
   getLastSync() {
     try { return localStorage.getItem(LAST_SYNC_KEY) || ''; } catch (e) { return ''; }
+  },
+  getStatus() {
+    return { ...currentStatus };
+  },
+  isRealtimeEnabled,
+  isRealtimeActive() {
+    return realtimeActive;
   },
   async getCurrentUserEmail() {
     const u = await waitForUser();
     return u ? (u.email || u.uid) : '';
   },
-  async pushToCloud(passphrase) {
-    checkRate('cloud_push');
+  async pushToCloud(passphrase, opts) {
+    if (!opts || !opts.silent) checkRate('cloud_push');
     const user = await waitForUser();
     if (!user || !user.uid) throw new Error('Sign in with your Portal Login account first.');
     const pass = typeof passphrase === 'string' ? passphrase.trim() : '';
     if (pass && pass.length < 8) throw new Error('Encryption passphrase must be at least 8 characters.');
+    if (pass) sessionPassphrase = pass;
     return runProtected(async () => {
       const { db, doc, setDoc } = await getFirestoreApi();
       const rawData = collectLocalData();
+      const updatedAt = new Date().toISOString();
       const payload = {
         app: 'SwagatoBag-LabWorkspace',
         ownerUid: user.uid,
-        updatedAt: new Date().toISOString(),
+        deviceId: getDeviceId(),
+        updatedAt,
         email: user.email || '',
         encrypted: Boolean(pass),
         data: pass ? await encryptObject(rawData, pass) : rawData
       };
       await setDoc(doc(db, 'users', user.uid, 'workspace', 'backup'), payload);
-      saveLastSync(payload.updatedAt);
-      return { count: Object.keys(rawData).length, updatedAt: payload.updatedAt, encrypted: payload.encrypted };
+      lastKnownRemoteTs = updatedAt;
+      saveLastSync(updatedAt);
+      if (window.AppCache && window.AppCache.clearQueue) await window.AppCache.clearQueue();
+      if (!opts || !opts.silent) emitStatus(realtimeActive ? 'live' : 'idle', 'Pushed to cloud server', updatedAt);
+      return { count: Object.keys(rawData).length, updatedAt, encrypted: payload.encrypted };
     });
   },
   async pullFromCloud(passphrase) {
@@ -142,6 +313,7 @@ window.CloudSync = {
     const user = await waitForUser();
     if (!user || !user.uid) throw new Error('Sign in with your Portal Login account first.');
     const pass = typeof passphrase === 'string' ? passphrase.trim() : '';
+    if (pass) sessionPassphrase = pass;
     return runProtected(async () => {
       const { db, doc, getDoc } = await getFirestoreApi();
       const snap = await getDoc(doc(db, 'users', user.uid, 'workspace', 'backup'));
@@ -155,16 +327,86 @@ window.CloudSync = {
         if (!pass) throw new Error('This cloud backup is encrypted — enter your encryption passphrase to restore.');
         data = await decryptObject(data, pass);
       }
-      const keys = Object.keys(data).filter(k => k.startsWith('mdpl_') && !EXCLUDED_KEYS.has(k));
-      keys.forEach((k) => {
-        const val = String(data[k]);
-        if (val.length <= 400000) localStorage.setItem(k, val);
-      });
-      if (window.LabUtils && window.LabUtils.cache) window.LabUtils.cache.clear();
-      if (data.mdpl_theme && window.MDPL && window.MDPL.setTheme) window.MDPL.setTheme(data.mdpl_theme);
       const ts = payload.updatedAt || new Date().toISOString();
-      saveLastSync(ts);
-      return { count: keys.length, updatedAt: ts, encrypted: Boolean(payload.encrypted) };
+      const count = applyDataMapLocally(data, ts);
+      emitStatus(realtimeActive ? 'live' : 'idle', 'Restored from cloud server', ts);
+      return { count, updatedAt: ts, encrypted: Boolean(payload.encrypted) };
     });
+  },
+  async enableRealtimeSync(passphrase) {
+    const pass = typeof passphrase === 'string' ? passphrase.trim() : '';
+    if (pass && pass.length < 8) throw new Error('Encryption passphrase must be at least 8 characters.');
+    if (pass) sessionPassphrase = pass;
+    const user = await waitForUser();
+    if (!user || !user.uid) throw new Error('Sign in with your Portal Login account first.');
+
+    setRealtimePref(true);
+    installStorageHook();
+
+    if (realtimeUnsub) { try { realtimeUnsub(); } catch (e) {} realtimeUnsub = null; }
+
+    const { db, doc, onSnapshot } = await getFirestoreApi();
+    realtimeActive = true;
+    emitStatus('syncing', 'Connecting to realtime server…');
+
+    const myDevice = getDeviceId();
+    realtimeUnsub = onSnapshot(
+      doc(db, 'users', user.uid, 'workspace', 'backup'),
+      async (snap) => {
+        if (!snap.exists()) {
+          emitStatus('live', 'Realtime connected (waiting for first push)');
+          return;
+        }
+        const payload = snap.data() || {};
+        if (payload.ownerUid && payload.ownerUid !== user.uid) return;
+        const remoteTs = payload.updatedAt || '';
+        // Ignore echoes from our own device or already-applied snapshots
+        if (payload.deviceId === myDevice && remoteTs === lastKnownRemoteTs) {
+          emitStatus('live', 'Live synced across devices', remoteTs);
+          return;
+        }
+        if (remoteTs && lastKnownRemoteTs && remoteTs <= lastKnownRemoteTs) {
+          emitStatus('live', 'Live synced across devices', remoteTs);
+          return;
+        }
+        let data = payload.data || {};
+        if (payload.encrypted || data._enc) {
+          if (!sessionPassphrase) {
+            emitStatus('warn', 'Encrypted cloud update received — enter passphrase');
+            return;
+          }
+          try {
+            data = await decryptObject(data, sessionPassphrase);
+          } catch (e) {
+            emitStatus('warn', 'Passphrase mismatch for incoming update');
+            return;
+          }
+        }
+        const count = applyDataMapLocally(data, remoteTs);
+        emitStatus('live', `Live update applied (${count} stores)`, remoteTs);
+        window.dispatchEvent(new CustomEvent('mdpl:cloud-updated', { detail: { count, updatedAt: remoteTs } }));
+      },
+      (err) => {
+        if (window.LabResilience) window.LabResilience.reportError(err, 'firestore_realtime');
+        emitStatus(isOnlineNow() ? 'warn' : 'offline', isOnlineNow() ? 'Realtime listener paused' : 'Offline — queuing changes locally');
+      }
+    );
+
+    if (isOnlineNow()) await flushOfflineQueue();
+    return true;
+  },
+  disableRealtimeSync() {
+    setRealtimePref(false);
+    realtimeActive = false;
+    clearTimeout(pushDebounceTimer);
+    if (realtimeUnsub) { try { realtimeUnsub(); } catch (e) {} realtimeUnsub = null; }
+    emitStatus('idle', 'Manual sync mode');
   }
 };
+
+// Auto-resume realtime sync when user previously enabled it
+if (isRealtimeEnabled()) {
+  setTimeout(() => {
+    window.CloudSync.enableRealtimeSync('').catch(() => {});
+  }, 1200);
+}

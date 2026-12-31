@@ -155,10 +155,17 @@
     <!-- Multi-Device Cloud Sync & Daily Android Reminders -->
     <div class="utility-grid">
       <div class="utility-card">
-        <h3><i class="fa-solid fa-cloud"></i> Multi-Device Cloud Sync (Firestore)</h3>
-        <p class="helper" id="cloudSyncStatus">Sync all lab registers across your Android app and PC browsers behind your Portal Login (excludes private update tokens).</p>
-        <div class="form-group" style="margin-top:0.45rem;">
-          <label for="cloudEncPass" style="font-size:0.78rem;">Optional Encryption Passphrase (AES-GCM-256, never saved)</label>
+        <div style="display:flex; align-items:center; justify-content:space-between; gap:0.5rem; flex-wrap:wrap;">
+          <h3 style="margin:0;"><i class="fa-solid fa-cloud"></i> Online Realtime Sync (Firestore)</h3>
+          <span class="update-status-pill" id="cloudLivePill"><i class="fa-solid fa-circle-dot"></i> Manual</span>
+        </div>
+        <p class="helper" id="cloudSyncStatus">Sync all lab registers live across your Android app and PC browsers behind your Portal Login (offline changes queue automatically in IndexedDB).</p>
+        <label class="scan-check" style="margin:0.4rem 0 0.55rem;">
+          <input type="checkbox" id="cloudRealtimeToggle" onchange="toggleRealtimeSync(this.checked)" />
+          <span><strong>Enable Real-Time Auto-Sync</strong> (Phone &harr; PC live updates)</span>
+        </label>
+        <div class="form-group" style="margin-top:0.3rem;">
+          <label for="cloudEncPass" style="font-size:0.78rem;">Optional Encryption Passphrase (AES-GCM-256, session only)</label>
           <input type="password" id="cloudEncPass" placeholder="Leave blank for standard sync, or enter ≥8 chars" autocomplete="new-password" />
         </div>
         <div class="toolbar-actions" style="margin-top:0.35rem;">
@@ -166,6 +173,26 @@
           <button type="button" class="btn-secondary" onclick="cloudPull()"><i class="fa-solid fa-cloud-arrow-down"></i> Pull Cloud → Local</button>
         </div>
         <p style="font-size:0.75rem; color:var(--text-muted); margin-top:0.4rem;">Requires Cloud Firestore enabled in Firebase Console (rules: allow read/write where <code>request.auth.uid == userId</code>).</p>
+      </div>
+
+      <div class="utility-card">
+        <h3><i class="fa-solid fa-layer-group"></i> App Cache &amp; Offline Engine</h3>
+        <p class="helper" id="cacheSummaryText">Modern multi-layer cache (IndexedDB + Service Worker v15 + Android WebView cache) keeps pages fast and queues offline sync changes safely.</p>
+        <div style="display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:0.5rem; margin:0.65rem 0; font-size:0.8rem;">
+          <div style="padding:0.55rem 0.7rem; border-radius:10px; border:1px solid var(--card-border); background:var(--surface-subtle);">
+            <div style="color:var(--text-muted); font-size:0.72rem;">IndexedDB Queue</div>
+            <strong id="cacheQueueVal">0 pending</strong>
+          </div>
+          <div style="padding:0.55rem 0.7rem; border-radius:10px; border:1px solid var(--card-border); background:var(--surface-subtle);">
+            <div style="color:var(--text-muted); font-size:0.72rem;">SW / Native Cache</div>
+            <strong id="cacheNativeVal">Checking…</strong>
+          </div>
+        </div>
+        <div class="toolbar-actions">
+          <button type="button" class="btn-secondary" onclick="handleRefreshCache()"><i class="fa-solid fa-rotate"></i> Refresh Cache</button>
+          <button type="button" class="btn-secondary btn-danger-ghost" onclick="handleClearCache()"><i class="fa-solid fa-broom"></i> Clear Temp Cache</button>
+        </div>
+        <p style="font-size:0.74rem; color:var(--text-muted); margin-top:0.4rem;">Clearing temp cache keeps all your saved lab records, QC runs, and settings safe.</p>
       </div>
 
       <div class="utility-card">
@@ -820,11 +847,123 @@
       }
     }
 
+    function renderCloudStatus(st) {
+      const pill = document.getElementById('cloudLivePill');
+      const txt = document.getElementById('cloudSyncStatus');
+      const qEl = document.getElementById('cacheQueueVal');
+      if (qEl && st && typeof st.queued === 'number') {
+        qEl.textContent = st.queued + ' pending';
+      }
+      if (!pill || !st) return;
+      if (st.state === 'live') {
+        pill.className = 'update-status-pill status-ok';
+        pill.innerHTML = '<i class="fa-solid fa-wifi"></i> Live';
+      } else if (st.state === 'syncing') {
+        pill.className = 'update-status-pill status-downloading';
+        pill.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Syncing';
+      } else if (st.state === 'offline') {
+        pill.className = 'update-status-pill status-warn';
+        pill.innerHTML = '<i class="fa-solid fa-cloud-slash"></i> Offline';
+      } else if (st.state === 'warn') {
+        pill.className = 'update-status-pill status-warn';
+        pill.innerHTML = '<i class="fa-solid fa-triangle-exclamation"></i> Paused';
+      } else {
+        pill.className = 'update-status-pill';
+        pill.innerHTML = '<i class="fa-solid fa-circle-dot"></i> Manual';
+      }
+      if (txt && st.msg) {
+        const tsPart = st.updatedAt ? ` · ${new Date(st.updatedAt).toLocaleTimeString('en-IN')}` : '';
+        txt.textContent = `${st.msg}${tsPart}`;
+      }
+    }
+
+    window.__onCloudSyncStatus = renderCloudStatus;
+
+    async function toggleRealtimeSync(on) {
+      const el = document.getElementById('cloudRealtimeToggle');
+      const pass = (document.getElementById('cloudEncPass')?.value || '').trim();
+      if (!window.CloudSync) {
+        el.checked = false;
+        showToast('Cloud Sync module is still loading — retry in a moment.');
+        return;
+      }
+      try {
+        if (on) {
+          await window.CloudSync.enableRealtimeSync(pass);
+          showToast('Real-Time Auto-Sync enabled across devices!');
+        } else {
+          window.CloudSync.disableRealtimeSync();
+          showToast('Switched to manual sync mode.');
+        }
+      } catch (e) {
+        el.checked = false;
+        showToast(e.message || 'Could not enable Real-Time Sync.');
+      }
+      refreshCacheStats();
+    }
+
+    async function refreshCacheStats() {
+      const qEl = document.getElementById('cacheQueueVal');
+      const nEl = document.getElementById('cacheNativeVal');
+      if (!window.AppCache || !window.AppCache.getCacheReport) {
+        if (nEl) nEl.textContent = 'Active';
+        return;
+      }
+      try {
+        const rep = await window.AppCache.getCacheReport();
+        if (qEl) qEl.textContent = `${rep.idbQueue} pending`;
+        const parts = [];
+        if (rep.nativeCacheBytes > 0) parts.push(window.AppCache.formatBytes(rep.nativeCacheBytes));
+        if (rep.swCaches > 0) parts.push(`${rep.swCaches} SW`);
+        if (rep.idbKvCount > 0) parts.push(`${rep.idbKvCount} IDB`);
+        if (nEl) nEl.textContent = parts.length ? parts.join(' · ') : '0 KB';
+      } catch (e) {
+        if (nEl) nEl.textContent = 'Ready';
+      }
+    }
+
+    async function handleRefreshCache() {
+      try {
+        if (window.AppCache && window.AppCache.refreshAppCache) {
+          await window.AppCache.refreshAppCache();
+        }
+        await refreshCacheStats();
+        showToast('App cache refreshed!');
+      } catch (e) {
+        showToast('Could not refresh cache.');
+      }
+    }
+
+    async function handleClearCache() {
+      if (!confirm('Clear temporary app & WebView cache? All saved lab logs, QC runs, and settings will stay safe.')) return;
+      try {
+        if (window.AppCache && window.AppCache.clearRuntimeCaches) {
+          await window.AppCache.clearRuntimeCaches();
+        }
+        await refreshCacheStats();
+        showToast('Temporary cache cleared (lab records safe).');
+      } catch (e) {
+        showToast('Could not clear cache.');
+      }
+    }
+
     function initCloudAndReminders() {
       const last = window.CloudSync ? window.CloudSync.getLastSync() : (localStorage.getItem('mdpl_last_cloud_sync_v1') || '');
       if (last) {
         document.getElementById('cloudSyncStatus').textContent = `Last cloud sync: ${new Date(last).toLocaleString('en-IN')}.`;
       }
+      const rtToggle = document.getElementById('cloudRealtimeToggle');
+      if (rtToggle) {
+        try { rtToggle.checked = localStorage.getItem('mdpl_realtime_sync_v1') === '1'; } catch (e) {}
+      }
+      if (window.CloudSync && window.CloudSync.getStatus) {
+        renderCloudStatus(window.CloudSync.getStatus());
+      }
+      window.addEventListener('mdpl:cloud-updated', () => {
+        loadBrandingForm();
+        refreshStats();
+        refreshCacheStats();
+      });
       const toggle = document.getElementById('remDailyToggle');
       const lockToggle = document.getElementById('appLockToggle');
       const hint = document.getElementById('remHint');
@@ -853,6 +992,7 @@
           meta.textContent = `Last automatic daily snapshot: ${new Date(snap.ts).toLocaleString('en-IN')} (${snap.count || 0} stores)`;
         }
       } catch (e) {}
+      setTimeout(refreshCacheStats, 250);
     }
 
     function restoreAutoSnapshot() {

@@ -152,10 +152,12 @@ public class MainActivity extends Activity {
             s.setOffscreenPreRaster(true);
         }
 
+        WebView.setWebContentsDebuggingEnabled(false);
         webView.addJavascriptInterface(new AndroidBridge(), "AndroidBridge");
 
         webView.setWebViewClient(new LocalAssetWebViewClient());
         webView.setWebChromeClient(new LabWebChromeClient());
+        registerNetworkMonitor();
 
         // Handle Blob / Data / HTTP downloads triggered by CSV & JSON export buttons
         webView.setDownloadListener((url, userAgent, contentDisposition, mimetype, contentLength) -> {
@@ -813,6 +815,25 @@ public class MainActivity extends Activity {
         }
 
         @JavascriptInterface
+        public long getNativeCacheBytes() {
+            try {
+                return computeDirSize(getCacheDir());
+            } catch (Exception e) {
+                return 0L;
+            }
+        }
+
+        @JavascriptInterface
+        public void clearNativeCache() {
+            runOnUiThread(() -> {
+                try {
+                    if (webView != null) webView.clearCache(true);
+                    deleteDirContents(getCacheDir());
+                } catch (Exception ignored) {}
+            });
+        }
+
+        @JavascriptInterface
         public void openInstallPermissionSettings() {
             runOnUiThread(() -> {
                 if (Build.VERSION.SDK_INT >= 26) {
@@ -1243,8 +1264,77 @@ public class MainActivity extends Activity {
         }
     }
 
+    private ConnectivityManager.NetworkCallback networkCallback;
+
+    private void registerNetworkMonitor() {
+        if (Build.VERSION.SDK_INT < 24) return;
+        try {
+            ConnectivityManager cm = (ConnectivityManager) getSystemService(Context.CONNECTIVITY_SERVICE);
+            if (cm == null) return;
+            networkCallback = new ConnectivityManager.NetworkCallback() {
+                @Override
+                public void onAvailable(Network network) {
+                    emitJs("window.__onNetworkChange", "true");
+                }
+
+                @Override
+                public void onLost(Network network) {
+                    emitJs("window.__onNetworkChange", "false");
+                }
+            };
+            cm.registerDefaultNetworkCallback(networkCallback);
+        } catch (Exception ignored) {}
+    }
+
+    private void unregisterNetworkMonitor() {
+        if (Build.VERSION.SDK_INT < 24 || networkCallback == null) return;
+        try {
+            ConnectivityManager cm = (ConnectivityManager) getSystemService(Context.CONNECTIVITY_SERVICE);
+            if (cm != null) cm.unregisterNetworkCallback(networkCallback);
+        } catch (Exception ignored) {}
+        networkCallback = null;
+    }
+
+    private long computeDirSize(File dir) {
+        if (dir == null || !dir.exists()) return 0L;
+        long total = 0L;
+        File[] children = dir.listFiles();
+        if (children == null) return 0L;
+        for (File f : children) {
+            if (f.isDirectory()) total += computeDirSize(f);
+            else total += f.length();
+        }
+        return total;
+    }
+
+    private void deleteDirContents(File dir) {
+        if (dir == null || !dir.exists()) return;
+        File[] children = dir.listFiles();
+        if (children == null) return;
+        for (File f : children) {
+            if (f.isDirectory()) {
+                if ("updates".equals(f.getName())) continue;
+                deleteDirContents(f);
+            }
+            f.delete();
+        }
+    }
+
+    @Override
+    protected void onPause() {
+        if (webView != null) webView.onPause();
+        super.onPause();
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        if (webView != null) webView.onResume();
+    }
+
     @Override
     protected void onDestroy() {
+        unregisterNetworkMonitor();
         if (webView != null) {
             webView.stopLoading();
             webView.destroy();

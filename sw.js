@@ -1,8 +1,9 @@
-const CACHE_NAME = 'mdpl-lab-workspace-v14';
+const CACHE_NAME = 'mdpl-lab-workspace-v15';
 const STATIC_ASSETS = [
   './style.css',
   './utils.js',
   './resilience.js',
+  './app-cache.js',
   './auth-config.js',
   './app.js',
   './effects-3d.js',
@@ -16,6 +17,17 @@ const STATIC_ASSETS = [
   './assets/logo.webp',
   './assets/logo.jpg'
 ];
+
+self.addEventListener('message', (event) => {
+  const data = event.data || {};
+  if (data.type === 'SKIP_WAITING') {
+    self.skipWaiting();
+  } else if (data.type === 'CLEAR_CACHE') {
+    event.waitUntil(
+      caches.keys().then((keys) => Promise.all(keys.map((k) => caches.delete(k))))
+    );
+  }
+});
 
 self.addEventListener('install', (event) => {
   event.waitUntil(

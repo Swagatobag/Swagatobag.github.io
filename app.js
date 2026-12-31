@@ -689,7 +689,32 @@
       s.defer = true;
       document.head.appendChild(s);
     }
+    if (!window.AppCache && !document.querySelector('script[src*="app-cache.js"]')) {
+      const s = document.createElement('script');
+      s.src = 'app-cache.js';
+      s.defer = true;
+      document.head.appendChild(s);
+    }
+    try {
+      if (localStorage.getItem('mdpl_realtime_sync_v1') === '1' && !window.CloudSync && !document.querySelector('script[src*="cloud-sync.js"]')) {
+        const s = document.createElement('script');
+        s.type = 'module';
+        s.src = 'cloud-sync.js';
+        document.head.appendChild(s);
+      }
+    } catch (e) {}
   }
+
+  window.__onNetworkChange = function (online) {
+    try {
+      const pill = document.getElementById('m3OfflinePill');
+      if (pill) pill.style.display = online ? 'none' : 'inline-flex';
+      if (online && typeof window.__mdplFlushSyncQueue === 'function') {
+        window.__mdplFlushSyncQueue();
+      }
+      window.dispatchEvent(new Event(online ? 'online' : 'offline'));
+    } catch (e) {}
+  };
 
   function runDailyAutoBackup() {
     try {
