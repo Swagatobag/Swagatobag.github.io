@@ -74,10 +74,10 @@
       </div>
       <div class="readiness-grid" id="readinessGrid">
         <a href="analyzers.html" class="readiness-tile"><span class="r-label">Maintenance Today</span><span class="r-val" id="rdMaint">0 / 24</span><span class="r-sub">Daily SOP checks</span></a>
-        <a href="reagent-inventory.html" class="readiness-tile"><span class="r-label">Reagent Alerts</span><span class="r-val" id="rdReagent">0</span><span class="r-sub">Expiring / expired / low</span></a>
-        <a href="temp-log.html" class="readiness-tile"><span class="r-label">Temp Excursions</span><span class="r-val" id="rdTemp">0</span><span class="r-sub">Out-of-range readings</span></a>
-        <a href="eqas-capa.html" class="readiness-tile"><span class="r-label">Open CAPAs</span><span class="r-val" id="rdCapa">0</span><span class="r-sub">Pending closure</span></a>
-        <a href="tat-monitor.html" class="readiness-tile"><span class="r-label">TAT SLA Met</span><span class="r-val" id="rdTat">—</span><span class="r-sub">Turnaround compliance</span></a>
+        <a href="reagent-inventory.html" class="readiness-tile" data-auth-required><span class="r-label">Reagent Alerts</span><span class="r-val" id="rdReagent">0</span><span class="r-sub">Expiring / expired / low</span></a>
+        <a href="temp-log.html" class="readiness-tile" data-auth-required><span class="r-label">Temp Excursions</span><span class="r-val" id="rdTemp">0</span><span class="r-sub">Out-of-range readings</span></a>
+        <a href="eqas-capa.html" class="readiness-tile" data-auth-required><span class="r-label">Open CAPAs</span><span class="r-val" id="rdCapa">0</span><span class="r-sub">Pending closure</span></a>
+        <a href="tat-monitor.html" class="readiness-tile" data-auth-required><span class="r-label">TAT SLA Met</span><span class="r-val" id="rdTat">—</span><span class="r-sub">Turnaround compliance</span></a>
         <a href="critical-alerts.html" class="readiness-tile"><span class="r-label">Panic Calls</span><span class="r-val" id="rdCalls">0</span><span class="r-sub">Logged verbal alerts</span></a>
       </div>
     </section>
@@ -86,12 +86,12 @@
     <section class="visible">
       <h2 class="section-title"><i class="fa-solid fa-compass"></i> Clinical Workspace Modules</h2>
       <div class="portal-grid">
-        <a href="dashboard.html" class="portal-tile">
+        <a href="dashboard.html" class="portal-tile" data-auth-required>
           <i class="fa-solid fa-calculator portal-tile-icon"></i>
           <h3>Clinical Calculators</h3>
           <p>13 diagnostic &amp; lab math tools (INR, eGFR, Anion Gap, De Ritis, Mentzer, Unit Converter, Dilution).</p>
         </a>
-        <a href="qc-matrix.html" class="portal-tile">
+        <a href="qc-matrix.html" class="portal-tile" data-auth-required>
           <i class="fa-solid fa-chart-line portal-tile-icon"></i>
           <h3>QC Matrix (Westgard)</h3>
           <p>Levey-Jennings chart with 6 Westgard rules, Sigma metrics, Bias%, CV%, and CSV audit export.</p>
@@ -111,15 +111,15 @@
           <h3>Critical Panic Alerts</h3>
           <p>22 NABL panic ranges, instant value checker, read-back call log, and LIMS stamp copy.</p>
         </a>
-        <a href="credentials.html" class="portal-tile">
+        <a href="credentials.html" class="portal-tile" data-auth-required>
           <i class="fa-solid fa-certificate portal-tile-icon"></i>
           <h3>Verified Credentials</h3>
           <p>DMLT distinction record, competency matrix, downloadable brief, and reference contacts.</p>
         </a>
       </div>
 
-      <div class="module-group-label"><i class="fa-solid fa-lock"></i> Lab Operations &amp; NABL Audit</div>
-      <div class="portal-grid-5">
+      <div class="module-group-label" data-auth-required><i class="fa-solid fa-lock"></i> Lab Operations &amp; NABL Audit</div>
+      <div class="portal-grid-5" data-auth-required>
         <a href="reagent-inventory.html" class="portal-tile">
           <i class="fa-solid fa-boxes-stacked portal-tile-icon"></i>
           <h3>Reagent &amp; Lot Inventory</h3>
@@ -369,7 +369,7 @@
     </section>
 
     <footer>
-      &copy; Swagato Bag. Laboratory Incharge &amp; Medical Technologist. &middot; <a href="admin.html" style="color: var(--text-muted); text-decoration:none;">Admin Panel</a>
+      &copy; Swagato Bag. Laboratory Incharge &amp; Medical Technologist.<span data-admin-required> &middot; <a href="admin.html" style="color: var(--text-muted); text-decoration:none;">Admin Panel</a></span>
     </footer>
   </div>
 
@@ -382,9 +382,9 @@
         <div style="font-size: 2.2rem; color: var(--accent-emerald); margin-bottom: 0.8rem;"><i class="fa-solid fa-circle-check"></i></div>
         <h3 style="color:#fff; margin-bottom: 0.3rem;">Welcome Back</h3>
         <p id="currentUserDisplay" style="color: var(--accent-cyan); font-size: 0.95rem;"></p>
-        <a href="dashboard.html" class="dashboard-link-btn"><i class="fa-solid fa-calculator"></i> Launch Calculators</a>
-        <a href="qc-matrix.html" class="dashboard-link-btn" style="background: rgba(255,255,255,0.05); color:#fff; border: 1px solid var(--card-border);"><i class="fa-solid fa-chart-line"></i> Open QC Matrix</a>
-        <a href="admin.html" class="dashboard-link-btn" style="background: rgba(255,255,255,0.05); color:#fff; border: 1px solid var(--card-border);"><i class="fa-solid fa-user-shield"></i> Admin Panel</a>
+        <a href="dashboard.html" class="dashboard-link-btn" data-auth-required><i class="fa-solid fa-calculator"></i> Launch Calculators</a>
+        <a href="qc-matrix.html" class="dashboard-link-btn" data-auth-required style="background: rgba(255,255,255,0.05); color:#fff; border: 1px solid var(--card-border);"><i class="fa-solid fa-chart-line"></i> Open QC Matrix</a>
+        <a href="admin.html" class="dashboard-link-btn" data-admin-required style="background: rgba(255,255,255,0.05); color:#fff; border: 1px solid var(--card-border);"><i class="fa-solid fa-user-shield"></i> Admin Panel</a>
         <button id="logoutBtn" class="signout-btn">Sign Out</button>
       </div>
 
@@ -529,7 +529,7 @@
   <!-- Firebase Auth Module -->
   <script type="module">
     import { auth } from "./firebase-config.js";
-    import { isAuthorizedUser, rejectUnauthorized } from "./auth-config.js";
+    import { isAdmin, isAuthorizedUser, rejectUnauthorized } from "./auth-config.js";
     import {
       createUserWithEmailAndPassword,
       signInWithEmailAndPassword,
@@ -630,11 +630,17 @@
 
     onAuthStateChanged(auth, (user) => {
       if (user && isAuthorizedUser(user)) {
+        if (window.MDPL && window.MDPL.setAuthState) {
+          window.MDPL.setAuthState({ authorized: true, admin: isAdmin(user) });
+        }
         authButtonLabel.textContent = "Workspace (" + user.email.split('@')[0] + ")";
         guestAuthView.style.display = 'none';
         userProfileView.style.display = 'block';
         currentUserDisplay.textContent = user.email;
       } else {
+        if (window.MDPL && window.MDPL.setAuthState) {
+          window.MDPL.setAuthState({ authorized: false, admin: false });
+        }
         if (user) rejectUnauthorized(auth, signOut, "index.html?unauthorized=1");
         authButtonLabel.textContent = "Portal Login";
         guestAuthView.style.display = 'block';

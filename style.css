@@ -5328,3 +5328,12 @@ html[data-theme="light"] .skeleton::after {
     display: none !important;
   }
 }
+
+/* Hide portal-login and admin-only pages/links everywhere until authenticated */
+html:not([data-auth="authorized"]) [data-auth-required] {
+  display: none !important;
+}
+
+html:not([data-admin="true"]) [data-admin-required] {
+  display: none !important;
+}

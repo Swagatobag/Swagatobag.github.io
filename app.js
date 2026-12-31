@@ -76,6 +76,37 @@
     }
   }
 
+  let authState = { authorized: false, admin: false };
+
+  function isNavItemVisible(item) {
+    if (!item) return false;
+    if (item.cat === 'Login') return authState.authorized === true;
+    if (item.cat === 'Admin') return authState.admin === true;
+    return true;
+  }
+
+  function applyAuthState(next) {
+    const authorized = Boolean(next && next.authorized);
+    const admin = Boolean(next && next.admin);
+    authState = { authorized, admin };
+    if (authorized) document.documentElement.setAttribute('data-auth', 'authorized');
+    else document.documentElement.removeAttribute('data-auth');
+    if (admin) document.documentElement.setAttribute('data-admin', 'true');
+    else document.documentElement.removeAttribute('data-admin');
+    try {
+      if (navDrawerInput) {
+        const count = NAV_INDEX.filter(isNavItemVisible).length;
+        navDrawerInput.placeholder = `Filter ${count} modules...`;
+      }
+      if (navDrawerBody && navDrawerOverlay && navDrawerOverlay.classList.contains('open')) {
+        renderNavDrawer(navDrawerInput ? navDrawerInput.value : '');
+      }
+      if (cmdList && cmdOverlay && cmdOverlay.classList.contains('open')) {
+        renderCmdList();
+      }
+    } catch (e) {}
+  }
+
   window.MDPL = {
     getTheme,
     syncChartsTheme,
@@ -83,6 +114,8 @@
       try { localStorage.setItem(THEME_KEY, t); } catch (e) {}
       applyTheme(t);
     },
+    getAuthState() { return { ...authState }; },
+    setAuthState: applyAuthState,
     getLabSettings,
     saveLabSettings(obj) {
       try { localStorage.setItem(SETTINGS_KEY, JSON.stringify(obj)); } catch (e) {}
@@ -181,7 +214,7 @@
 
   function renderCmdList() {
     const q = cmdInput.value.trim().toLowerCase();
-    currentMatches = NAV_INDEX.filter(item => !q || (item.title + ' ' + item.sub + ' ' + item.cat).toLowerCase().includes(q));
+    currentMatches = NAV_INDEX.filter(item => isNavItemVisible(item) && (!q || (item.title + ' ' + item.sub + ' ' + item.cat).toLowerCase().includes(q)));
     cmdList.innerHTML = '';
     if (!currentMatches.length) {
       cmdList.innerHTML = '<div class="empty-state" style="padding:1.25rem;">No matching pages or tools.</div>';
@@ -258,11 +291,16 @@
     const byHref = {};
     NAV_INDEX.forEach((it) => { byHref[it.href.toLowerCase()] = it; });
 
+    if (navDrawerInput) {
+      const visibleCount = NAV_INDEX.filter(isNavItemVisible).length;
+      navDrawerInput.placeholder = `Filter ${visibleCount} modules...`;
+    }
+
     let html = '';
     DRAWER_GROUPS.forEach((grp) => {
       const matched = grp.items
         .map((href) => byHref[href])
-        .filter((it) => it && (!q || (it.title + ' ' + it.sub + ' ' + it.cat).toLowerCase().includes(q)));
+        .filter((it) => it && isNavItemVisible(it) && (!q || (it.title + ' ' + it.sub + ' ' + it.cat).toLowerCase().includes(q)));
       if (!matched.length) return;
       html += `<div class="nd-group-label">${grp.label}</div>`;
       matched.forEach((it) => {
@@ -317,7 +355,7 @@
         </div>
         <div class="nd-search-wrap">
           <i class="fa-solid fa-magnifying-glass"></i>
-          <input type="text" id="ndSearchInput" placeholder="Filter 30 modules..." autocomplete="off" />
+          <input type="text" id="ndSearchInput" placeholder="Filter modules..." autocomplete="off" />
         </div>
         <nav class="nd-body" id="ndBody"></nav>
         <div class="nd-footer">
@@ -605,12 +643,37 @@
     } catch (e) {}
   }
 
+  function initAuthVisibilitySync() {
+    if (window.__mdplAuthSynced) return;
+    // index.html updates MDPL.setAuthState directly from its own Firebase Auth module
+    if (document.body.classList.contains('page-home')) return;
+    window.__mdplAuthSynced = true;
+    (async () => {
+      try {
+        const [{ auth }, { isAdmin, isAuthorizedUser }, { onAuthStateChanged }] = await Promise.all([
+          import('./firebase-config.js'),
+          import('./auth-config.js'),
+          import('https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js')
+        ]);
+        onAuthStateChanged(auth, (user) => {
+          const authorized = Boolean(user && isAuthorizedUser(user));
+          const admin = Boolean(user && isAdmin(user));
+          applyAuthState({ authorized, admin });
+        });
+      } catch (e) {
+        // Offline or blocked: remain fail-closed (hidden)
+        applyAuthState({ authorized: false, admin: false });
+      }
+    })();
+  }
+
   document.addEventListener('DOMContentLoaded', () => {
     loadCoreHelpers();
     injectHeaderControls();
     applyLabBranding();
     recordPageView();
     setupIdleAutoLock();
+    initAuthVisibilitySync();
     load3DEngine();
     loadVoiceHelper();
     runDailyAutoBackup();
