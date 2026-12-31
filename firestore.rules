@@ -7,6 +7,8 @@ service cloud.firestore {
       allow create, update: if request.auth != null
         && request.auth.uid == userId
         && request.resource.data.keys().hasAll(['app', 'updatedAt', 'data'])
+        && (!('ownerUid' in request.resource.data) || request.resource.data.ownerUid == request.auth.uid)
+        && (!('encrypted' in request.resource.data) || request.resource.data.encrypted is bool)
         && request.resource.data.data is map
         && request.resource.data.app == 'SwagatoBag-LabWorkspace';
       allow delete: if request.auth != null && request.auth.uid == userId;

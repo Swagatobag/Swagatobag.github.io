@@ -42,6 +42,28 @@ cp "$ROOT_DIR"/robots.txt "$WWW_DIR/" 2>/dev/null || true
 cp "$ROOT_DIR"/sitemap.xml "$WWW_DIR/" 2>/dev/null || true
 cp -r "$ROOT_DIR/assets" "$WWW_DIR/assets"
 
+echo "==> 1b. Validating synced web assets..."
+REQUIRED_FILES=(index.html dashboard.html settings.html style.css app.js auth-config.js utils.js resilience.js firebase-config.js manifest.json)
+for req in "${REQUIRED_FILES[@]}"; do
+  if [ ! -s "$WWW_DIR/$req" ]; then
+    echo "ERROR: Missing or empty required web asset: $req" >&2
+    exit 1
+  fi
+done
+# Reject symlinks inside assets/www/
+if find "$WWW_DIR" -type l | grep -q .; then
+  echo "ERROR: Unexpected symlink detected inside $WWW_DIR" >&2
+  exit 1
+fi
+# Abort if secrets, keystores, or nested APKs/archives ever appear in web assets
+if find "$WWW_DIR" -type f \( -name ".env*" -o -name "*.keystore" -o -name "*.jks" -o -name "*.pem" -o -name "*.key" -o -name "*.apk" -o -name "*.p12" \) | grep -q .; then
+  echo "ERROR: Forbidden secret/binary file detected inside $WWW_DIR" >&2
+  exit 1
+fi
+# Record SHA-256 integrity manifest in build directory
+(cd "$WWW_DIR" && find . -type f | sort | xargs sha256sum > "$BUILD_DIR/assets-manifest.sha256")
+echo "    Validated $(wc -l < "$BUILD_DIR/assets-manifest.sha256") web assets."
+
 echo "==> 2. Compiling Android resources with aapt2..."
 "$BUILD_TOOLS/aapt2" compile --dir "$APP_SRC/res" -o "$BUILD_DIR/compiled_res/res.zip"
 

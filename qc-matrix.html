@@ -669,14 +669,17 @@
   <!-- FIREBASE AUTH ROUTE GUARD -->
   <script type="module">
     import { auth } from "./firebase-config.js";
+    import { isAuthorizedUser, rejectUnauthorized } from "./auth-config.js";
     import { onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
 
     const overlay = document.getElementById("authCheckOverlay");
     const logoutBtn = document.getElementById("logoutBtn");
 
     onAuthStateChanged(auth, (user) => {
-      if (user) {
+      if (user && isAuthorizedUser(user)) {
         overlay.style.display = "none";
+      } else if (user) {
+        rejectUnauthorized(auth, signOut);
       } else {
         window.location.replace("index.html");
       }

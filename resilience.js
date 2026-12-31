@@ -25,13 +25,37 @@
     }
   }
 
+  const SECRET_PATTERNS = [
+    /github_pat_[A-Za-z0-9_]+/g,
+    /\bgh[pousr]_[A-Za-z0-9]{16,}\b/g,
+    /\bAIza[0-9A-Za-z_-]{20,}\b/g,
+    /\bsk-(?:proj-)?[A-Za-z0-9_-]{16,}\b/g,
+    /\b(?:AKIA|ASIA)[0-9A-Z]{16}\b/g,
+    /\beyJ[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\b/g,
+    /\bBearer\s+\S+/gi,
+    /([?&]|\b)(password|passwd|pwd|secret|api[_-]?key|apikey|access[_-]?token|auth[_-]?token|id[_-]?token|token|authorization)\s*([:=])\s*(?:"[^"]*"|'[^']*'|[^\s&'",;]+)/gi
+  ];
+
+  function redactSecrets(text) {
+    let out = String(text == null ? '' : text);
+    for (let i = 0; i < SECRET_PATTERNS.length; i++) {
+      const rx = SECRET_PATTERNS[i];
+      if (i === SECRET_PATTERNS.length - 1) {
+        out = out.replace(rx, '$1$2$3[REDACTED]');
+      } else {
+        out = out.replace(rx, '[REDACTED]');
+      }
+    }
+    return out;
+  }
+
   function reportError(err, context) {
     try {
       const list = readErrors();
       const msg = (err && (err.message || err.reason)) ? String(err.message || err.reason) : String(err || 'Unknown error');
       // Avoid logging noisy expected local Vercel speed-insights 404 or secret tokens
       if (msg.includes('_vercel/speed-insights')) return;
-      const safeMsg = msg.replace(/github_pat_[A-Za-z0-9_]+|ghp_[A-Za-z0-9]+|Bearer\s+\S+/gi, '[REDACTED]').slice(0, 300);
+      const safeMsg = redactSecrets(msg).slice(0, 300);
       list.unshift({
         ts: new Date().toISOString(),
         page: (typeof location !== 'undefined' && location.pathname) ? (location.pathname.split('/').pop() || 'index.html') : 'node',
@@ -171,6 +195,7 @@
 
   const LabResilience = {
     ERR_KEY,
+    redactSecrets,
     reportError,
     getErrors: readErrors,
     clearErrors,

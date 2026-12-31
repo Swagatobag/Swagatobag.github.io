@@ -201,8 +201,9 @@
   </script>
   <script type="module">
     import { auth } from "./firebase-config.js";
+    import { isAuthorizedUser, rejectUnauthorized } from "./auth-config.js";
     import { onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
-    onAuthStateChanged(auth, (u) => { if (u) document.getElementById("authCheckOverlay").style.display = "none"; else window.location.replace("index.html"); });
+    onAuthStateChanged(auth, (u) => { if (u && isAuthorizedUser(u)) document.getElementById("authCheckOverlay").style.display = "none"; else if (u) rejectUnauthorized(auth, signOut); else window.location.replace("index.html"); });
     document.getElementById("logoutBtn").addEventListener("click", async () => { await signOut(auth); window.location.replace("index.html"); });
   </script>
   <script>window.si = window.si || function () { (window.siq = window.siq || []).push(arguments); };</script>

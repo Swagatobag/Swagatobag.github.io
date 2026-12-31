@@ -529,9 +529,33 @@ public class MainActivity extends Activity {
             });
         }
 
+        private String getStoredUpdateToken() {
+            return getSharedPreferences("lab_secrets", MODE_PRIVATE).getString("update_token", "");
+        }
+
+        @JavascriptInterface
+        public void saveUpdateToken(String token) {
+            String clean = token == null ? "" : token.trim();
+            SharedPreferences.Editor ed = getSharedPreferences("lab_secrets", MODE_PRIVATE).edit();
+            if (clean.isEmpty()) ed.remove("update_token");
+            else ed.putString("update_token", clean);
+            ed.apply();
+        }
+
+        @JavascriptInterface
+        public boolean hasUpdateToken() {
+            return !getStoredUpdateToken().isEmpty();
+        }
+
+        @JavascriptInterface
+        public void clearUpdateToken() {
+            getSharedPreferences("lab_secrets", MODE_PRIVATE).edit().remove("update_token").apply();
+        }
+
         @JavascriptInterface
         public void checkForUpdate(String token) {
-            final String authToken = token == null ? "" : token.trim();
+            String passed = token == null ? "" : token.trim();
+            final String authToken = !passed.isEmpty() ? passed : getStoredUpdateToken();
             new Thread(() -> {
                 JSONObject out = new JSONObject();
                 try {
@@ -588,7 +612,7 @@ public class MainActivity extends Activity {
                     long latestVersionCode = 0;
 
                     // Prefer version.json metadata when uploaded by CI
-                    if (!versionJsonApiUrl.isEmpty()) {
+                    if (!versionJsonApiUrl.isEmpty() && isAllowedGitHubApiUrl(versionJsonApiUrl)) {
                         try {
                             HttpResult vr = openFollowingRedirects(versionJsonApiUrl, "application/octet-stream", authToken);
                             if (vr.code == 200) {
@@ -639,11 +663,16 @@ public class MainActivity extends Activity {
                 openInstallPermissionSettings();
                 return;
             }
-            final String authToken = token == null ? "" : token.trim();
+            String passed = token == null ? "" : token.trim();
+            final String authToken = !passed.isEmpty() ? passed : getStoredUpdateToken();
             final boolean useApi = !authToken.isEmpty() && assetApiUrl != null && !assetApiUrl.trim().isEmpty();
             final String targetUrl = useApi ? assetApiUrl.trim() : (apkUrl != null ? apkUrl.trim() : "");
             if (targetUrl.isEmpty()) {
                 emitProgress("error", 0, "No APK download URL available.");
+                return;
+            }
+            if (useApi ? !isAllowedGitHubApiUrl(targetUrl) : !isAllowedDownloadStartUrl(targetUrl)) {
+                emitProgress("error", 0, "Blocked untrusted update download URL.");
                 return;
             }
 
@@ -769,19 +798,65 @@ public class MainActivity extends Activity {
         HttpResult(int c, HttpURLConnection h) { code = c; conn = h; }
     }
 
+    private static boolean isAllowedHttpsUrl(URL u) {
+        int port = u.getPort();
+        return "https".equalsIgnoreCase(u.getProtocol()) && (port == -1 || port == 443);
+    }
+
+    private static boolean isAllowedGitHubApiUrl(String rawUrl) {
+        try {
+            URL u = new URL(rawUrl);
+            return isAllowedHttpsUrl(u)
+                && "api.github.com".equalsIgnoreCase(u.getHost())
+                && u.getPath() != null
+                && u.getPath().startsWith("/repos/Swagatobag/Swagatobag.github.io/");
+        } catch (Exception e) {
+            return false;
+        }
+    }
+
+    private static boolean isAllowedDownloadStartUrl(String rawUrl) {
+        try {
+            URL u = new URL(rawUrl);
+            String host = u.getHost() != null ? u.getHost().toLowerCase(Locale.US) : "";
+            return isAllowedHttpsUrl(u)
+                && ("github.com".equals(host) || "api.github.com".equals(host));
+        } catch (Exception e) {
+            return false;
+        }
+    }
+
+    private static boolean isAllowedRedirectHost(String hostRaw) {
+        if (hostRaw == null) return false;
+        String host = hostRaw.toLowerCase(Locale.US);
+        return "api.github.com".equals(host)
+            || "github.com".equals(host)
+            || "objects.githubusercontent.com".equals(host)
+            || "release-assets.githubusercontent.com".equals(host)
+            || "github-releases.githubusercontent.com".equals(host)
+            || host.endsWith(".githubusercontent.com")
+            || host.endsWith(".amazonaws.com");
+    }
+
     private HttpResult openFollowingRedirects(String startUrl, String accept, String bearerToken) throws IOException {
         String currentUrl = startUrl;
-        String origHost = new URL(startUrl).getHost();
         for (int hops = 0; hops < 6; hops++) {
-            HttpURLConnection conn = (HttpURLConnection) new URL(currentUrl).openConnection();
+            URL target = new URL(currentUrl);
+            if (!isAllowedHttpsUrl(target)) {
+                throw new IOException("Blocked non-HTTPS update URL");
+            }
+            String host = target.getHost() != null ? target.getHost().toLowerCase(Locale.US) : "";
+            if (hops == 0 ? !("api.github.com".equals(host) || "github.com".equals(host)) : !isAllowedRedirectHost(host)) {
+                throw new IOException("Blocked untrusted redirect host: " + host);
+            }
+            HttpURLConnection conn = (HttpURLConnection) target.openConnection();
             conn.setInstanceFollowRedirects(false);
             conn.setConnectTimeout(15000);
             conn.setReadTimeout(30000);
             conn.setRequestProperty("User-Agent", "LabWorkspace-Android/1.0");
             if (accept != null && !accept.isEmpty()) conn.setRequestProperty("Accept", accept);
-            String host = conn.getURL().getHost();
-            // Only send GitHub token to the original GitHub host (never leak on S3/blob redirect!)
-            if (bearerToken != null && !bearerToken.isEmpty() && host.equalsIgnoreCase(origHost)) {
+            // Send Authorization strictly on initial hop to api.github.com repo path (never on redirects!)
+            if (hops == 0 && bearerToken != null && !bearerToken.isEmpty() && isAllowedGitHubApiUrl(currentUrl)) {
                 conn.setRequestProperty("Authorization", "Bearer " + bearerToken);
             }
             int code = conn.getResponseCode();
@@ -789,7 +864,7 @@ public class MainActivity extends Activity {
                 String loc = conn.getHeaderField("Location");
                 conn.disconnect();
                 if (loc == null || loc.isEmpty()) return new HttpResult(code, null);
-                currentUrl = new URL(new URL(currentUrl), loc).toString();
+                currentUrl = new URL(target, loc).toString();
                 continue;
             }
             return new HttpResult(code, conn);

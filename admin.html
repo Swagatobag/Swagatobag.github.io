@@ -312,6 +312,18 @@
       try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : fallback; } catch (e) { return fallback; }
     }
 
+    function esc(s) {
+      if (window.LabUtils && typeof window.LabUtils.esc === 'function') return window.LabUtils.esc(s);
+      return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    }
+
+    function safeLogoSrc(url) {
+      const s = String(url || '').trim();
+      if (/^data:image\/(png|jpeg|jpg|webp|gif);base64,[A-Za-z0-9+/=]+$/i.test(s)) return s;
+      if (/^assets\/[A-Za-z0-9._/-]+$/.test(s)) return s;
+      return '';
+    }
+
     function switchQuickTab(id, btn) {
       document.querySelectorAll('[id^="qt_"]').forEach(el => el.style.display = 'none');
       document.getElementById('qt_' + id).style.display = '';
@@ -360,7 +372,7 @@
           const time = d.toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false });
           const row = document.createElement('div');
           row.style.cssText = 'display:flex; justify-content:space-between; border-bottom:1px solid var(--card-border); padding-bottom:0.25rem;';
-          row.innerHTML = `<span><strong>${item.page}</strong></span><span style="color:var(--text-muted);">${time}</span>`;
+          row.innerHTML = `<span><strong>${esc(item.page)}</strong></span><span style="color:var(--text-muted);">${esc(time)}</span>`;
           rec.appendChild(row);
         });
       }
@@ -408,10 +420,10 @@
       const sb = document.getElementById('storesBody');
       sb.innerHTML = stores.map(([m, n, k, href]) => `
         <tr>
-          <td><strong>${m}</strong></td>
-          <td>${n}</td>
-          <td><code>${k}</code></td>
-          <td><a href="${href}" class="btn-secondary" style="padding:0.25rem 0.65rem; font-size:0.76rem;">Open</a></td>
+          <td><strong>${esc(m)}</strong></td>
+          <td>${esc(n)}</td>
+          <td><code>${esc(k)}</code></td>
+          <td><a href="${esc(href)}" class="btn-secondary" style="padding:0.25rem 0.65rem; font-size:0.76rem;">Open</a></td>
         </tr>
       `).join('');
       if (window.renderHealthPanel) window.renderHealthPanel();
@@ -448,14 +460,13 @@
       }
       const listEl = document.getElementById('hlErrorList');
       if (listEl) {
-        const escFn = (window.LabUtils && LabUtils.esc) ? LabUtils.esc : (s) => String(s || '');
         if (!errs.length) {
           listEl.innerHTML = '<div class="empty-state" style="padding:0.9rem;">No runtime errors recorded in this browser.</div>';
         } else {
           listEl.innerHTML = errs.slice(0, 20).map(e => `
             <div class="health-err-row">
-              <strong>${escFn(e.context)}</strong> · <span style="color:var(--text-muted);">${escFn(e.page)} · ${new Date(e.ts).toLocaleString('en-IN')}</span>
-              <div style="color:var(--accent-rose); margin-top:0.15rem;">${escFn(e.message)}</div>
+              <strong>${esc(e.context)}</strong> · <span style="color:var(--text-muted);">${esc(e.page)} · ${esc(new Date(e.ts).toLocaleString('en-IN'))}</span>
+              <div style="color:var(--accent-rose); margin-top:0.15rem;">${esc(e.message)}</div>
             </div>
           `).join('');
         }
@@ -513,15 +524,16 @@
       const staff = safeJSON('mdpl_staff_compliance_v1', []);
 
       const sheet = document.getElementById('auditPackSheet');
-      const logoSrc = s.logoDataUrl || (s.showLogoOnForms ? 'assets/logo.webp' : '');
+      const logoSrc = safeLogoSrc(s.logoDataUrl || (s.showLogoOnForms ? 'assets/logo.webp' : ''));
+      const headerMeta = [s.labName, s.address, s.phone].filter(Boolean).map(esc).join(' · ');
       sheet.innerHTML = `
         <div class="print-sheet-header">
-          ${logoSrc ? `<img src="${logoSrc}" alt="Logo" class="print-brand-logo" width="54" height="54" loading="lazy" decoding="async" />` : ''}
+          ${logoSrc ? `<img src="${esc(logoSrc)}" alt="Logo" class="print-brand-logo" width="54" height="54" loading="lazy" decoding="async" />` : ''}
           <div>
             <h2>MONTHLY MANAGEMENT REVIEW &amp; NABL AUDIT PACK</h2>
-            <p>${[s.labName, s.address, s.phone].filter(Boolean).join(' · ')} — Generated ${new Date().toLocaleString('en-IN')}</p>
+            <p>${headerMeta} — Generated ${esc(new Date().toLocaleString('en-IN'))}</p>
           </div>
-          <div style="text-align:right; font-size:0.8rem;">Doc ID: ${s.docPrefix || 'LAB'}-MGR-${todayKey.slice(0, 7)}</div>
+          <div style="text-align:right; font-size:0.8rem;">Doc ID: ${esc(s.docPrefix || 'LAB')}-MGR-${esc(todayKey.slice(0, 7))}</div>
         </div>
         <div class="audit-kpi-grid">
           <div class="audit-kpi-box"><div class="ak-label">Daily Maint. Today</div><div class="ak-val">${maint} / 24</div></div>
@@ -554,7 +566,7 @@
       const payload = { app: 'SwagatoBag-LabWorkspace', exportedAt: new Date().toISOString(), data: {} };
       for (let i = 0; i < localStorage.length; i++) {
         const k = localStorage.key(i);
-        if (k && k.startsWith('mdpl_')) payload.data[k] = localStorage.getItem(k);
+        if (k && k.startsWith('mdpl_') && k !== 'mdpl_update_token_v1') payload.data[k] = localStorage.getItem(k);
       }
       const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
       const url = URL.createObjectURL(blob);
@@ -675,10 +687,8 @@
   <!-- Firebase Admin Auth Guard -->
   <script type="module">
     import { auth } from "./firebase-config.js";
+    import { isAdmin } from "./auth-config.js";
     import { onAuthStateChanged, signInWithEmailAndPassword, signOut } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
-
-    // Add authorized admin email addresses here (passwords are managed ONLY in Firebase Console).
-    const ADMIN_EMAILS = ["swagatobag@gmail.com"];
 
     const overlay = document.getElementById("authCheckOverlay");
     const gate = document.getElementById("adminLoginGate");
@@ -696,7 +706,7 @@
 
     onAuthStateChanged(auth, (user) => {
       overlay.style.display = "none";
-      if (user && ADMIN_EMAILS.includes((user.email || "").toLowerCase())) {
+      if (user && isAdmin(user)) {
         gate.style.display = "none";
         appEl.style.display = "flex";
         document.getElementById("adminUserEmail").textContent = user.email;

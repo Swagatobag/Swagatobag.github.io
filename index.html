@@ -529,6 +529,7 @@
   <!-- Firebase Auth Module -->
   <script type="module">
     import { auth } from "./firebase-config.js";
+    import { isAuthorizedUser, rejectUnauthorized } from "./auth-config.js";
     import {
       createUserWithEmailAndPassword,
       signInWithEmailAndPassword,
@@ -552,7 +553,7 @@
     const authButtonLabel = document.getElementById('authButtonLabel');
 
     openAuthBtn.addEventListener('click', () => {
-      if (auth.currentUser) {
+      if (auth.currentUser && isAuthorizedUser(auth.currentUser)) {
         window.location.href = "dashboard.html";
       } else {
         authModal.classList.add('active');
@@ -585,6 +586,11 @@
       authAlert.style.display = 'block';
     }
 
+    if (new URLSearchParams(window.location.search).get('unauthorized') === '1') {
+      authModal.classList.add('active');
+      showAlert('Access denied: this account is not authorized for the lab workspace. Contact the administrator.');
+    }
+
     registerForm.addEventListener('submit', async (e) => {
       e.preventDefault();
       if (window.LabResilience) {
@@ -592,7 +598,11 @@
         if (!rl.allowed) return showAlert(`Too many attempts. Wait ${rl.retryAfterSec}s.`);
       }
       try {
-        await createUserWithEmailAndPassword(auth, document.getElementById('regEmail').value.trim(), document.getElementById('regPassword').value);
+        const cred = await createUserWithEmailAndPassword(auth, document.getElementById('regEmail').value.trim(), document.getElementById('regPassword').value);
+        if (!isAuthorizedUser(cred.user)) {
+          await signOut(auth);
+          return showAlert('Account created, but access requires administrator approval in auth-config.js.');
+        }
         window.location.href = "dashboard.html";
       } catch (err) { showAlert(err.message.replace('Firebase: ', '')); }
     });
@@ -604,7 +614,11 @@
         if (!rl.allowed) return showAlert(`Too many login attempts. Wait ${rl.retryAfterSec}s.`);
       }
       try {
-        await signInWithEmailAndPassword(auth, document.getElementById('loginEmail').value.trim(), document.getElementById('loginPassword').value);
+        const cred = await signInWithEmailAndPassword(auth, document.getElementById('loginEmail').value.trim(), document.getElementById('loginPassword').value);
+        if (!isAuthorizedUser(cred.user)) {
+          await signOut(auth);
+          return showAlert('Access denied: this account is not authorized for the lab workspace.');
+        }
         window.location.href = "dashboard.html";
       } catch (err) { showAlert(err.message.replace('Firebase: ', '')); }
     });
@@ -615,12 +629,13 @@
     });
 
     onAuthStateChanged(auth, (user) => {
-      if (user) {
+      if (user && isAuthorizedUser(user)) {
         authButtonLabel.textContent = "Workspace (" + user.email.split('@')[0] + ")";
         guestAuthView.style.display = 'none';
         userProfileView.style.display = 'block';
         currentUserDisplay.textContent = user.email;
       } else {
+        if (user) rejectUnauthorized(auth, signOut, "index.html?unauthorized=1");
         authButtonLabel.textContent = "Portal Login";
         guestAuthView.style.display = 'block';
         userProfileView.style.display = 'none';

@@ -1,8 +1,9 @@
-const CACHE_NAME = 'mdpl-lab-workspace-v9';
+const CACHE_NAME = 'mdpl-lab-workspace-v10';
 const STATIC_ASSETS = [
   './style.css',
   './utils.js',
   './resilience.js',
+  './auth-config.js',
   './app.js',
   './effects-3d.js',
   './barcode-scanner.js',

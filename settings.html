@@ -124,7 +124,7 @@
 
       <div class="update-adv-panel" id="updAdvPanel" style="display:none;">
         <p class="helper" style="margin-bottom:0.55rem;">
-          Your GitHub repository is currently <strong>private</strong>. To let the Android app check and download updates directly inside Settings, paste a read-only GitHub token (stored only on this device, excluded from JSON backups) — or simply tap <strong>Open Releases</strong> above.
+          Your GitHub repository is currently <strong>private</strong>. To let the Android app check and download updates directly inside Settings, paste a read-only GitHub token (stored in private Android app storage on mobile, or tab-only session storage in browsers — excluded from all backups and sync) — or simply tap <strong>Open Releases</strong> above.
         </p>
         <div class="update-token-row">
           <input type="password" id="updGithubToken" placeholder="github_pat_... (Contents: Read-only)" autocomplete="off" />
@@ -140,6 +140,10 @@
       <div class="utility-card">
         <h3><i class="fa-solid fa-cloud"></i> Multi-Device Cloud Sync (Firestore)</h3>
         <p class="helper" id="cloudSyncStatus">Sync all lab registers across your Android app and PC browsers behind your Portal Login (excludes private update tokens).</p>
+        <div class="form-group" style="margin-top:0.45rem;">
+          <label for="cloudEncPass" style="font-size:0.78rem;">Optional Encryption Passphrase (AES-GCM-256, never saved)</label>
+          <input type="password" id="cloudEncPass" placeholder="Leave blank for standard sync, or enter ≥8 chars" autocomplete="new-password" />
+        </div>
         <div class="toolbar-actions" style="margin-top:0.35rem;">
           <button type="button" class="action-btn" style="width:auto;" onclick="cloudPush()"><i class="fa-solid fa-cloud-arrow-up"></i> Push Local → Cloud</button>
           <button type="button" class="btn-secondary" onclick="cloudPull()"><i class="fa-solid fa-cloud-arrow-down"></i> Pull Cloud → Local</button>
@@ -444,7 +448,7 @@
           const parsed = JSON.parse(reader.result);
           const data = parsed.data || parsed;
           if (!data || typeof data !== 'object') throw new Error('Invalid format');
-          const keys = Object.keys(data).filter(k => k.startsWith('mdpl_'));
+          const keys = Object.keys(data).filter(k => k.startsWith('mdpl_') && k !== 'mdpl_update_token_v1');
           if (!keys.length) throw new Error('No mdpl_ keys found');
           if (!confirm(`Restore ${keys.length} saved store(s)? Matching existing keys will be overwritten.`)) return;
           keys.forEach(k => localStorage.setItem(k, String(data[k])));
@@ -476,8 +480,28 @@
     let appInfo = { isAndroid: false, versionName: 'Web / PWA', versionCode: 0, canInstall: false };
     let latestUpdate = null;
 
+    function hasNativeTokenStore() {
+      return Boolean(window.AndroidBridge && typeof window.AndroidBridge.saveUpdateToken === 'function');
+    }
+
+    function migrateLegacyToken() {
+      try {
+        const legacy = localStorage.getItem(UPD_TOKEN_KEY);
+        if (legacy) {
+          if (hasNativeTokenStore()) {
+            window.AndroidBridge.saveUpdateToken(legacy);
+          } else {
+            sessionStorage.setItem(UPD_TOKEN_KEY, legacy);
+          }
+          localStorage.removeItem(UPD_TOKEN_KEY);
+        }
+      } catch (e) {}
+    }
+
     function getUpdateToken() {
-      try { return localStorage.getItem(UPD_TOKEN_KEY) || ''; } catch (e) { return ''; }
+      // On Android, token stays strictly inside native private SharedPreferences (never returned to JS)
+      if (hasNativeTokenStore()) return '';
+      try { return sessionStorage.getItem(UPD_TOKEN_KEY) || ''; } catch (e) { return ''; }
     }
 
     function setUpdateStatus(label, tone, iconClass) {
@@ -488,6 +512,7 @@
     }
 
     function initAppUpdater() {
+      migrateLegacyToken();
       if (window.AndroidBridge && typeof window.AndroidBridge.getAppInfo === 'function') {
         try {
           appInfo = JSON.parse(window.AndroidBridge.getAppInfo());
@@ -502,7 +527,14 @@
         }
       }
       const tokEl = document.getElementById('updGithubToken');
-      if (tokEl) tokEl.value = getUpdateToken();
+      if (tokEl) {
+        if (hasNativeTokenStore() && typeof window.AndroidBridge.hasUpdateToken === 'function' && window.AndroidBridge.hasUpdateToken()) {
+          tokEl.value = '';
+          tokEl.placeholder = 'Saved securely in Android private storage (hidden)';
+        } else {
+          tokEl.value = getUpdateToken();
+        }
+      }
 
       const autoEl = document.getElementById('updAutoCheck');
       let autoOn = true;
@@ -525,14 +557,31 @@
     }
 
     function saveUpdateToken() {
-      const val = document.getElementById('updGithubToken').value.trim();
-      try { localStorage.setItem(UPD_TOKEN_KEY, val); } catch (e) {}
-      showToast(val ? 'Read-only GitHub token saved locally.' : 'Token cleared.');
+      const tokEl = document.getElementById('updGithubToken');
+      const val = tokEl.value.trim();
+      try { localStorage.removeItem(UPD_TOKEN_KEY); } catch (e) {}
+      if (hasNativeTokenStore()) {
+        window.AndroidBridge.saveUpdateToken(val);
+        tokEl.value = '';
+        tokEl.placeholder = val ? 'Saved securely in Android private storage (hidden)' : 'github_pat_... (Contents: Read-only)';
+        showToast(val ? 'Token saved in private Android storage (not accessible to web storage).' : 'Token cleared.');
+      } else {
+        try {
+          if (val) sessionStorage.setItem(UPD_TOKEN_KEY, val);
+          else sessionStorage.removeItem(UPD_TOKEN_KEY);
+        } catch (e) {}
+        showToast(val ? 'Token stored for this browser tab session only.' : 'Token cleared.');
+      }
     }
 
     function clearUpdateToken() {
-      document.getElementById('updGithubToken').value = '';
-      try { localStorage.removeItem(UPD_TOKEN_KEY); } catch (e) {}
+      const tokEl = document.getElementById('updGithubToken');
+      tokEl.value = '';
+      tokEl.placeholder = 'github_pat_... (Contents: Read-only)';
+      try { localStorage.removeItem(UPD_TOKEN_KEY); sessionStorage.removeItem(UPD_TOKEN_KEY); } catch (e) {}
+      if (hasNativeTokenStore() && typeof window.AndroidBridge.clearUpdateToken === 'function') {
+        window.AndroidBridge.clearUpdateToken();
+      }
       showToast('Saved GitHub token removed.');
     }
 
@@ -685,11 +734,13 @@
 
     async function cloudPush() {
       const st = document.getElementById('cloudSyncStatus');
+      const pass = (document.getElementById('cloudEncPass')?.value || '').trim();
       try {
-        st.textContent = 'Pushing local logs to Firestore…';
-        const res = await window.CloudSync.pushToCloud();
-        st.textContent = `Synced ${res.count} store(s) at ${new Date(res.updatedAt).toLocaleString('en-IN')}.`;
-        showToast(`Pushed ${res.count} stores to Cloud!`);
+        st.textContent = pass ? 'Encrypting (AES-GCM-256) & pushing to Firestore…' : 'Pushing local logs to Firestore…';
+        const res = await window.CloudSync.pushToCloud(pass);
+        const mode = res.encrypted ? ' [encrypted]' : '';
+        st.textContent = `Synced ${res.count} store(s)${mode} at ${new Date(res.updatedAt).toLocaleString('en-IN')}.`;
+        showToast(`Pushed ${res.count} stores to Cloud${mode}!`);
       } catch (e) {
         st.textContent = 'Sync failed: ' + (e.message || e);
         showToast(e.message || 'Cloud sync failed.');
@@ -699,13 +750,15 @@
     async function cloudPull() {
       if (!confirm('Download latest cloud backup and overwrite matching local keys on this device?')) return;
       const st = document.getElementById('cloudSyncStatus');
+      const pass = (document.getElementById('cloudEncPass')?.value || '').trim();
       try {
         st.textContent = 'Pulling backup from Firestore…';
-        const res = await window.CloudSync.pullFromCloud();
+        const res = await window.CloudSync.pullFromCloud(pass);
         loadBrandingForm();
         refreshStats();
-        st.textContent = `Restored ${res.count} store(s) from ${new Date(res.updatedAt).toLocaleString('en-IN')}.`;
-        showToast(`Pulled ${res.count} stores from Cloud!`);
+        const mode = res.encrypted ? ' [decrypted]' : '';
+        st.textContent = `Restored ${res.count} store(s)${mode} from ${new Date(res.updatedAt).toLocaleString('en-IN')}.`;
+        showToast(`Pulled ${res.count} stores from Cloud${mode}!`);
       } catch (e) {
         st.textContent = 'Pull failed: ' + (e.message || e);
         showToast(e.message || 'Cloud pull failed.');
