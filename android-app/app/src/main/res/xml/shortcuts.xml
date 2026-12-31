@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut
+        android:shortcutId="sc_alerts"
+        android:enabled="true"
+        android:icon="@mipmap/ic_launcher_round"
+        android:shortcutShortLabel="@string/sc_alerts_short"
+        android:shortcutLongLabel="@string/sc_alerts_long">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:targetPackage="com.swagatobag.labworkspace"
+            android:targetClass="com.swagatobag.labworkspace.MainActivity"
+            android:data="labworkspace://open/critical-alerts.html" />
+    </shortcut>
+    <shortcut
+        android:shortcutId="sc_analyzers"
+        android:enabled="true"
+        android:icon="@mipmap/ic_launcher_round"
+        android:shortcutShortLabel="@string/sc_analyzers_short"
+        android:shortcutLongLabel="@string/sc_analyzers_long">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:targetPackage="com.swagatobag.labworkspace"
+            android:targetClass="com.swagatobag.labworkspace.MainActivity"
+            android:data="labworkspace://open/analyzers.html" />
+    </shortcut>
+    <shortcut
+        android:shortcutId="sc_diff"
+        android:enabled="true"
+        android:icon="@mipmap/ic_launcher_round"
+        android:shortcutShortLabel="@string/sc_diff_short"
+        android:shortcutLongLabel="@string/sc_diff_long">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:targetPackage="com.swagatobag.labworkspace"
+            android:targetClass="com.swagatobag.labworkspace.MainActivity"
+            android:data="labworkspace://open/diff-counter.html" />
+    </shortcut>
+    <shortcut
+        android:shortcutId="sc_settings"
+        android:enabled="true"
+        android:icon="@mipmap/ic_launcher_round"
+        android:shortcutShortLabel="@string/sc_settings_short"
+        android:shortcutLongLabel="@string/sc_settings_long">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:targetPackage="com.swagatobag.labworkspace"
+            android:targetClass="com.swagatobag.labworkspace.MainActivity"
+            android:data="labworkspace://open/settings.html" />
+    </shortcut>
+</shortcuts>

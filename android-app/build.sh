@@ -41,9 +41,12 @@ cp "$ROOT_DIR"/manifest.json "$WWW_DIR/"
 cp "$ROOT_DIR"/robots.txt "$WWW_DIR/" 2>/dev/null || true
 cp "$ROOT_DIR"/sitemap.xml "$WWW_DIR/" 2>/dev/null || true
 cp -r "$ROOT_DIR/assets" "$WWW_DIR/assets"
+if [ -d "$SCRIPT_DIR/vendor" ]; then
+  cp -r "$SCRIPT_DIR/vendor" "$WWW_DIR/vendor"
+fi
 
 echo "==> 1b. Validating synced web assets..."
-REQUIRED_FILES=(index.html dashboard.html settings.html style.css app.js auth-config.js utils.js resilience.js firebase-config.js manifest.json)
+REQUIRED_FILES=(index.html dashboard.html settings.html style.css app.js auth-config.js utils.js resilience.js firebase-config.js manifest.json vendor/fontawesome/css/all.min.css vendor/fonts/google-fonts.css vendor/js/chart.umd.min.js vendor/js/html5-qrcode.min.js vendor/js/qrcode.min.js)
 for req in "${REQUIRED_FILES[@]}"; do
   if [ ! -s "$WWW_DIR/$req" ]; then
     echo "ERROR: Missing or empty required web asset: $req" >&2

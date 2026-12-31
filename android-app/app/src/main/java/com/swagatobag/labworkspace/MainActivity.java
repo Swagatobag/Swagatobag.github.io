@@ -5,6 +5,7 @@ import android.annotation.SuppressLint;
 import android.app.Activity;
 import android.app.AlarmManager;
 import android.app.AlertDialog;
+import android.app.KeyguardManager;
 import android.app.PendingIntent;
 import android.content.ActivityNotFoundException;
 import android.content.ContentResolver;
@@ -15,17 +16,30 @@ import android.content.SharedPreferences;
 import android.content.pm.PackageInfo;
 import android.content.pm.PackageManager;
 import android.content.res.AssetManager;
+import android.content.res.ColorStateList;
 import android.graphics.Color;
+import android.graphics.Typeface;
+import android.graphics.drawable.GradientDrawable;
+import android.net.ConnectivityManager;
+import android.net.Network;
+import android.net.NetworkCapabilities;
+import android.net.NetworkInfo;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
 import android.os.Environment;
+import android.os.Handler;
+import android.os.Looper;
+import android.os.VibrationEffect;
+import android.os.Vibrator;
 import android.print.PrintAttributes;
 import android.print.PrintDocumentAdapter;
 import android.print.PrintManager;
 import android.provider.MediaStore;
 import android.provider.Settings;
 import android.util.Base64;
+import android.util.TypedValue;
+import android.view.Gravity;
 import android.view.View;
 import android.view.Window;
 import android.view.WindowInsetsController;
@@ -39,6 +53,11 @@ import android.webkit.WebResourceResponse;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
+import android.widget.FrameLayout;
+import android.widget.ImageView;
+import android.widget.LinearLayout;
+import android.widget.ProgressBar;
+import android.widget.TextView;
 import android.widget.Toast;
 import android.window.OnBackInvokedDispatcher;
 
@@ -78,21 +97,40 @@ public class MainActivity extends Activity {
     private static final String START_URL = "https://" + APP_HOST + "/index.html";
     private static final int REQ_CAMERA = 1001;
     private static final int REQ_FILE_CHOOSER = 1002;
+    private static final int REQ_APP_LOCK = 1004;
 
     private WebView webView;
+    private FrameLayout splashOverlay;
+    private boolean splashDismissed = false;
+    private boolean lockPassed = false;
+    private final Handler uiHandler = new Handler(Looper.getMainLooper());
     private PermissionRequest pendingWebPermission;
     private ValueCallback<Uri[]> filePathCallback;
 
     @SuppressLint({"SetJavaScriptEnabled", "AddJavascriptInterface"})
     @Override
     protected void onCreate(Bundle savedInstanceState) {
+        setTheme(R.style.AppTheme);
         super.onCreate(savedInstanceState);
 
-        applySystemBars("#091527", false);
+        applySystemBars("#06101e", false);
+
+        FrameLayout root = new FrameLayout(this);
+        root.setBackgroundColor(Color.parseColor("#06101e"));
 
         webView = new WebView(this);
         webView.setBackgroundColor(Color.parseColor("#091527"));
-        setContentView(webView);
+        root.addView(webView, new FrameLayout.LayoutParams(
+            FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT));
+
+        splashOverlay = buildSplashOverlay();
+        root.addView(splashOverlay, new FrameLayout.LayoutParams(
+            FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT));
+
+        setContentView(root);
+
+        // Safety fallback so splash never lingers longer than 2.4s
+        uiHandler.postDelayed(this::dismissSplash, 2400);
 
         WebSettings s = webView.getSettings();
         s.setJavaScriptEnabled(true);
@@ -135,15 +173,134 @@ public class MainActivity extends Activity {
         }
 
         if (savedInstanceState != null) {
+            lockPassed = savedInstanceState.getBoolean("lockPassed", false);
             webView.restoreState(savedInstanceState);
         } else {
-            webView.loadUrl(START_URL);
+            webView.loadUrl(resolveStartUrl(getIntent()));
+        }
+
+        maybePromptAppLock();
+    }
+
+    @Override
+    protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        setIntent(intent);
+        String target = resolveStartUrl(intent);
+        if (webView != null && target != null && !target.equals(START_URL)) {
+            webView.loadUrl(target);
+        }
+    }
+
+    private String resolveStartUrl(Intent intent) {
+        if (intent == null || intent.getData() == null) return START_URL;
+        Uri data = intent.getData();
+        if ("labworkspace".equalsIgnoreCase(data.getScheme()) && "open".equalsIgnoreCase(data.getHost())) {
+            String path = data.getPath();
+            if (path != null && path.startsWith("/")) path = path.substring(1);
+            if (path != null && path.matches("^[a-z0-9-]+\\.html$")) {
+                return "https://" + APP_HOST + "/" + path;
+            }
+        }
+        return START_URL;
+    }
+
+    private FrameLayout buildSplashOverlay() {
+        FrameLayout overlay = new FrameLayout(this);
+        overlay.setBackgroundColor(Color.parseColor("#06101e"));
+        overlay.setClickable(true);
+
+        ImageView bg = new ImageView(this);
+        bg.setImageResource(R.drawable.splash_art);
+        bg.setScaleType(ImageView.ScaleType.CENTER_CROP);
+        overlay.addView(bg, new FrameLayout.LayoutParams(
+            FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT));
+
+        LinearLayout bottom = new LinearLayout(this);
+        bottom.setOrientation(LinearLayout.VERTICAL);
+        bottom.setGravity(Gravity.CENTER_HORIZONTAL);
+        int padH = dp(32);
+        int padBottom = dp(64);
+        bottom.setPadding(padH, dp(24), padH, padBottom);
+        GradientDrawable scrim = new GradientDrawable(
+            GradientDrawable.Orientation.TOP_BOTTOM,
+            new int[]{Color.TRANSPARENT, Color.parseColor("#CC06101e"), Color.parseColor("#F506101e")}
+        );
+        bottom.setBackground(scrim);
+
+        TextView title = new TextView(this);
+        title.setText("Lab Workspace");
+        title.setTextColor(Color.WHITE);
+        title.setTextSize(TypedValue.COMPLEX_UNIT_SP, 26);
+        title.setTypeface(Typeface.create("sans-serif-medium", Typeface.BOLD));
+        title.setLetterSpacing(0.02f);
+        bottom.addView(title);
+
+        TextView sub = new TextView(this);
+        sub.setText("Clinical Diagnostics · Offline Ready");
+        sub.setTextColor(Color.parseColor("#88E8F6"));
+        sub.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13);
+        sub.setPadding(0, dp(4), 0, dp(20));
+        bottom.addView(sub);
+
+        ProgressBar bar = new ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal);
+        bar.setIndeterminate(true);
+        bar.setIndeterminateTintList(ColorStateList.valueOf(Color.parseColor("#00f2fe")));
+        LinearLayout.LayoutParams blp = new LinearLayout.LayoutParams(dp(180), dp(4));
+        bottom.addView(bar, blp);
+
+        FrameLayout.LayoutParams flp = new FrameLayout.LayoutParams(
+            FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.WRAP_CONTENT, Gravity.BOTTOM);
+        overlay.addView(bottom, flp);
+        return overlay;
+    }
+
+    private int dp(int v) {
+        return Math.round(TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, v, getResources().getDisplayMetrics()));
+    }
+
+    private void dismissSplash() {
+        if (splashDismissed || splashOverlay == null) return;
+        splashDismissed = true;
+        splashOverlay.animate()
+            .alpha(0f)
+            .setDuration(360)
+            .withEndAction(() -> {
+                if (splashOverlay != null) {
+                    splashOverlay.setVisibility(View.GONE);
+                    splashOverlay = null;
+                }
+                applySystemBars("#091527", false);
+            })
+            .start();
+    }
+
+    private boolean isAppLockEnabled() {
+        return getSharedPreferences("lab_prefs", MODE_PRIVATE).getBoolean("app_lock_enabled", false);
+    }
+
+    private void maybePromptAppLock() {
+        if (lockPassed || !isAppLockEnabled()) return;
+        KeyguardManager km = (KeyguardManager) getSystemService(Context.KEYGUARD_SERVICE);
+        if (km == null || !km.isKeyguardSecure()) return;
+        @SuppressWarnings("deprecation")
+        Intent intent = km.createConfirmDeviceCredentialIntent(
+            "Unlock Lab Workspace",
+            "Verify with fingerprint, face, or PIN to access your laboratory tools"
+        );
+        if (intent != null) {
+            try {
+                startActivityForResult(intent, REQ_APP_LOCK);
+            } catch (Exception e) {
+                lockPassed = true;
+            }
         }
     }
 
     @Override
     protected void onSaveInstanceState(Bundle outState) {
         super.onSaveInstanceState(outState);
+        outState.putBoolean("lockPassed", lockPassed);
         if (webView != null) webView.saveState(outState);
     }
 
@@ -230,12 +387,60 @@ public class MainActivity extends Activity {
         view.evaluateJavascript(js, null);
     }
 
-    // ---------- Local Virtual HTTPS Asset Server ----------
+    // ---------- Local Virtual HTTPS Asset Server + Offline Vendor Interceptor ----------
+    private WebResourceResponse serveVendorAsset(String assetSubPath, String mime) {
+        try {
+            InputStream is = getAssets().open("www/" + assetSubPath);
+            Map<String, String> headers = new HashMap<>();
+            headers.put("Access-Control-Allow-Origin", "*");
+            headers.put("Cache-Control", "public, max-age=86400");
+            return new WebResourceResponse(mime, "UTF-8", 200, "OK", headers, is);
+        } catch (IOException e) {
+            return null;
+        }
+    }
+
+    private WebResourceResponse tryInterceptOfflineCdn(Uri uri) {
+        String host = uri.getHost() != null ? uri.getHost().toLowerCase(Locale.US) : "";
+        String path = uri.getPath() != null ? uri.getPath() : "";
+        if ("fonts.googleapis.com".equals(host) && path.startsWith("/css")) {
+            return serveVendorAsset("vendor/fonts/google-fonts.css", "text/css");
+        }
+        if ("cdnjs.cloudflare.com".equals(host) && path.startsWith("/ajax/libs/font-awesome/6.4.0/")) {
+            String rel = path.substring("/ajax/libs/font-awesome/6.4.0/".length());
+            if (!rel.contains("..")) {
+                return serveVendorAsset("vendor/fontawesome/" + rel, guessMime(rel));
+            }
+        }
+        if ("cdn.jsdelivr.net".equals(host)) {
+            if (path.startsWith("/npm/chart.js")) {
+                return serveVendorAsset("vendor/js/chart.umd.min.js", "application/javascript");
+            }
+            if (path.startsWith("/npm/chartjs-plugin-annotation")) {
+                return serveVendorAsset("vendor/js/chartjs-plugin-annotation.min.js", "application/javascript");
+            }
+            if (path.startsWith("/npm/qrcode-generator")) {
+                return serveVendorAsset("vendor/js/qrcode.min.js", "application/javascript");
+            }
+            if (path.startsWith("/npm/html5-qrcode")) {
+                return serveVendorAsset("vendor/js/html5-qrcode.min.js", "application/javascript");
+            }
+        }
+        if ("unpkg.com".equals(host) && path.startsWith("/html5-qrcode")) {
+            return serveVendorAsset("vendor/js/html5-qrcode.min.js", "application/javascript");
+        }
+        return null;
+    }
+
     private class LocalAssetWebViewClient extends WebViewClient {
         @Override
         public WebResourceResponse shouldInterceptRequest(WebView view, WebResourceRequest request) {
             Uri uri = request.getUrl();
-            if (uri == null || !APP_HOST.equalsIgnoreCase(uri.getHost())) {
+            if (uri == null) return super.shouldInterceptRequest(view, request);
+
+            if (!APP_HOST.equalsIgnoreCase(uri.getHost())) {
+                WebResourceResponse offline = tryInterceptOfflineCdn(uri);
+                if (offline != null) return offline;
                 return super.shouldInterceptRequest(view, request);
             }
 
@@ -263,8 +468,8 @@ public class MainActivity extends Activity {
                 InputStream is = am.open(assetPath);
                 String mime = guessMime(path);
                 Map<String, String> headers = new HashMap<>();
-                headers.put("Access-Control-Allow-Origin", "https://" + APP_HOST);
-                headers.put("Cache-Control", "public, max-age=3600");
+                headers.put("Access-Control-Allow-Origin", path.startsWith("vendor/") ? "*" : ("https://" + APP_HOST));
+                headers.put("Cache-Control", path.startsWith("vendor/") ? "public, max-age=86400" : "public, max-age=3600");
                 return new WebResourceResponse(mime, "UTF-8", 200, "OK", headers, is);
             } catch (IOException e) {
                 // Support extensionless cleanUrls like /dashboard -> dashboard.html
@@ -302,6 +507,7 @@ public class MainActivity extends Activity {
         public void onPageFinished(WebView view, String url) {
             super.onPageFinished(view, url);
             injectNativeHooks(view);
+            uiHandler.postDelayed(MainActivity.this::dismissSplash, 260);
         }
     }
 
@@ -332,6 +538,7 @@ public class MainActivity extends Activity {
         if (lower.endsWith(".xml")) return "application/xml";
         if (lower.endsWith(".txt")) return "text/plain";
         if (lower.endsWith(".woff2")) return "font/woff2";
+        if (lower.endsWith(".ttf")) return "font/ttf";
         return "application/octet-stream";
     }
 
@@ -420,6 +627,14 @@ public class MainActivity extends Activity {
     @Override
     protected void onActivityResult(int requestCode, int resultCode, Intent data) {
         super.onActivityResult(requestCode, resultCode, data);
+        if (requestCode == REQ_APP_LOCK) {
+            if (resultCode == Activity.RESULT_OK) {
+                lockPassed = true;
+            } else {
+                finish();
+            }
+            return;
+        }
         if (requestCode == REQ_FILE_CHOOSER && filePathCallback != null) {
             Uri[] results = null;
             if (resultCode == Activity.RESULT_OK && data != null) {
@@ -509,10 +724,81 @@ public class MainActivity extends Activity {
                 info.put("versionName", pi.versionName != null ? pi.versionName : "1.0.0");
                 info.put("versionCode", vCode);
                 info.put("canInstall", canInstall);
+                info.put("offlineBundled", true);
                 return info.toString();
             } catch (Exception e) {
-                return "{\"isAndroid\":true,\"versionName\":\"1.0.0\",\"versionCode\":1,\"canInstall\":false}";
+                return "{\"isAndroid\":true,\"versionName\":\"1.0.0\",\"versionCode\":1,\"canInstall\":false,\"offlineBundled\":true}";
             }
+        }
+
+        @JavascriptInterface
+        public boolean isOnline() {
+            try {
+                ConnectivityManager cm = (ConnectivityManager) getSystemService(Context.CONNECTIVITY_SERVICE);
+                if (cm == null) return true;
+                if (Build.VERSION.SDK_INT >= 23) {
+                    Network net = cm.getActiveNetwork();
+                    if (net == null) return false;
+                    NetworkCapabilities caps = cm.getNetworkCapabilities(net);
+                    return caps != null && (caps.hasTransport(NetworkCapabilities.TRANSPORT_WIFI)
+                        || caps.hasTransport(NetworkCapabilities.TRANSPORT_CELLULAR)
+                        || caps.hasTransport(NetworkCapabilities.TRANSPORT_ETHERNET));
+                }
+                @SuppressWarnings("deprecation")
+                NetworkInfo ni = cm.getActiveNetworkInfo();
+                return ni != null && ni.isConnected();
+            } catch (Exception e) {
+                return true;
+            }
+        }
+
+        @JavascriptInterface
+        public void haptic(String type) {
+            try {
+                Vibrator v = (Vibrator) getSystemService(Context.VIBRATOR_SERVICE);
+                if (v == null || !v.hasVibrator()) return;
+                long ms = "heavy".equals(type) || "error".equals(type) ? 45 : ("success".equals(type) ? 30 : 18);
+                if (Build.VERSION.SDK_INT >= 26) {
+                    v.vibrate(VibrationEffect.createOneShot(ms, VibrationEffect.DEFAULT_AMPLITUDE));
+                } else {
+                    @SuppressWarnings("deprecation")
+                    long legacyMs = ms;
+                    v.vibrate(legacyMs);
+                }
+            } catch (Exception ignored) {}
+        }
+
+        @JavascriptInterface
+        public void shareText(String title, String text) {
+            runOnUiThread(() -> {
+                try {
+                    Intent send = new Intent(Intent.ACTION_SEND);
+                    send.setType("text/plain");
+                    if (title != null && !title.isEmpty()) send.putExtra(Intent.EXTRA_SUBJECT, title);
+                    send.putExtra(Intent.EXTRA_TEXT, text != null ? text : "");
+                    startActivity(Intent.createChooser(send, title != null && !title.isEmpty() ? title : "Share via"));
+                } catch (Exception e) {
+                    Toast.makeText(MainActivity.this, "No share app available.", Toast.LENGTH_SHORT).show();
+                }
+            });
+        }
+
+        @JavascriptInterface
+        public boolean getAppLockEnabled() {
+            return isAppLockEnabled();
+        }
+
+        @JavascriptInterface
+        public boolean setAppLockEnabled(boolean enabled) {
+            if (enabled) {
+                KeyguardManager km = (KeyguardManager) getSystemService(Context.KEYGUARD_SERVICE);
+                if (km == null || !km.isKeyguardSecure()) {
+                    return false;
+                }
+            }
+            getSharedPreferences("lab_prefs", MODE_PRIVATE).edit().putBoolean("app_lock_enabled", enabled).apply();
+            if (enabled) lockPassed = true; // don't lock immediately right while toggling in Settings
+            return true;
         }
 
         @JavascriptInterface

@@ -7,4 +7,10 @@
         <item name="android:colorPrimary">#00c8e6</item>
         <item name="android:colorAccent">#00f2fe</item>
     </style>
+
+    <style name="SplashTheme" parent="AppTheme">
+        <item name="android:windowBackground">@drawable/splash_background</item>
+        <item name="android:statusBarColor">#06101e</item>
+        <item name="android:navigationBarColor">#06101e</item>
+    </style>
 </resources>

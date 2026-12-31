@@ -1,4 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Lab Workspace</string>
+    <string name="sc_alerts_short">Panic Alerts</string>
+    <string name="sc_alerts_long">NABL Critical Panic Alerts</string>
+    <string name="sc_analyzers_short">Analyzers</string>
+    <string name="sc_analyzers_long">Analyzer Protocols &amp; SOPs</string>
+    <string name="sc_diff_short">Diff Counter</string>
+    <string name="sc_diff_long">WBC Differential Counter</string>
+    <string name="sc_settings_short">App Updates</string>
+    <string name="sc_settings_long">Settings &amp; App Updates</string>
 </resources>

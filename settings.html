@@ -155,13 +155,17 @@
       </div>
 
       <div class="utility-card">
-        <h3><i class="fa-solid fa-bell"></i> Daily Lab Reminders (Android)</h3>
-        <p class="helper">Get daily local notifications at <strong>9:00 AM</strong> (AM temp &amp; daily maintenance SOP) and <strong>6:00 PM</strong> (PM temp &amp; shift handover) directly on your Android phone.</p>
+        <h3><i class="fa-solid fa-mobile-screen-button"></i> Android App Features</h3>
+        <p class="helper">Daily notifications at <strong>9:00 AM</strong> (AM temp &amp; SOP) and <strong>6:00 PM</strong> (PM temp &amp; shift handover), plus optional phone lock (fingerprint / face / PIN).</p>
         <label class="scan-check" style="margin-top:0.35rem;">
           <input type="checkbox" id="remDailyToggle" onchange="toggleDailyReminders(this.checked)" />
           <span>Enable 9:00 AM &amp; 6:00 PM Android reminders</span>
         </label>
-        <p id="remHint" style="font-size:0.76rem; color:var(--text-muted); margin-top:0.35rem;"></p>
+        <label class="scan-check" style="margin-top:0.45rem;">
+          <input type="checkbox" id="appLockToggle" onchange="toggleAppLock(this.checked)" />
+          <span>Require Fingerprint / Face / PIN on app launch</span>
+        </label>
+        <p id="remHint" style="font-size:0.76rem; color:var(--text-muted); margin-top:0.4rem;"></p>
       </div>
     </div>
 
@@ -788,19 +792,38 @@
       }
     }
 
+    function toggleAppLock(on) {
+      if (window.AndroidBridge && typeof window.AndroidBridge.setAppLockEnabled === 'function') {
+        const ok = window.AndroidBridge.setAppLockEnabled(!!on);
+        if (!ok && on) {
+          document.getElementById('appLockToggle').checked = false;
+          showToast('Set up a phone PIN, pattern, or fingerprint in Android Settings first.');
+        } else {
+          showToast(on ? 'Phone App Lock enabled for next launch.' : 'Phone App Lock turned off.');
+        }
+      } else {
+        showToast('Native Phone App Lock runs inside the Android APK app.');
+      }
+    }
+
     function initCloudAndReminders() {
       const last = window.CloudSync ? window.CloudSync.getLastSync() : (localStorage.getItem('mdpl_last_cloud_sync_v1') || '');
       if (last) {
         document.getElementById('cloudSyncStatus').textContent = `Last cloud sync: ${new Date(last).toLocaleString('en-IN')}.`;
       }
       const toggle = document.getElementById('remDailyToggle');
+      const lockToggle = document.getElementById('appLockToggle');
       const hint = document.getElementById('remHint');
       if (window.AndroidBridge && typeof window.AndroidBridge.getRemindersEnabled === 'function') {
         try { toggle.checked = !!window.AndroidBridge.getRemindersEnabled(); } catch (e) {}
-        hint.textContent = 'Active inside Android app (uses local AlarmManager — works offline).';
+        if (lockToggle && typeof window.AndroidBridge.getAppLockEnabled === 'function') {
+          try { lockToggle.checked = !!window.AndroidBridge.getAppLockEnabled(); } catch (e) {}
+        }
+        hint.textContent = 'Active inside Android app · Offline fonts, icons, Chart.js, QR & barcode scanner bundled ✓';
       } else {
         toggle.disabled = true;
-        hint.textContent = 'Open Settings inside the Android app (LabWorkspace.apk) to turn on phone notifications.';
+        if (lockToggle) lockToggle.disabled = true;
+        hint.textContent = 'Open Settings inside the Android app (LabWorkspace.apk) to use native reminders & App Lock.';
       }
       // Keep Active Theme KPI live when toggling header Sun/Moon button
       try {
