@@ -70,6 +70,20 @@
       </div>
     </div>
 
+    <!-- Signed-in Portal Account & Logout Card (hidden when signed out) -->
+    <section class="account-logout-card" data-auth-required aria-label="Portal Account">
+      <div class="account-logout-info">
+        <i class="fa-solid fa-circle-check"></i>
+        <div>
+          <div style="font-size:0.76rem; color:var(--text-muted);">Signed in to Portal</div>
+          <strong data-auth-email style="font-size:0.9rem; word-break:break-all;">—</strong>
+        </div>
+      </div>
+      <button type="button" class="nd-logout-btn" style="width:auto; padding:0.5rem 1.05rem;" onclick="window.MDPL && window.MDPL.logout()">
+        <i class="fa-solid fa-right-from-bracket"></i> Portal Logout
+      </button>
+    </section>
+
     <!-- App Updates & Auto-Installer Card -->
     <section class="update-card" id="appUpdateCard" aria-label="App Updates">
       <div class="update-card-top">

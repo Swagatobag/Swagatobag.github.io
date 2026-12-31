@@ -47,6 +47,9 @@
           <button id="openAuthBtn" class="contact-btn portal-btn">
             <i class="fa-solid fa-lock"></i> <span id="authButtonLabel">Portal Login</span>
           </button>
+          <button type="button" id="heroLogoutBtn" class="contact-btn hero-logout-btn" data-auth-required>
+            <i class="fa-solid fa-right-from-bracket"></i> Logout
+          </button>
           <a href="https://github.com/Swagatobag/Swagatobag.github.io/releases/download/latest/LabWorkspace.apk" download="LabWorkspace.apk" class="contact-btn download-app-btn" data-web-only>
             <i class="fa-brands fa-android"></i> Download App
           </a>
@@ -631,10 +634,21 @@
       authModal.classList.remove('active');
     });
 
+    const heroLogoutBtn = document.getElementById('heroLogoutBtn');
+    if (heroLogoutBtn) {
+      heroLogoutBtn.addEventListener('click', async () => {
+        if (window.MDPL && typeof window.MDPL.logout === 'function') {
+          await window.MDPL.logout();
+        } else {
+          await signOut(auth);
+        }
+      });
+    }
+
     onAuthStateChanged(auth, (user) => {
       if (user && isAuthorizedUser(user)) {
         if (window.MDPL && window.MDPL.setAuthState) {
-          window.MDPL.setAuthState({ authorized: true, admin: isAdmin(user) });
+          window.MDPL.setAuthState({ authorized: true, admin: isAdmin(user), email: user.email || '' });
         }
         authButtonLabel.textContent = "Workspace (" + user.email.split('@')[0] + ")";
         guestAuthView.style.display = 'none';
@@ -642,7 +656,7 @@
         currentUserDisplay.textContent = user.email;
       } else {
         if (window.MDPL && window.MDPL.setAuthState) {
-          window.MDPL.setAuthState({ authorized: false, admin: false });
+          window.MDPL.setAuthState({ authorized: false, admin: false, email: '' });
         }
         if (user) rejectUnauthorized(auth, signOut, "index.html?unauthorized=1");
         authButtonLabel.textContent = "Portal Login";

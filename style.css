@@ -5889,3 +5889,109 @@ html[data-platform="android"] .nav-drawer-panel {
     display: none !important;
   }
 }
+
+/* Portal Logout Option (shown everywhere when signed in) */
+.nd-logout-wrap {
+  padding: 0.6rem 1rem 0;
+  border-top: 1px solid var(--card-border);
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.nd-logout-meta {
+  font-size: 0.74rem;
+  color: var(--text-muted);
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.nd-logout-meta i {
+  color: var(--accent-emerald);
+  flex-shrink: 0;
+}
+
+.nd-logout-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  width: 100%;
+  padding: 0.58rem 0.9rem;
+  border-radius: 10px;
+  border: 1px solid rgba(244, 63, 94, 0.48);
+  background: rgba(244, 63, 94, 0.14);
+  color: #fb7185;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: transform 0.14s ease, background 0.18s ease;
+}
+
+.nd-logout-btn:hover {
+  background: rgba(244, 63, 94, 0.24);
+  color: #fda4af;
+}
+
+.nd-logout-btn:active {
+  transform: scale(0.97);
+}
+
+html[data-theme="light"] .nd-logout-btn {
+  background: rgba(225, 29, 72, 0.08);
+  border-color: rgba(225, 29, 72, 0.38);
+  color: #be123c;
+}
+
+.hero-logout-btn {
+  background: rgba(244, 63, 94, 0.14) !important;
+  border-color: rgba(244, 63, 94, 0.48) !important;
+  color: #fb7185 !important;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.hero-logout-btn:hover {
+  background: rgba(244, 63, 94, 0.24) !important;
+  color: #fda4af !important;
+}
+
+html[data-theme="light"] .hero-logout-btn {
+  background: rgba(225, 29, 72, 0.09) !important;
+  border-color: rgba(225, 29, 72, 0.4) !important;
+  color: #be123c !important;
+}
+
+.account-logout-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  padding: 0.95rem 1.2rem;
+  margin-bottom: 1.15rem;
+  border-radius: 16px;
+  border: 1px solid rgba(16, 185, 129, 0.32);
+  background: rgba(16, 185, 129, 0.08);
+}
+
+html[data-theme="light"] .account-logout-card {
+  background: #ffffff;
+  border-color: rgba(16, 185, 129, 0.35);
+}
+
+.account-logout-info {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  min-width: 0;
+}
+
+.account-logout-info i {
+  font-size: 1.25rem;
+  color: var(--accent-emerald);
+}

@@ -76,7 +76,7 @@
     }
   }
 
-  let authState = { authorized: false, admin: false };
+  let authState = { authorized: false, admin: false, email: '' };
 
   function isNavItemVisible(item) {
     if (!item) return false;
@@ -88,12 +88,16 @@
   function applyAuthState(next) {
     const authorized = Boolean(next && next.authorized);
     const admin = Boolean(next && next.admin);
-    authState = { authorized, admin };
+    const email = authorized && next && next.email ? String(next.email).trim() : '';
+    authState = { authorized, admin, email };
     if (authorized) document.documentElement.setAttribute('data-auth', 'authorized');
     else document.documentElement.removeAttribute('data-auth');
     if (admin) document.documentElement.setAttribute('data-admin', 'true');
     else document.documentElement.removeAttribute('data-admin');
     try {
+      document.querySelectorAll('[data-auth-email]').forEach((el) => {
+        el.textContent = email || 'Signed in';
+      });
       if (navDrawerInput) {
         const count = NAV_INDEX.filter(isNavItemVisible).length;
         navDrawerInput.placeholder = `Filter ${count} modules...`;
@@ -107,6 +111,24 @@
     } catch (e) {}
   }
 
+  async function portalLogout() {
+    nativeHaptic('medium');
+    try {
+      const [{ auth }, { signOut }] = await Promise.all([
+        import('./firebase-config.js'),
+        import('https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js')
+      ]);
+      await signOut(auth);
+    } catch (e) {}
+    applyAuthState({ authorized: false, admin: false, email: '' });
+    closeNavDrawer();
+    if (document.getElementById('authCheckOverlay')) {
+      window.location.replace('index.html');
+    } else if (window.AndroidBridge && typeof window.AndroidBridge.showToast === 'function') {
+      window.AndroidBridge.showToast('Signed out of Portal.');
+    }
+  }
+
   window.MDPL = {
     getTheme,
     syncChartsTheme,
@@ -116,6 +138,7 @@
     },
     getAuthState() { return { ...authState }; },
     setAuthState: applyAuthState,
+    logout: portalLogout,
     getLabSettings,
     saveLabSettings(obj) {
       try { localStorage.setItem(SETTINGS_KEY, JSON.stringify(obj)); } catch (e) {}
@@ -391,6 +414,12 @@
             <i class="fa-brands fa-android"></i> Download Android App (APK)
           </a>
         </div>
+        <div class="nd-logout-wrap" data-auth-required>
+          <div class="nd-logout-meta"><i class="fa-solid fa-circle-check"></i> <span data-auth-email>Signed in</span></div>
+          <button type="button" class="nd-logout-btn" id="ndLogoutBtn">
+            <i class="fa-solid fa-right-from-bracket"></i> Portal Logout
+          </button>
+        </div>
         <div class="nd-footer">
           <button type="button" class="nd-foot-btn" id="ndThemeBtn"><i class="fa-solid fa-sun"></i> Light Mode</button>
           <button type="button" class="nd-foot-btn active" id="nd3dBtn"><i class="fa-solid fa-cube"></i> 3D On</button>
@@ -400,6 +429,14 @@
     document.body.appendChild(navDrawerOverlay);
     navDrawerInput = navDrawerOverlay.querySelector('#ndSearchInput');
     navDrawerBody = navDrawerOverlay.querySelector('#ndBody');
+
+    const ndLogoutBtn = navDrawerOverlay.querySelector('#ndLogoutBtn');
+    if (ndLogoutBtn) {
+      ndLogoutBtn.addEventListener('click', () => portalLogout());
+    }
+    if (authState.email) {
+      navDrawerOverlay.querySelectorAll('[data-auth-email]').forEach((el) => { el.textContent = authState.email; });
+    }
 
     navDrawerOverlay.addEventListener('click', (e) => {
       if (e.target === navDrawerOverlay) closeNavDrawer();
@@ -691,11 +728,11 @@
         onAuthStateChanged(auth, (user) => {
           const authorized = Boolean(user && isAuthorizedUser(user));
           const admin = Boolean(user && isAdmin(user));
-          applyAuthState({ authorized, admin });
+          applyAuthState({ authorized, admin, email: authorized && user.email ? user.email : '' });
         });
       } catch (e) {
         // Offline or blocked: remain fail-closed (hidden)
-        applyAuthState({ authorized: false, admin: false });
+        applyAuthState({ authorized: false, admin: false, email: '' });
       }
     })();
   }
