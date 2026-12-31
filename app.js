@@ -124,13 +124,32 @@
     applyLabBranding
   };
 
+  function isAndroidApp() {
+    try {
+      if (window.AndroidBridge && typeof window.AndroidBridge.getAppInfo === 'function') return true;
+      const isLocal = location.hostname === 'localhost' || location.hostname === '127.0.0.1';
+      if (isLocal && new URLSearchParams(location.search).get('native') === '1') return true;
+    } catch (e) {}
+    return false;
+  }
+
+  function nativeHaptic(type) {
+    try {
+      if (window.AndroidBridge && typeof window.AndroidBridge.haptic === 'function') {
+        window.AndroidBridge.haptic(type || 'light');
+      }
+    } catch (e) {}
+  }
+
   function detectPlatform() {
     try {
-      const isAndroidApp = Boolean(window.AndroidBridge && typeof window.AndroidBridge.getAppInfo === 'function');
-      if (isAndroidApp) document.documentElement.setAttribute('data-platform', 'android');
+      if (isAndroidApp()) document.documentElement.setAttribute('data-platform', 'android');
       else document.documentElement.removeAttribute('data-platform');
     } catch (e) {}
   }
+
+  window.MDPL.isAndroidApp = isAndroidApp;
+  window.MDPL.haptic = nativeHaptic;
 
   detectPlatform();
   applyTheme(getTheme());
@@ -681,10 +700,197 @@
     })();
   }
 
+  const M3_SHORT_TITLES = {
+    'index.html': 'Lab Workspace',
+    'analyzers.html': 'Analyzers',
+    'critical-alerts.html': 'Panic Alerts',
+    'safety-sop.html': 'Safety & BMW',
+    'settings.html': 'Settings',
+    'diff-counter.html': 'Diff Counter',
+    'label-printer.html': 'Label Printer',
+    'phlebotomy-planner.html': 'Tube Planner',
+    'test-directory.html': 'Test Menu',
+    'reference-ranges.html': 'Ref Ranges',
+    'sample-rejection.html': 'Rejections',
+    'microscopy-bench.html': 'Microscopy',
+    'patient-prep.html': 'Patient Prep',
+    'forms.html': 'Print Forms',
+    'dashboard.html': 'Calculators',
+    'qc-matrix.html': 'QC Matrix',
+    'credentials.html': 'Credentials',
+    'reagent-inventory.html': 'Inventory',
+    'temp-log.html': 'Temp Log',
+    'eqas-capa.html': 'EQAS & CAPA',
+    'tat-monitor.html': 'TAT Monitor',
+    'shift-handover.html': 'Handover',
+    'delta-check.html': 'Delta Check',
+    'calibration-amc.html': 'Calibration',
+    'staff-compliance.html': 'Staff Log',
+    'outsource-log.html': 'Outsource',
+    'billing-register.html': 'Billing',
+    'home-collection.html': 'Home Visits',
+    'lot-comparison.html': 'Lot Compare',
+    'admin.html': 'Admin Panel'
+  };
+
+  function getNativePageTitle() {
+    const cur = currentPageFile();
+    if (M3_SHORT_TITLES[cur]) return M3_SHORT_TITLES[cur];
+    const match = NAV_INDEX.find((it) => it.href.toLowerCase() === cur);
+    if (match) {
+      return match.title.replace(/\s*\([^)]*\)\s*/g, ' ').split('&')[0].trim().slice(0, 20);
+    }
+    return document.title.split('|')[0].trim().slice(0, 20) || 'Lab Workspace';
+  }
+
+  function injectNativeAndroidShell() {
+    if (!isAndroidApp() || document.getElementById('m3BottomNav')) return;
+    const cur = currentPageFile();
+    const isHome = cur === 'index.html';
+    const titleText = getNativePageTitle();
+
+    // 1. Native Material 3 Top App Bar
+    const topBar = document.createElement('div');
+    topBar.id = 'm3TopBar';
+    topBar.className = 'm3-top-bar';
+    const leftHtml = isHome
+      ? `<div class="m3-top-brand"><span class="m3-brand-icon"><i class="fa-solid fa-flask-vial"></i></span><span class="m3-top-title">Lab Workspace</span><span class="m3-offline-pill" id="m3OfflinePill" style="display:none;">Offline</span></div>`
+      : `<button type="button" class="m3-icon-btn m3-back-btn" id="m3BackBtn" aria-label="Back"><i class="fa-solid fa-arrow-left"></i></button><span class="m3-top-title m3-sub-title">${titleText}</span>`;
+
+    topBar.innerHTML = `
+      <div class="m3-top-left">${leftHtml}</div>
+      <div class="m3-top-actions">
+        <button type="button" class="m3-icon-btn" id="m3SearchBtn" aria-label="Search"><i class="fa-solid fa-magnifying-glass"></i></button>
+        <button type="button" class="m3-icon-btn" data-theme-toggle="1" id="m3ThemeBtn" aria-label="Toggle Theme"><i class="fa-solid fa-sun"></i></button>
+        <button type="button" class="m3-icon-btn" id="m3MenuTopBtn" aria-label="Menu"><i class="fa-solid fa-ellipsis-vertical"></i></button>
+      </div>
+    `;
+    document.body.appendChild(topBar);
+
+    const backBtn = topBar.querySelector('#m3BackBtn');
+    if (backBtn) {
+      backBtn.addEventListener('click', () => {
+        nativeHaptic('light');
+        if (history.length > 1) history.back();
+        else location.href = 'index.html';
+      });
+    }
+    topBar.querySelector('#m3SearchBtn').addEventListener('click', () => { nativeHaptic('light'); openCommandPalette(); });
+    topBar.querySelector('#m3ThemeBtn').addEventListener('click', () => { nativeHaptic('light'); toggleTheme(); });
+    topBar.querySelector('#m3MenuTopBtn').addEventListener('click', () => { nativeHaptic('light'); openNavDrawer(); });
+
+    // 2. Native Material 3 Bottom Navigation Bar (public tabs only; authorized tools inside Menu)
+    const tabs = [
+      { id: 'home', label: 'Home', icon: 'fa-house', href: 'index.html' },
+      { id: 'analyzers', label: 'Analyzers', icon: 'fa-microscope', href: 'analyzers.html' },
+      { id: 'alerts', label: 'Alerts', icon: 'fa-triangle-exclamation', href: 'critical-alerts.html' },
+      { id: 'settings', label: 'Settings', icon: 'fa-gear', href: 'settings.html' },
+      { id: 'menu', label: 'Menu', icon: 'fa-grip', action: 'menu' }
+    ];
+
+    const nav = document.createElement('nav');
+    nav.id = 'm3BottomNav';
+    nav.className = 'm3-bottom-nav';
+    nav.setAttribute('aria-label', 'App Navigation');
+    nav.innerHTML = tabs.map((t) => {
+      const active = t.href && t.href.toLowerCase() === cur ? ' active' : '';
+      if (t.action === 'menu') {
+        return `<button type="button" class="m3-nav-item" id="m3BottomMenuBtn">
+          <span class="m3-nav-pill"><i class="fa-solid ${t.icon}"></i></span>
+          <span class="m3-nav-label">${t.label}</span>
+        </button>`;
+      }
+      return `<a href="${t.href}" class="m3-nav-item${active}">
+        <span class="m3-nav-pill"><i class="fa-solid ${t.icon}"></i></span>
+        <span class="m3-nav-label">${t.label}</span>
+      </a>`;
+    }).join('');
+    document.body.appendChild(nav);
+
+    nav.querySelectorAll('a.m3-nav-item').forEach((a) => {
+      a.addEventListener('click', () => nativeHaptic('light'));
+    });
+    const bottomMenuBtn = nav.querySelector('#m3BottomMenuBtn');
+    if (bottomMenuBtn) {
+      bottomMenuBtn.addEventListener('click', () => { nativeHaptic('light'); openNavDrawer(); });
+    }
+
+    // 3. Offline status pill updater
+    function syncOfflinePill() {
+      const pill = document.getElementById('m3OfflinePill');
+      if (!pill) return;
+      let online = navigator.onLine !== false;
+      try {
+        if (window.AndroidBridge && typeof window.AndroidBridge.isOnline === 'function') {
+          online = !!window.AndroidBridge.isOnline();
+        }
+      } catch (e) {}
+      pill.style.display = online ? 'none' : 'inline-flex';
+    }
+    syncOfflinePill();
+    window.addEventListener('online', syncOfflinePill);
+    window.addEventListener('offline', syncOfflinePill);
+
+    // 4. Tactile pull-to-refresh gesture at top of scroll
+    const ptr = document.createElement('div');
+    ptr.id = 'm3Ptr';
+    ptr.className = 'm3-ptr';
+    ptr.innerHTML = '<i class="fa-solid fa-rotate-right"></i>';
+    document.body.appendChild(ptr);
+
+    let startY = 0, pulling = false, pullDist = 0;
+    document.addEventListener('touchstart', (e) => {
+      if (window.scrollY <= 0 && e.touches.length === 1 && !document.body.style.overflow) {
+        startY = e.touches[0].clientY;
+        pulling = true;
+        pullDist = 0;
+      } else {
+        pulling = false;
+      }
+    }, { passive: true });
+    document.addEventListener('touchmove', (e) => {
+      if (!pulling || e.touches.length !== 1) return;
+      const dy = e.touches[0].clientY - startY;
+      if (dy > 14 && window.scrollY <= 0) {
+        pullDist = Math.min(92, dy * 0.65);
+        ptr.style.transform = `translate(-50%, ${Math.round(pullDist - 46)}px) rotate(${Math.round(pullDist * 3.5)}deg)`;
+        ptr.style.opacity = String(Math.min(1, pullDist / 56));
+        ptr.classList.toggle('ready', pullDist >= 60);
+      }
+    }, { passive: true });
+    document.addEventListener('touchend', () => {
+      if (!pulling) return;
+      pulling = false;
+      if (pullDist >= 60) {
+        nativeHaptic('medium');
+        ptr.classList.add('spinning');
+        ptr.style.transform = 'translate(-50%, 14px)';
+        setTimeout(() => location.reload(), 260);
+      } else {
+        ptr.style.transform = 'translate(-50%, -64px)';
+        ptr.style.opacity = '0';
+        ptr.classList.remove('ready');
+      }
+    }, { passive: true });
+
+    // 5. Light haptic feedback on key taps
+    document.addEventListener('click', (e) => {
+      const btn = e.target.closest('.portal-tile, .readiness-tile, .action-btn, .btn-secondary, .nd-link, .contact-btn');
+      if (btn) nativeHaptic('light');
+    }, { passive: true });
+
+    // 6. On Android home page, turn hero email/phone web links into compact mobile chrome cleanly
+    applyTheme(getTheme());
+  }
+
   document.addEventListener('DOMContentLoaded', () => {
     detectPlatform();
     loadCoreHelpers();
-    injectHeaderControls();
+    if (isAndroidApp()) {
+      injectNativeAndroidShell();
+    } else {
+      injectHeaderControls();
+    }
     applyLabBranding();
     recordPageView();
     setupIdleAutoLock();

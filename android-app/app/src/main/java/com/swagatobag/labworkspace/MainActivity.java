@@ -119,7 +119,10 @@ public class MainActivity extends Activity {
         root.setBackgroundColor(Color.parseColor("#06101e"));
 
         webView = new WebView(this);
-        webView.setBackgroundColor(Color.parseColor("#091527"));
+        webView.setBackgroundColor(Color.parseColor("#071222"));
+        webView.setVerticalScrollBarEnabled(false);
+        webView.setHorizontalScrollBarEnabled(false);
+        webView.setOverScrollMode(View.OVER_SCROLL_NEVER);
         root.addView(webView, new FrameLayout.LayoutParams(
             FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT));
 
@@ -270,7 +273,7 @@ public class MainActivity extends Activity {
                     splashOverlay.setVisibility(View.GONE);
                     splashOverlay = null;
                 }
-                applySystemBars("#091527", false);
+                applySystemBars("#071222", false);
             })
             .start();
     }
@@ -304,11 +307,19 @@ public class MainActivity extends Activity {
         if (webView != null) webView.saveState(outState);
     }
 
+    private long lastBackPressMs = 0L;
+
     private void handleBack() {
         if (webView != null && webView.canGoBack()) {
             webView.goBack();
-        } else {
+            return;
+        }
+        long now = System.currentTimeMillis();
+        if (now - lastBackPressMs < 2000L) {
             finish();
+        } else {
+            lastBackPressMs = now;
+            Toast.makeText(this, "Press back again to exit", Toast.LENGTH_SHORT).show();
         }
     }
 
@@ -379,7 +390,7 @@ public class MainActivity extends Activity {
             // Sync Android status/nav bar color with Light/Dark theme toggle
             + "function syncBars(){"
             + "  var light=document.documentElement.getAttribute('data-theme')==='light';"
-            + "  if(window.AndroidBridge&&AndroidBridge.setTheme){AndroidBridge.setTheme(light?'#eff6fc':'#091527',light);}"
+            + "  if(window.AndroidBridge&&AndroidBridge.setTheme){AndroidBridge.setTheme(light?'#f2f6fb':'#071222',light);}"
             + "}"
             + "syncBars();"
             + "try{new MutationObserver(syncBars).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});}catch(e){}"

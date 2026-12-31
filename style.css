@@ -5419,3 +5419,473 @@ html[data-theme="light"] .nd-dl-btn {
   border-color: #047857;
   color: #ffffff;
 }
+
+/* ==========================================================================
+   Native Android App Shell (Material 3 — active ONLY inside LabWorkspace.apk)
+   Desktop & mobile web browsers remain completely unchanged.
+   ========================================================================== */
+@keyframes m3Enter {
+  from { opacity: 0.01; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes m3Spin {
+  to { transform: translate(-50%, 14px) rotate(360deg); }
+}
+
+html[data-platform="android"] {
+  -webkit-tap-highlight-color: transparent;
+  overscroll-behavior-y: contain;
+  touch-action: manipulation;
+}
+
+html[data-platform="android"] body {
+  background: #071222 !important;
+  overscroll-behavior-y: contain;
+  padding-top: calc(58px + env(safe-area-inset-top, 0px)) !important;
+  padding-bottom: calc(80px + env(safe-area-inset-bottom, 0px)) !important;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+html[data-platform="android"][data-theme="light"] body {
+  background: #f2f6fb !important;
+}
+
+html[data-platform="android"] input,
+html[data-platform="android"] textarea,
+html[data-platform="android"] select,
+html[data-platform="android"] code,
+html[data-platform="android"] pre,
+html[data-platform="android"] td {
+  -webkit-user-select: text;
+  user-select: text;
+}
+
+/* Hide web-only chrome inside Android APK */
+html[data-platform="android"] header:not(.hero),
+html[data-platform="android"] .home-quick-bar,
+html[data-platform="android"] .cursor-dot,
+html[data-platform="android"] .cursor-outline,
+html[data-platform="android"] footer,
+html[data-platform="android"] .app-kbd,
+html[data-platform="android"] .hero-3d-hint {
+  display: none !important;
+}
+
+/* Smooth Activity-like screen entrance */
+html[data-platform="android"] .container,
+html[data-platform="android"] main {
+  animation: m3Enter 0.24s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  padding-left: 14px !important;
+  padding-right: 14px !important;
+  padding-top: 12px !important;
+  padding-bottom: 16px !important;
+}
+
+/* Native Material 3 Top App Bar */
+.m3-top-bar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 1200;
+  height: calc(58px + env(safe-area-inset-top, 0px));
+  padding: env(safe-area-inset-top, 0px) 10px 0 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  background: rgba(9, 21, 39, 0.94);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border-bottom: 1px solid rgba(120, 195, 255, 0.14);
+}
+
+html[data-theme="light"] .m3-top-bar {
+  background: rgba(255, 255, 255, 0.96);
+  border-bottom-color: rgba(15, 23, 42, 0.08);
+  box-shadow: 0 1px 10px rgba(15, 23, 42, 0.06);
+}
+
+.m3-top-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  flex: 1;
+}
+
+.m3-top-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.m3-brand-icon {
+  width: 34px;
+  height: 34px;
+  border-radius: 11px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(135deg, rgba(0, 242, 254, 0.22), rgba(16, 185, 129, 0.22));
+  border: 1px solid rgba(0, 242, 254, 0.35);
+  color: #00f2fe;
+  font-size: 1rem;
+  flex-shrink: 0;
+}
+
+html[data-theme="light"] .m3-brand-icon {
+  background: linear-gradient(135deg, #0284c7, #0d9488);
+  border-color: transparent;
+  color: #ffffff;
+}
+
+.m3-top-title {
+  font-family: var(--font-display);
+  font-size: 1.08rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  color: #f8fafc;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+html[data-theme="light"] .m3-top-title {
+  color: #0f172a;
+}
+
+.m3-offline-pill {
+  font-size: 0.65rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: rgba(245, 158, 11, 0.2);
+  color: #fbbf24;
+  border: 1px solid rgba(245, 158, 11, 0.35);
+  flex-shrink: 0;
+}
+
+.m3-top-actions {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  flex-shrink: 0;
+}
+
+.m3-icon-btn {
+  width: 40px;
+  height: 40px;
+  border-radius: 999px;
+  border: none;
+  background: transparent;
+  color: #dbeafe;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.02rem;
+  cursor: pointer;
+  transition: background 0.14s ease, transform 0.12s ease;
+}
+
+html[data-theme="light"] .m3-icon-btn {
+  color: #1e293b;
+}
+
+.m3-icon-btn:active {
+  background: rgba(0, 242, 254, 0.16);
+  transform: scale(0.92);
+}
+
+html[data-theme="light"] .m3-icon-btn:active {
+  background: rgba(2, 132, 199, 0.12);
+}
+
+/* Native Material 3 Fixed Bottom Navigation Bar */
+.m3-bottom-nav {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  z-index: 1200;
+  height: calc(68px + env(safe-area-inset-bottom, 0px));
+  padding: 6px 6px calc(6px + env(safe-area-inset-bottom, 0px));
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  align-items: center;
+  background: rgba(11, 24, 44, 0.96);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border-top: 1px solid rgba(120, 195, 255, 0.16);
+  box-shadow: 0 -6px 24px rgba(0, 0, 0, 0.3);
+}
+
+html[data-theme="light"] .m3-bottom-nav {
+  background: rgba(255, 255, 255, 0.98);
+  border-top-color: rgba(15, 23, 42, 0.08);
+  box-shadow: 0 -4px 18px rgba(15, 23, 42, 0.08);
+}
+
+.m3-nav-item {
+  border: none;
+  background: transparent;
+  text-decoration: none;
+  color: #94a3b8;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  cursor: pointer;
+  padding: 2px 0;
+  min-width: 0;
+  transition: color 0.16s ease, transform 0.12s ease;
+}
+
+.m3-nav-item:active {
+  transform: scale(0.93);
+}
+
+.m3-nav-pill {
+  width: 54px;
+  height: 30px;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.02rem;
+  transition: background 0.18s ease, color 0.18s ease, transform 0.18s ease;
+}
+
+.m3-nav-label {
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+}
+
+.m3-nav-item.active {
+  color: #00f2fe;
+}
+
+.m3-nav-item.active .m3-nav-pill {
+  background: rgba(0, 242, 254, 0.16);
+  color: #00f2fe;
+}
+
+html[data-theme="light"] .m3-nav-item {
+  color: #64748b;
+}
+
+html[data-theme="light"] .m3-nav-item.active {
+  color: #0284c7;
+}
+
+html[data-theme="light"] .m3-nav-item.active .m3-nav-pill {
+  background: #dbeafe;
+  color: #0284c7;
+}
+
+/* Pull-to-refresh floating pill */
+.m3-ptr {
+  position: fixed;
+  top: calc(58px + env(safe-area-inset-top, 0px));
+  left: 50%;
+  width: 40px;
+  height: 40px;
+  border-radius: 999px;
+  background: #0f2544;
+  border: 1px solid rgba(0, 242, 254, 0.45);
+  color: #00f2fe;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.42);
+  transform: translate(-50%, -64px);
+  opacity: 0;
+  pointer-events: none;
+  z-index: 1190;
+  transition: opacity 0.18s ease, background 0.18s ease;
+}
+
+html[data-theme="light"] .m3-ptr {
+  background: #ffffff;
+  color: #0284c7;
+  border-color: rgba(2, 132, 199, 0.35);
+}
+
+.m3-ptr.ready {
+  background: #00c8e6;
+  color: #06101e;
+}
+
+.m3-ptr.spinning {
+  animation: m3Spin 0.7s linear infinite;
+  opacity: 1 !important;
+}
+
+/* App-first compact Home Hero & Material 3 Card Rhythm */
+html[data-platform="android"] header.hero {
+  display: grid !important;
+  grid-template-columns: 64px minmax(0, 1fr) !important;
+  gap: 12px 14px !important;
+  align-items: center !important;
+  text-align: left !important;
+  padding: 16px !important;
+  margin-bottom: 16px !important;
+  border-radius: 22px !important;
+  background: linear-gradient(145deg, rgba(15, 34, 62, 0.94), rgba(10, 24, 46, 0.94)) !important;
+  border: 1px solid rgba(120, 195, 255, 0.18) !important;
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.28) !important;
+}
+
+html[data-platform="android"][data-theme="light"] header.hero {
+  background: #ffffff !important;
+  border-color: rgba(15, 23, 42, 0.08) !important;
+  box-shadow: 0 4px 18px rgba(15, 23, 42, 0.07) !important;
+}
+
+html[data-platform="android"] header.hero .avatar-wrapper {
+  width: 64px !important;
+  height: 64px !important;
+  margin: 0 !important;
+}
+
+html[data-platform="android"] header.hero .avatar {
+  width: 64px !important;
+  height: 64px !important;
+}
+
+html[data-platform="android"] header.hero .avatar-orbit {
+  display: none !important;
+}
+
+html[data-platform="android"] header.hero .hero-info {
+  text-align: left !important;
+  min-width: 0 !important;
+}
+
+html[data-platform="android"] header.hero .badge {
+  font-size: 0.68rem !important;
+  padding: 3px 9px !important;
+  margin-bottom: 5px !important;
+}
+
+html[data-platform="android"] header.hero h1 {
+  font-size: 1.38rem !important;
+  line-height: 1.15 !important;
+  margin-bottom: 2px !important;
+}
+
+html[data-platform="android"] header.hero .role {
+  font-size: 0.78rem !important;
+  margin-bottom: 8px !important;
+}
+
+html[data-platform="android"] header.hero .contact-links {
+  justify-content: flex-start !important;
+  gap: 6px !important;
+}
+
+/* Keep Portal Login prominent inside Android hero; hide desktop email/tel clutter */
+html[data-platform="android"] header.hero a[href^="mailto:"],
+html[data-platform="android"] header.hero a[href^="tel:"] {
+  display: none !important;
+}
+
+html[data-platform="android"] header.hero .contact-btn {
+  padding: 7px 12px !important;
+  font-size: 0.76rem !important;
+  border-radius: 999px !important;
+}
+
+html[data-platform="android"] header.hero .hero-3d-wrap {
+  grid-column: 1 / -1 !important;
+  max-width: 100% !important;
+  margin-top: 2px !important;
+}
+
+html[data-platform="android"] header.hero .hero-3d-viewport {
+  height: 148px !important;
+  border-radius: 16px !important;
+}
+
+/* Tight Material 3 mobile cards & active press scale */
+html[data-platform="android"] .readiness-grid,
+html[data-platform="android"] .portal-grid,
+html[data-platform="android"] .portal-grid-5 {
+  display: grid !important;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  gap: 10px !important;
+}
+
+html[data-platform="android"] .portal-tile,
+html[data-platform="android"] .readiness-tile,
+html[data-platform="android"] .card,
+html[data-platform="android"] .utility-card,
+html[data-platform="android"] .update-card,
+html[data-platform="android"] .qc-panel {
+  border-radius: 18px !important;
+  transform: none !important;
+  transition: transform 0.12s ease, background 0.16s ease !important;
+}
+
+html[data-platform="android"] .portal-tile {
+  padding: 14px 12px !important;
+}
+
+html[data-platform="android"] .portal-tile h3 {
+  font-size: 0.9rem !important;
+}
+
+html[data-platform="android"] .portal-tile p {
+  font-size: 0.74rem !important;
+  line-height: 1.35 !important;
+}
+
+html[data-platform="android"] .portal-tile:active,
+html[data-platform="android"] .readiness-tile:active,
+html[data-platform="android"] .action-btn:active,
+html[data-platform="android"] .btn-secondary:active,
+html[data-platform="android"] .contact-btn:active {
+  transform: scale(0.965) !important;
+}
+
+html[data-platform="android"] .section-title {
+  font-size: 1.05rem !important;
+  margin-bottom: 10px !important;
+}
+
+html[data-platform="android"] section {
+  margin-bottom: 18px !important;
+}
+
+html[data-platform="android"] .hero-banner {
+  border-radius: 18px !important;
+  padding: 16px !important;
+  margin-bottom: 14px !important;
+}
+
+html[data-platform="android"] .hero-banner h1 {
+  font-size: 1.25rem !important;
+}
+
+html[data-platform="android"] .nav-drawer-panel {
+  border-radius: 22px 0 0 22px !important;
+}
+
+@media print {
+  .m3-top-bar,
+  .m3-bottom-nav,
+  .m3-ptr {
+    display: none !important;
+  }
+}
