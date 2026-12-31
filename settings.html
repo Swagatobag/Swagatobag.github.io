@@ -107,6 +107,9 @@
         <button type="button" class="action-btn update-btn-install" id="updInstallBtn" style="display:none;" onclick="installAppUpdate()">
           <i class="fa-solid fa-download"></i> Download &amp; Install Update
         </button>
+        <a href="https://github.com/Swagatobag/Swagatobag.github.io/releases/download/latest/LabWorkspace.apk" download="LabWorkspace.apk" class="action-btn update-btn-install" data-web-only style="width:auto; text-decoration:none;">
+          <i class="fa-brands fa-android"></i> Download App (APK)
+        </a>
         <a href="https://github.com/Swagatobag/Swagatobag.github.io/releases/tag/latest" target="_blank" rel="noopener noreferrer" class="btn-secondary">
           <i class="fa-solid fa-arrow-up-right-from-square"></i> Open Releases
         </a>
@@ -733,7 +736,14 @@
           getUpdateToken()
         );
       } else {
-        window.open(latestUpdate.apkUrl || 'https://github.com/Swagatobag/Swagatobag.github.io/releases/tag/latest', '_blank', 'noopener');
+        const directUrl = latestUpdate.apkUrl || 'https://github.com/Swagatobag/Swagatobag.github.io/releases/download/latest/LabWorkspace.apk';
+        const a = document.createElement('a');
+        a.href = directUrl;
+        a.download = 'LabWorkspace.apk';
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        showToast('Downloading LabWorkspace.apk...');
       }
     }
 

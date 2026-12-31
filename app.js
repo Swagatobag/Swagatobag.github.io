@@ -124,6 +124,15 @@
     applyLabBranding
   };
 
+  function detectPlatform() {
+    try {
+      const isAndroidApp = Boolean(window.AndroidBridge && typeof window.AndroidBridge.getAppInfo === 'function');
+      if (isAndroidApp) document.documentElement.setAttribute('data-platform', 'android');
+      else document.documentElement.removeAttribute('data-platform');
+    } catch (e) {}
+  }
+
+  detectPlatform();
   applyTheme(getTheme());
 
   const NAV_INDEX = [
@@ -358,6 +367,11 @@
           <input type="text" id="ndSearchInput" placeholder="Filter modules..." autocomplete="off" />
         </div>
         <nav class="nd-body" id="ndBody"></nav>
+        <div class="nd-dl-wrap" data-web-only>
+          <a href="https://github.com/Swagatobag/Swagatobag.github.io/releases/download/latest/LabWorkspace.apk" download="LabWorkspace.apk" class="nd-dl-btn">
+            <i class="fa-brands fa-android"></i> Download Android App (APK)
+          </a>
+        </div>
         <div class="nd-footer">
           <button type="button" class="nd-foot-btn" id="ndThemeBtn"><i class="fa-solid fa-sun"></i> Light Mode</button>
           <button type="button" class="nd-foot-btn active" id="nd3dBtn"><i class="fa-solid fa-cube"></i> 3D On</button>
@@ -668,6 +682,7 @@
   }
 
   document.addEventListener('DOMContentLoaded', () => {
+    detectPlatform();
     loadCoreHelpers();
     injectHeaderControls();
     applyLabBranding();
