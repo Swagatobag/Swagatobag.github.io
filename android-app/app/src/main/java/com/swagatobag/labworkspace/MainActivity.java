@@ -56,6 +56,7 @@ import java.io.OutputStream;
 import java.net.HttpURLConnection;
 import java.net.URL;
 import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
 import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.HashMap;
@@ -529,6 +530,8 @@ public class MainActivity extends Activity {
             });
         }
 
+        private volatile String lastExpectedSha256 = "";
+
         private String getStoredUpdateToken() {
             return getSharedPreferences("lab_secrets", MODE_PRIVATE).getString("update_token", "");
         }
@@ -564,10 +567,18 @@ public class MainActivity extends Activity {
                     if (res.code == 404 || res.code == 401 || res.code == 403) {
                         if (res.conn != null) res.conn.disconnect();
                         out.put("ok", false);
-                        out.put("authRequired", true);
-                        out.put("error", res.code == 404
-                            ? "Private repo — add a read-only GitHub token below or open Releases in browser."
-                            : "GitHub rejected token (HTTP " + res.code + "). Check token permissions.");
+                        out.put("authRequired", res.code == 401 || res.code == 403 || (res.code == 404 && authToken.isEmpty()));
+                        if (res.code == 404) {
+                            out.put("error", authToken.isEmpty()
+                                ? "Release not found — make sure the repo is public and the 'latest' release is published."
+                                : "Release not found (HTTP 404). Verify the 'latest' release exists and token has read access.");
+                        } else if (res.code == 403) {
+                            out.put("error", authToken.isEmpty()
+                                ? "GitHub API rate limit reached (HTTP 403). Retry later, open Releases, or add an optional token."
+                                : "GitHub rejected token or rate-limited request (HTTP 403). Check token permissions.");
+                        } else {
+                            out.put("error", "GitHub rejected token (HTTP 401). Clear or replace the saved token.");
+                        }
                         emitJs("window.__onAppUpdateChecked", out.toString());
                         return;
                     }
@@ -610,8 +621,9 @@ public class MainActivity extends Activity {
 
                     String latestVersionName = "";
                     long latestVersionCode = 0;
+                    String expectedSha = "";
 
-                    // Prefer version.json metadata when uploaded by CI
+                    // Prefer version.json metadata when uploaded by CI (includes SHA-256 checksum)
                     if (!versionJsonApiUrl.isEmpty() && isAllowedGitHubApiUrl(versionJsonApiUrl)) {
                         try {
                             HttpResult vr = openFollowingRedirects(versionJsonApiUrl, "application/octet-stream", authToken);
@@ -619,12 +631,15 @@ public class MainActivity extends Activity {
                                 JSONObject vj = new JSONObject(readAll(vr.conn.getInputStream()));
                                 latestVersionName = vj.optString("versionName", "");
                                 latestVersionCode = vj.optLong("versionCode", 0);
+                                expectedSha = vj.optString("sha256", "").trim().toLowerCase(Locale.US);
+                                if (!expectedSha.matches("^[0-9a-f]{64}$")) expectedSha = "";
                                 if (vj.has("notes") && !vj.optString("notes").isEmpty()) relNotes = vj.optString("notes");
                                 if (vj.has("updatedAt") && !vj.optString("updatedAt").isEmpty()) updatedAt = vj.optString("updatedAt");
                             }
                             if (vr.conn != null) vr.conn.disconnect();
                         } catch (Exception ignored) {}
                     }
+                    lastExpectedSha256 = expectedSha;
 
                     // Fallback: parse v1.0.x from release title
                     if (latestVersionName.isEmpty()) {
@@ -642,6 +657,7 @@ public class MainActivity extends Activity {
                     out.put("apkUrl", apkUrl);
                     out.put("assetApiUrl", assetApiUrl);
                     out.put("apkSize", apkSize);
+                    out.put("sha256Verified", !expectedSha.isEmpty());
                     out.put("updatedAt", updatedAt);
                     out.put("notes", relNotes);
                     out.put("htmlUrl", htmlUrl);
@@ -687,7 +703,7 @@ public class MainActivity extends Activity {
                     );
                     conn = res.conn;
                     if (res.code != 200) {
-                        emitProgress("error", 0, "Download failed (HTTP " + res.code + "). Check token or open Releases in browser.");
+                        emitProgress("error", 0, "Download failed (HTTP " + res.code + "). Retry later or open Releases in browser.");
                         return;
                     }
 
@@ -698,6 +714,7 @@ public class MainActivity extends Activity {
                     int lastPct = -1;
                     byte[] header = new byte[4];
                     int headerRead = 0;
+                    MessageDigest sha256 = MessageDigest.getInstance("SHA-256");
 
                     try (InputStream is = conn.getInputStream(); FileOutputStream fos = new FileOutputStream(tmpFile)) {
                         byte[] buf = new byte[16384];
@@ -708,6 +725,7 @@ public class MainActivity extends Activity {
                                 System.arraycopy(buf, 0, header, headerRead, copy);
                                 headerRead += copy;
                             }
+                            sha256.update(buf, 0, n);
                             fos.write(buf, 0, n);
                             downloaded += n;
                             if (total > 0) {
@@ -727,8 +745,21 @@ public class MainActivity extends Activity {
                         && header[0] == 0x50 && header[1] == 0x4B && header[2] == 0x03 && header[3] == 0x04;
                     if (!validApk) {
                         tmpFile.delete();
-                        emitProgress("error", 0, "Downloaded file is not a valid APK (possibly private repo login page).");
+                        emitProgress("error", 0, "Downloaded file is not a valid APK (unexpected response from server).");
                         return;
+                    }
+
+                    // Verify SHA-256 checksum against CI-published version.json when available
+                    String expected = lastExpectedSha256;
+                    if (expected != null && !expected.isEmpty()) {
+                        byte[] digest = sha256.digest();
+                        StringBuilder hex = new StringBuilder(64);
+                        for (byte b : digest) hex.append(String.format(Locale.US, "%02x", b & 0xff));
+                        if (!hex.toString().equals(expected)) {
+                            tmpFile.delete();
+                            emitProgress("error", 0, "Security check failed: APK SHA-256 checksum mismatch.");
+                            return;
+                        }
                     }
 
                     if (outFile.exists()) outFile.delete();
@@ -737,7 +768,7 @@ public class MainActivity extends Activity {
                         return;
                     }
 
-                    emitProgress("installing", 100, "Launching Android updater… Tap Update to replace old version.");
+                    emitProgress("installing", 100, "Verified & launching Android updater… Tap Update to replace old version.");
                     runOnUiThread(() -> launchApkInstaller());
                 } catch (Exception e) {
                     emitProgress("error", 0, "Update error: " + (e.getMessage() != null ? e.getMessage() : "unknown"));
@@ -819,8 +850,12 @@ public class MainActivity extends Activity {
         try {
             URL u = new URL(rawUrl);
             String host = u.getHost() != null ? u.getHost().toLowerCase(Locale.US) : "";
-            return isAllowedHttpsUrl(u)
-                && ("github.com".equals(host) || "api.github.com".equals(host));
+            String path = u.getPath() != null ? u.getPath() : "";
+            if (!isAllowedHttpsUrl(u)) return false;
+            if ("github.com".equals(host)) {
+                return path.startsWith("/Swagatobag/Swagatobag.github.io/");
+            }
+            return "api.github.com".equals(host) && path.startsWith("/repos/Swagatobag/Swagatobag.github.io/");
         } catch (Exception e) {
             return false;
         }

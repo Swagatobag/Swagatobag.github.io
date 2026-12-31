@@ -118,16 +118,16 @@
           <span>Auto-check when opening Settings</span>
         </label>
         <button type="button" class="update-adv-toggle" id="updAdvToggle" onclick="toggleUpdateAdvanced()">
-          <i class="fa-solid fa-key"></i> Private Repo Access
+          <i class="fa-solid fa-key"></i> Optional Token
         </button>
       </div>
 
       <div class="update-adv-panel" id="updAdvPanel" style="display:none;">
         <p class="helper" style="margin-bottom:0.55rem;">
-          Your GitHub repository is currently <strong>private</strong>. To let the Android app check and download updates directly inside Settings, paste a read-only GitHub token (stored in private Android app storage on mobile, or tab-only session storage in browsers — excluded from all backups and sync) — or simply tap <strong>Open Releases</strong> above.
+          When the GitHub repository is <strong>public</strong>, OTA updates work automatically with <strong>no token needed</strong>. Only add a read-only token if GitHub rate-limits checks (60/hr/IP) or if you switch the repo back to private (stored in private Android storage on mobile, or tab-only session storage in browsers — excluded from all backups).
         </p>
         <div class="update-token-row">
-          <input type="password" id="updGithubToken" placeholder="github_pat_... (Contents: Read-only)" autocomplete="off" />
+          <input type="password" id="updGithubToken" placeholder="Optional: github_pat_... (Contents: Read-only)" autocomplete="off" />
           <button type="button" class="btn-secondary" onclick="saveUpdateToken()"><i class="fa-solid fa-floppy-disk"></i> Save</button>
           <button type="button" class="btn-secondary btn-danger-ghost" onclick="clearUpdateToken()"><i class="fa-solid fa-trash"></i></button>
         </div>
@@ -601,7 +601,7 @@
       if (!res || !res.ok) {
         setUpdateStatus(res && res.authRequired ? 'Token needed' : 'Check failed', 'warn', 'fa-solid fa-triangle-exclamation');
         metaBox.style.display = '';
-        titleEl.textContent = res && res.authRequired ? 'Private Repository Access Required' : 'Could Not Reach GitHub';
+        titleEl.textContent = res && res.authRequired ? 'GitHub Access / Rate Limit' : 'Could Not Reach GitHub';
         statsEl.textContent = '';
         notesEl.textContent = (res && res.error) || 'Please check your internet connection or tap Open Releases.';
         installBtn.style.display = 'none';
@@ -688,10 +688,15 @@
       fetch('https://api.github.com/repos/Swagatobag/Swagatobag.github.io/releases/tags/latest', { headers })
         .then(async (r) => {
           if (r.status === 404 || r.status === 401 || r.status === 403) {
+            const msg = r.status === 404
+              ? 'Release not found — verify the repository is public and the latest release is published.'
+              : (r.status === 403
+                  ? 'GitHub API rate limit reached — retry later, tap Open Releases, or add an optional token.'
+                  : 'GitHub rejected the saved token (HTTP 401). Clear or replace it below.');
             window.__onAppUpdateChecked({
               ok: false,
-              authRequired: true,
-              error: 'Your repo is private — save a read-only GitHub token below to check here, or tap Open Releases.'
+              authRequired: r.status === 401 || r.status === 403 || !token,
+              error: msg
             });
             return;
           }
