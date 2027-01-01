@@ -5995,3 +5995,463 @@ html[data-theme="light"] .account-logout-card {
   font-size: 1.25rem;
   color: var(--accent-emerald);
 }
+
+/* ==========================================================================
+   8-Part Tactile Kinetic Glass & Button System (Website + Android App)
+   01 Specular 1px top bevel + layered depth shadow
+   02 Rotating conic-gradient border beam (Hero CTA & Navbar Login/Primary)
+   03 Diagonal glass shimmer sweep (skewX(-24deg))
+   04 Magnetic cursor spring pull (driven via --mag-x / --mag-y in effects-3d.js)
+   05 Physical 3D bottom lip + tactile :active click compression
+   06 Kinetic arrow micro-slide + sliding segmented filter pill glider
+   07 Frosted glass (blur(16px)) + diffused amber under-glow
+   08 Live click state morph: Idle -> Spinner -> Emerald Checkmark + micro-burst
+   ========================================================================== */
+@property --beam-angle {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0deg;
+}
+
+@keyframes beamRotate {
+  to { --beam-angle: 360deg; }
+}
+
+@keyframes glassShimmerSweep {
+  0% { transform: translateX(-140%) skewX(-24deg); opacity: 0; }
+  18% { opacity: 0.95; }
+  100% { transform: translateX(220%) skewX(-24deg); opacity: 0; }
+}
+
+@keyframes morphSpin {
+  to { transform: rotate(360deg); }
+}
+
+@keyframes morphCheckPop {
+  0% { transform: scale(0.45) rotate(-18deg); opacity: 0; }
+  65% { transform: scale(1.15) rotate(3deg); opacity: 1; }
+  100% { transform: scale(1) rotate(0deg); opacity: 1; }
+}
+
+@keyframes burstParticle {
+  0% { transform: translate(-50%, -50%) scale(1); opacity: 1; }
+  100% { transform: translate(calc(-50% + var(--bx)), calc(-50% + var(--by))) scale(0); opacity: 0; }
+}
+
+@keyframes liveBadgePop {
+  0% { transform: scale(1); }
+  40% { transform: scale(1.18); filter: drop-shadow(0 0 8px rgba(16, 185, 129, 0.7)); }
+  100% { transform: scale(1); }
+}
+
+/* 01 + 04 + 05: Specular 1px inset top bevel, layered depth shadow, magnetic vars & 3D bottom lip */
+.action-btn,
+.submit-btn,
+.portal-btn,
+.download-app-btn,
+.contact-btn,
+.btn-secondary,
+.btn-contact,
+.dashboard-link-btn,
+.nav-btn,
+.app-util-btn,
+.cat-btn,
+.hero-3d-pill,
+.tab-btn,
+.nd-foot-btn,
+.nd-dl-btn,
+.nd-logout-btn {
+  position: relative;
+  transform: translate3d(var(--mag-x, 0px), var(--mag-y, 0px), 0);
+  will-change: transform;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.34),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.22),
+    0 3px 0 rgba(2, 18, 36, 0.62),
+    0 8px 18px -6px rgba(0, 0, 0, 0.42);
+  transition:
+    transform 0.16s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.16s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.2s ease,
+    background 0.2s ease,
+    color 0.2s ease,
+    filter 0.2s ease;
+}
+
+/* Raised primary 3D lip */
+.action-btn,
+.submit-btn,
+.portal-btn,
+.download-app-btn,
+.btn-contact,
+.dashboard-link-btn,
+.nd-dl-btn {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.46),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.2),
+    0 4px 0 rgba(2, 82, 128, 0.72),
+    0 12px 24px -8px rgba(0, 242, 254, 0.38),
+    0 18px 34px -14px rgba(0, 0, 0, 0.55);
+}
+
+.download-app-btn,
+.nd-dl-btn {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.46),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.18),
+    0 4px 0 rgba(4, 96, 68, 0.78),
+    0 12px 24px -8px rgba(16, 185, 129, 0.42),
+    0 18px 34px -14px rgba(0, 0, 0, 0.5);
+}
+
+/* 05: Tactile click compression (:active sinks down onto the physical lip) */
+.action-btn:active,
+.submit-btn:active,
+.portal-btn:active,
+.download-app-btn:active,
+.contact-btn:active,
+.btn-secondary:active,
+.btn-contact:active,
+.dashboard-link-btn:active,
+.nav-btn:active,
+.app-util-btn:active,
+.cat-btn:active,
+.hero-3d-pill:active,
+.tab-btn:active,
+.nd-foot-btn:active,
+.nd-dl-btn:active,
+.nd-logout-btn:active {
+  transform: translate3d(var(--mag-x, 0px), calc(var(--mag-y, 0px) + 3px), 0) scale(0.985) !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.22),
+    inset 0 2px 4px rgba(0, 0, 0, 0.28),
+    0 1px 0 rgba(2, 18, 36, 0.55),
+    0 4px 10px -4px rgba(0, 0, 0, 0.4) !important;
+}
+
+/* Light mode specular bevel & crisp layered depth */
+html[data-theme="light"] .contact-btn,
+html[data-theme="light"] .btn-secondary,
+html[data-theme="light"] .nav-btn,
+html[data-theme="light"] .app-util-btn,
+html[data-theme="light"] .cat-btn,
+html[data-theme="light"] .hero-3d-pill,
+html[data-theme="light"] .nd-foot-btn {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.92),
+    inset 0 -1px 0 rgba(15, 23, 42, 0.08),
+    0 3px 0 rgba(148, 163, 184, 0.42),
+    0 8px 18px -6px rgba(15, 23, 42, 0.14);
+}
+
+html[data-theme="light"] .action-btn,
+html[data-theme="light"] .submit-btn,
+html[data-theme="light"] .portal-btn,
+html[data-theme="light"] .btn-contact,
+html[data-theme="light"] .dashboard-link-btn {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.55),
+    0 4px 0 rgba(3, 105, 161, 0.72),
+    0 12px 24px -8px rgba(2, 132, 199, 0.32);
+}
+
+/* 02: Rotating conic-gradient border beam on Hero CTAs & Navbar primary/login */
+.portal-btn,
+.download-app-btn,
+.home-bar-brand,
+[data-beam] {
+  isolation: isolate;
+}
+
+.portal-btn::before,
+.download-app-btn::before,
+[data-beam]::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1.5px;
+  background: conic-gradient(
+    from var(--beam-angle),
+    transparent 0deg,
+    rgba(0, 242, 254, 0.95) 55deg,
+    rgba(245, 158, 11, 0.92) 110deg,
+    rgba(16, 185, 129, 0.9) 165deg,
+    transparent 230deg,
+    transparent 360deg
+  );
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  animation: beamRotate 3.8s linear infinite;
+  pointer-events: none;
+  z-index: 2;
+  opacity: 0.9;
+}
+
+.download-app-btn::before {
+  background: conic-gradient(
+    from var(--beam-angle),
+    transparent 0deg,
+    rgba(52, 211, 153, 0.98) 65deg,
+    rgba(0, 242, 254, 0.9) 130deg,
+    rgba(251, 191, 36, 0.85) 185deg,
+    transparent 250deg,
+    transparent 360deg
+  );
+  animation-duration: 4.2s;
+}
+
+/* 03: Diagonal glass shimmer sweep (skewX(-24deg)) */
+.action-btn,
+.submit-btn,
+.portal-btn,
+.download-app-btn,
+.btn-contact,
+.dashboard-link-btn,
+.nd-dl-btn {
+  overflow: hidden;
+}
+
+.action-btn::after,
+.submit-btn::after,
+.portal-btn::after,
+.download-app-btn::after,
+.btn-contact::after,
+.dashboard-link-btn::after,
+.nd-dl-btn::after {
+  content: "";
+  position: absolute;
+  top: -15%;
+  left: 0;
+  width: 44%;
+  height: 130%;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.14) 35%,
+    rgba(255, 255, 255, 0.5) 50%,
+    rgba(255, 255, 255, 0.14) 65%,
+    transparent 100%
+  );
+  transform: translateX(-140%) skewX(-24deg);
+  opacity: 0;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.action-btn:hover::after,
+.submit-btn:hover::after,
+.portal-btn:hover::after,
+.download-app-btn:hover::after,
+.btn-contact:hover::after,
+.dashboard-link-btn:hover::after,
+.nd-dl-btn:hover::after {
+  animation: glassShimmerSweep 0.78s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+/* 06: Kinetic arrow/icon micro-slide */
+.portal-btn i,
+.download-app-btn i,
+.btn-contact i,
+.dashboard-link-btn i,
+.contact-btn i.fa-arrow-right,
+.btn-secondary i.fa-arrow-right,
+.btn-secondary i.fa-arrow-up-right-from-square,
+.btn-secondary i.fa-chevron-right,
+.action-btn i.fa-arrow-right {
+  transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.portal-btn:hover i,
+.btn-contact:hover i,
+.dashboard-link-btn:hover i,
+.contact-btn:hover i.fa-arrow-right,
+.btn-secondary:hover i.fa-arrow-right,
+.btn-secondary:hover i.fa-arrow-up-right-from-square,
+.btn-secondary:hover i.fa-chevron-right,
+.action-btn:hover i.fa-arrow-right {
+  transform: translateX(4px);
+}
+
+.download-app-btn:hover i {
+  transform: translateY(2px);
+}
+
+/* 06: Sliding segmented filter pill indicator */
+.filter-bar.has-seg-glider,
+.category-pills.has-seg-glider,
+.hero-3d-controls.has-seg-glider,
+.cat-tabs.has-seg-glider {
+  position: relative;
+  isolation: isolate;
+}
+
+.seg-pill-glider {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 0;
+  height: 0;
+  border-radius: 999px;
+  background: linear-gradient(135deg, rgba(0, 242, 254, 0.28), rgba(56, 189, 248, 0.36));
+  border: 1px solid rgba(0, 242, 254, 0.62);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.48),
+    0 6px 18px -6px rgba(0, 242, 254, 0.48);
+  pointer-events: none;
+  z-index: 0;
+  opacity: 0;
+  transition:
+    transform 0.34s cubic-bezier(0.22, 1, 0.36, 1),
+    width 0.34s cubic-bezier(0.22, 1, 0.36, 1),
+    height 0.34s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.2s ease;
+}
+
+html[data-theme="light"] .seg-pill-glider {
+  background: linear-gradient(135deg, #0284c7, #0d9488);
+  border-color: rgba(3, 105, 161, 0.72);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.55),
+    0 6px 16px -6px rgba(2, 132, 199, 0.4);
+}
+
+.has-seg-glider > .cat-btn,
+.has-seg-glider > .hero-3d-pill {
+  position: relative;
+  z-index: 1;
+}
+
+.has-seg-glider > .cat-btn.active,
+.has-seg-glider > .hero-3d-pill.active:not(#toggle3dBtn) {
+  background: transparent !important;
+  border-color: transparent !important;
+  box-shadow: none !important;
+  color: #f8fafc !important;
+  text-shadow: 0 1px 8px rgba(0, 242, 254, 0.35);
+}
+
+html[data-theme="light"] .has-seg-glider > .cat-btn.active,
+html[data-theme="light"] .has-seg-glider > .hero-3d-pill.active:not(#toggle3dBtn) {
+  color: #ffffff !important;
+  text-shadow: none;
+}
+
+/* 07: Frosted glass (blur(16px)) + diffused amber under-glow */
+.portal-btn,
+.btn-secondary,
+.contact-btn,
+.nav-btn,
+.app-util-btn,
+.home-quick-bar,
+.m3-top-bar,
+.m3-bottom-nav {
+  backdrop-filter: blur(16px) saturate(140%);
+  -webkit-backdrop-filter: blur(16px) saturate(140%);
+}
+
+.portal-btn,
+.btn-secondary,
+.home-quick-bar,
+.m3-bottom-nav {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.36),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.18),
+    0 3px 0 rgba(2, 18, 36, 0.52),
+    0 12px 28px -10px rgba(245, 158, 11, 0.28),
+    0 16px 34px -14px rgba(0, 0, 0, 0.48);
+}
+
+.m3-bottom-nav {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.16),
+    0 -8px 28px -10px rgba(245, 158, 11, 0.2),
+    0 -6px 24px rgba(0, 0, 0, 0.34);
+}
+
+html[data-theme="light"] .portal-btn,
+html[data-theme="light"] .btn-secondary,
+html[data-theme="light"] .home-quick-bar,
+html[data-theme="light"] .m3-bottom-nav {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.92),
+    0 3px 0 rgba(148, 163, 184, 0.36),
+    0 10px 24px -10px rgba(217, 119, 6, 0.22),
+    0 10px 22px -12px rgba(15, 23, 42, 0.14);
+}
+
+/* 08: Live click state morph (Idle -> Spinner -> Emerald Checkmark) + micro-burst */
+.morph-active-content {
+  opacity: 0.12 !important;
+  transition: opacity 0.15s ease;
+}
+
+.morph-overlay {
+  position: absolute;
+  inset: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+  z-index: 4;
+}
+
+.morph-spinner {
+  width: 17px;
+  height: 17px;
+  border-radius: 999px;
+  border: 2.5px solid rgba(255, 255, 255, 0.28);
+  border-top-color: #ffffff;
+  animation: morphSpin 0.55s linear infinite;
+}
+
+.morph-check {
+  color: #34d399;
+  font-size: 1.08rem;
+  filter: drop-shadow(0 0 8px rgba(16, 185, 129, 0.72));
+  animation: morphCheckPop 0.32s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.is-morph-success {
+  border-color: rgba(16, 185, 129, 0.85) !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.5),
+    0 4px 0 rgba(5, 122, 85, 0.82),
+    0 10px 26px -6px rgba(16, 185, 129, 0.58) !important;
+}
+
+.micro-burst-dot {
+  position: fixed;
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  pointer-events: none;
+  z-index: 99998;
+  animation: burstParticle 0.55s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.live-badge-pop {
+  display: inline-block;
+  animation: liveBadgePop 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Respect reduced motion & 3D-Off toggle */
+@media (prefers-reduced-motion: reduce) {
+  .portal-btn::before,
+  .download-app-btn::before,
+  [data-beam]::before,
+  .action-btn:hover::after,
+  .submit-btn:hover::after,
+  .portal-btn:hover::after,
+  .download-app-btn:hover::after {
+    animation: none !important;
+  }
+}
+
+html.no-3d .portal-btn::before,
+html.no-3d .download-app-btn::before,
+html.no-3d [data-beam]::before {
+  animation: none !important;
+  opacity: 0.35;
+}

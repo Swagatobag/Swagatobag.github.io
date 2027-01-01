@@ -604,6 +604,185 @@
     });
   }
 
+  // ---------- 4. Magnetic Cursor Pull with Spring Physics (Desktop Mouse) ----------
+  function initMagneticButtons() {
+    if (isTouchDevice() || prefersReduced()) return;
+    const selector = '.portal-btn, .download-app-btn, .action-btn, .submit-btn, .btn-contact, .dashboard-link-btn';
+    document.querySelectorAll(selector).forEach((el) => {
+      if (el.dataset.magBound) return;
+      el.dataset.magBound = '1';
+      let tx = 0, ty = 0, cx = 0, cy = 0, vx = 0, vy = 0, raf = null;
+
+      function step() {
+        const ax = (tx - cx) * 0.22;
+        const ay = (ty - cy) * 0.22;
+        vx = (vx + ax) * 0.68;
+        vy = (vy + ay) * 0.68;
+        cx += vx;
+        cy += vy;
+        el.style.setProperty('--mag-x', cx.toFixed(2) + 'px');
+        el.style.setProperty('--mag-y', cy.toFixed(2) + 'px');
+        if (Math.abs(tx - cx) > 0.08 || Math.abs(ty - cy) > 0.08 || Math.abs(vx) > 0.08 || Math.abs(vy) > 0.08) {
+          raf = requestAnimationFrame(step);
+        } else {
+          raf = null;
+          if (tx === 0 && ty === 0) {
+            el.style.setProperty('--mag-x', '0px');
+            el.style.setProperty('--mag-y', '0px');
+          }
+        }
+      }
+
+      el.addEventListener('pointermove', (e) => {
+        if (!running || e.pointerType !== 'mouse') return;
+        const r = el.getBoundingClientRect();
+        if (!r.width || !r.height) return;
+        const dx = (e.clientX - (r.left + r.width / 2)) / (r.width / 2);
+        const dy = (e.clientY - (r.top + r.height / 2)) / (r.height / 2);
+        tx = clamp(dx * 10, -11, 11);
+        ty = clamp(dy * 9, -9, 9);
+        if (!raf) raf = requestAnimationFrame(step);
+      }, { passive: true });
+
+      el.addEventListener('pointerleave', () => {
+        tx = 0;
+        ty = 0;
+        if (!raf) raf = requestAnimationFrame(step);
+      });
+    });
+  }
+
+  // ---------- 5. Sliding Segmented Filter Pill Glider ----------
+  function initSlidingFilterPills() {
+    const groups = document.querySelectorAll('.filter-bar, .category-pills, .hero-3d-controls, .cat-tabs');
+    groups.forEach((group) => {
+      if (group.dataset.segBound) return;
+      const buttons = group.querySelectorAll(':scope > .cat-btn, :scope > .hero-3d-pill');
+      if (buttons.length < 2) return;
+
+      group.dataset.segBound = '1';
+      group.classList.add('has-seg-glider');
+      const glider = document.createElement('span');
+      glider.className = 'seg-pill-glider';
+      glider.setAttribute('aria-hidden', 'true');
+      group.insertBefore(glider, group.firstChild);
+
+      function positionGlider() {
+        const active = group.querySelector(':scope > .cat-btn.active, :scope > .hero-3d-pill.active:not(#toggle3dBtn)');
+        if (!active || active.offsetWidth === 0) {
+          glider.style.opacity = '0';
+          return;
+        }
+        glider.style.width = active.offsetWidth + 'px';
+        glider.style.height = active.offsetHeight + 'px';
+        glider.style.transform = `translate3d(${active.offsetLeft}px, ${active.offsetTop}px, 0)`;
+        glider.style.opacity = '1';
+      }
+
+      positionGlider();
+      group.addEventListener('click', (e) => {
+        if (e.target.closest('.cat-btn, .hero-3d-pill')) {
+          setTimeout(positionGlider, 16);
+          setTimeout(positionGlider, 120);
+        }
+      });
+
+      try {
+        new MutationObserver(positionGlider).observe(group, {
+          attributes: true,
+          subtree: true,
+          attributeFilter: ['class']
+        });
+      } catch (e) {}
+
+      if (typeof ResizeObserver !== 'undefined') {
+        try { new ResizeObserver(positionGlider).observe(group); } catch (e) {}
+      } else {
+        window.addEventListener('resize', positionGlider, { passive: true });
+      }
+    });
+  }
+
+  // ---------- 6. Click State Morph (Idle -> Spinner -> Emerald Checkmark + Micro-Burst) ----------
+  function spawnMicroBurst(x, y) {
+    if (prefersReduced()) return;
+    const colors = ['#00f2fe', '#34d399', '#fbbf24', '#38bdf8', '#10b981', '#a7f3d0'];
+    for (let i = 0; i < 8; i++) {
+      const dot = document.createElement('span');
+      dot.className = 'micro-burst-dot';
+      const angle = (Math.PI * 2 * i) / 8 + (Math.random() - 0.5) * 0.35;
+      const dist = 22 + Math.random() * 20;
+      dot.style.left = x + 'px';
+      dot.style.top = y + 'px';
+      dot.style.background = colors[i % colors.length];
+      dot.style.setProperty('--bx', Math.cos(angle) * dist + 'px');
+      dot.style.setProperty('--by', Math.sin(angle) * dist + 'px');
+      document.body.appendChild(dot);
+      setTimeout(() => dot.remove(), 580);
+    }
+  }
+
+  function pulseNearbyBadges() {
+    document.querySelectorAll('.kpi-val, .r-val').forEach((el) => {
+      el.classList.remove('live-badge-pop');
+      void el.offsetWidth;
+      el.classList.add('live-badge-pop');
+    });
+  }
+
+  function initClickStateMorph() {
+    document.addEventListener('click', (e) => {
+      const btn = e.target.closest('.action-btn, .submit-btn, .btn-contact, .nd-dl-btn');
+      if (!btn || btn.disabled || btn.dataset.morphBusy === '1') return;
+      // Skip logout buttons, modal toggles, and external page navigations
+      if (/logout/i.test(btn.id || '') || btn.id === 'openAuthBtn') return;
+      const tag = btn.tagName.toLowerCase();
+      if (tag === 'a') {
+        const href = btn.getAttribute('href') || '';
+        const isDownload = btn.hasAttribute('download');
+        if (!isDownload && href && !href.startsWith('#') && !href.startsWith('javascript:')) return;
+      }
+      if (tag === 'button' && btn.type === 'submit' && btn.form && typeof btn.form.checkValidity === 'function' && !btn.form.checkValidity()) {
+        return;
+      }
+
+      btn.dataset.morphBusy = '1';
+      const origChildren = Array.from(btn.childNodes);
+      const wrap = document.createElement('span');
+      wrap.className = 'morph-active-content';
+      wrap.style.display = 'inline-flex';
+      wrap.style.alignItems = 'center';
+      wrap.style.gap = 'inherit';
+      origChildren.forEach((n) => wrap.appendChild(n));
+      btn.appendChild(wrap);
+
+      const overlay = document.createElement('span');
+      overlay.className = 'morph-overlay';
+      overlay.innerHTML = '<span class="morph-spinner"></span>';
+      btn.appendChild(overlay);
+
+      const rect = btn.getBoundingClientRect();
+      const bx = e.clientX || (rect.left + rect.width / 2);
+      const by = e.clientY || (rect.top + rect.height / 2);
+
+      setTimeout(() => {
+        btn.classList.add('is-morph-success');
+        overlay.innerHTML = '<i class="fa-solid fa-check morph-check"></i>';
+        spawnMicroBurst(bx, by);
+        pulseNearbyBadges();
+        if (window.MDPL && typeof window.MDPL.haptic === 'function') window.MDPL.haptic('success');
+      }, 240);
+
+      setTimeout(() => {
+        btn.classList.remove('is-morph-success');
+        overlay.remove();
+        while (wrap.firstChild) btn.insertBefore(wrap.firstChild, wrap);
+        wrap.remove();
+        delete btn.dataset.morphBusy;
+      }, 1050);
+    }, { passive: true });
+  }
+
   function setEnabled(val) {
     running = !!val;
     try { localStorage.setItem(PREF_KEY, running ? '1' : '0'); } catch (e) {}
@@ -627,12 +806,19 @@
     initBgScene();
     initHeroStage();
     initCardTilt();
+    initMagneticButtons();
+    initSlidingFilterPills();
+    initClickStateMorph();
   }
 
   window.MDPL3D = {
     isEnabled: () => running,
     setEnabled,
-    refreshTilt: initCardTilt
+    refreshTilt: () => {
+      initCardTilt();
+      initMagneticButtons();
+      initSlidingFilterPills();
+    }
   };
 
   if (document.readyState === 'loading') {
