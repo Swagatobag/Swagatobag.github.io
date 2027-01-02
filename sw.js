@@ -1,4 +1,4 @@
-const CACHE_NAME = 'mdpl-lab-workspace-v17';
+const CACHE_NAME = 'mdpl-lab-workspace-v18';
 const STATIC_ASSETS = [
   './style.css',
   './utils.js',
@@ -32,7 +32,15 @@ self.addEventListener('message', (event) => {
 self.addEventListener('install', (event) => {
   event.waitUntil(
     caches.open(CACHE_NAME)
-      .then((cache) => cache.addAll(STATIC_ASSETS))
+      .then((cache) =>
+        Promise.all(
+          STATIC_ASSETS.map((asset) =>
+            fetch(new Request(asset, { cache: 'reload' }))
+              .then((res) => (res && res.ok ? cache.put(asset, res) : null))
+              .catch(() => null)
+          )
+        )
+      )
       .then(() => self.skipWaiting())
       .catch(() => self.skipWaiting())
   );
@@ -54,7 +62,9 @@ self.addEventListener('fetch', (event) => {
   if (url.origin !== location.origin) return;
   if (url.pathname.startsWith('/_vercel/')) return;
 
-  if (req.mode === 'navigate') {
+  const isCodeAsset = /\.(css|js|json)$/i.test(url.pathname);
+
+  if (req.mode === 'navigate' || isCodeAsset) {
     event.respondWith(
       fetch(req)
         .then((res) => {
@@ -64,7 +74,11 @@ self.addEventListener('fetch', (event) => {
           }
           return res;
         })
-        .catch(() => caches.match(req).then((cached) => cached || caches.match('./')))
+        .catch(() =>
+          caches.match(req, { ignoreSearch: isCodeAsset }).then((cached) =>
+            cached || (req.mode === 'navigate' ? caches.match('./') : undefined)
+          )
+        )
     );
     return;
   }

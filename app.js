@@ -643,7 +643,17 @@
 
   function registerServiceWorker() {
     if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
-      navigator.serviceWorker.register('./sw.js').catch(() => {});
+      const hadController = Boolean(navigator.serviceWorker.controller);
+      let refreshing = false;
+      navigator.serviceWorker.addEventListener('controllerchange', () => {
+        if (hadController && !refreshing) {
+          refreshing = true;
+          window.location.reload();
+        }
+      });
+      navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' })
+        .then((reg) => { try { reg.update(); } catch (e) {} })
+        .catch(() => {});
     }
   }
 
@@ -662,7 +672,7 @@
   function load3DEngine() {
     if (window.MDPL3D || document.querySelector('script[src*="effects-3d.js"]')) return;
     const s = document.createElement('script');
-    s.src = 'effects-3d.js';
+    s.src = 'effects-3d.js?v=20270102-ec';
     s.defer = true;
     document.head.appendChild(s);
   }
