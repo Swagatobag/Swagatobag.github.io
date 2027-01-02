@@ -177,7 +177,7 @@
     }
     ctx.closePath();
     ctx.lineWidth = 1.4;
-    ctx.strokeStyle = light ? 'rgba(2, 132, 199, 0.14)' : 'rgba(56, 189, 248, 0.14)';
+    ctx.strokeStyle = light ? 'rgba(180, 83, 9, 0.16)' : 'rgba(217, 128, 74, 0.16)';
     ctx.stroke();
   }
 
@@ -199,7 +199,7 @@
         bgW * (0.18 + smoothPX * 0.06), bgH * (0.18 + smoothPY * 0.05), 10,
         bgW * 0.2, bgH * 0.2, Math.max(bgW, bgH) * 0.48
       );
-      g1.addColorStop(0, light ? 'rgba(14, 165, 233, 0.15)' : 'rgba(0, 210, 255, 0.14)');
+      g1.addColorStop(0, light ? 'rgba(180, 83, 9, 0.12)' : 'rgba(217, 128, 74, 0.14)');
       g1.addColorStop(1, 'rgba(0, 0, 0, 0)');
       bgCtx.fillStyle = g1;
       bgCtx.fillRect(0, 0, bgW, bgH);
@@ -208,7 +208,7 @@
         bgW * (0.84 - smoothPX * 0.05), bgH * (0.76 - smoothPY * 0.05), 10,
         bgW * 0.82, bgH * 0.78, Math.max(bgW, bgH) * 0.46
       );
-      g2.addColorStop(0, light ? 'rgba(16, 185, 129, 0.12)' : 'rgba(16, 185, 129, 0.11)');
+      g2.addColorStop(0, light ? 'rgba(62, 39, 28, 0.08)' : 'rgba(231, 213, 196, 0.09)');
       g2.addColorStop(1, 'rgba(0, 0, 0, 0)');
       bgCtx.fillStyle = g2;
       bgCtx.fillRect(0, 0, bgW, bgH);
@@ -243,7 +243,7 @@
         const d = Math.hypot(dx, dy);
         if (d < bondDist) {
           const op = (1 - d / bondDist) * 0.14 * alphaMult;
-          bgCtx.strokeStyle = light ? `rgba(2, 132, 199, ${op})` : `rgba(56, 189, 248, ${op})`;
+          bgCtx.strokeStyle = light ? `rgba(180, 83, 9, ${op})` : `rgba(217, 128, 74, ${op})`;
           bgCtx.beginPath();
           bgCtx.moveTo(a.x, a.y);
           bgCtx.lineTo(b.x, b.y);
@@ -257,13 +257,13 @@
       const depthAlpha = clamp((1 - (p.z - 220) / 860) * 0.44 * alphaMult, 0.06, 0.48 * alphaMult);
       let base, hi;
       if (light) {
-        if (p.hue === 0) { base = '14, 165, 233'; hi = '240, 249, 255'; }
-        else if (p.hue === 1) { base = '16, 185, 129'; hi = '236, 253, 245'; }
-        else { base = '59, 130, 246'; hi = '239, 246, 255'; }
+        if (p.hue === 0) { base = '180, 83, 9'; hi = '254, 243, 226'; }
+        else if (p.hue === 1) { base = '120, 82, 54'; hi = '245, 235, 224'; }
+        else { base = '217, 128, 74'; hi = '255, 246, 235'; }
       } else {
-        if (p.hue === 0) { base = '0, 224, 255'; hi = '224, 252, 255'; }
-        else if (p.hue === 1) { base = '16, 185, 129'; hi = '209, 250, 229'; }
-        else { base = '56, 189, 248'; hi = '224, 242, 254'; }
+        if (p.hue === 0) { base = '217, 128, 74'; hi = '255, 238, 220'; }
+        else if (p.hue === 1) { base = '231, 213, 196'; hi = '255, 250, 244'; }
+        else { base = '180, 102, 58'; hi = '246, 212, 184'; }
       }
       drawGlossySphere(bgCtx, p.x, p.y, p.r, base, hi, depthAlpha);
     });
@@ -399,7 +399,7 @@
 
       // Floor pedestal shadow ellipse (makes objects float in real 3D space!)
       const pedGrad = ctx.createRadialGradient(cx, ch * 0.87, 4, cx, ch * 0.87, rad * 1.15);
-      pedGrad.addColorStop(0, light ? 'rgba(2, 132, 199, 0.24)' : 'rgba(0, 242, 254, 0.28)');
+      pedGrad.addColorStop(0, light ? 'rgba(180, 83, 9, 0.22)' : 'rgba(217, 128, 74, 0.30)');
       pedGrad.addColorStop(1, 'rgba(0, 0, 0, 0)');
       ctx.save();
       ctx.translate(cx, ch * 0.87);
@@ -411,11 +411,11 @@
       ctx.fill();
       ctx.restore();
 
-      const cMain = light ? '2, 132, 199' : '0, 242, 254';
-      const cHi = light ? '224, 242, 254' : '230, 255, 255';
-      const cAlt = light ? '5, 150, 105' : '16, 185, 129';
-      const cAltHi = light ? '209, 250, 229' : '220, 255, 240';
-      const cSky = light ? '37, 99, 235' : '56, 189, 248';
+      const cMain = light ? '180, 83, 9' : '217, 128, 74';
+      const cHi = light ? '254, 243, 199' : '255, 237, 213';
+      const cAlt = light ? '92, 58, 39' : '231, 213, 196';
+      const cAltHi = light ? '245, 235, 224' : '255, 250, 245';
+      const cSky = light ? '146, 64, 14' : '231, 160, 109';
 
       const xform = (pt) => {
         let p = rotY(pt, stYaw);
@@ -451,8 +451,8 @@
             ctx.lineTo(item.b.x, item.b.y);
             ctx.lineWidth = 2.1 * depth;
             ctx.strokeStyle = light
-              ? `rgba(14, 165, 233, ${0.32 + depth * 0.35})`
-              : `rgba(148, 235, 255, ${0.22 + depth * 0.42})`;
+              ? `rgba(180, 83, 9, ${0.28 + depth * 0.35})`
+              : `rgba(231, 213, 196, ${0.22 + depth * 0.42})`;
             ctx.stroke();
           } else {
             const br = (6.8 + pulseEnergy * 2.2) * item.p.scale * (0.72 + depth * 0.3);
@@ -706,7 +706,7 @@
   // ---------- 6. Click State Morph (Idle -> Spinner -> Emerald Checkmark + Micro-Burst) ----------
   function spawnMicroBurst(x, y) {
     if (prefersReduced()) return;
-    const colors = ['#00f2fe', '#34d399', '#fbbf24', '#38bdf8', '#10b981', '#a7f3d0'];
+    const colors = ['#d9804a', '#e7a06d', '#e7d5c4', '#b45309', '#f5d0a9', '#34d399'];
     for (let i = 0; i < 8; i++) {
       const dot = document.createElement('span');
       dot.className = 'micro-burst-dot';

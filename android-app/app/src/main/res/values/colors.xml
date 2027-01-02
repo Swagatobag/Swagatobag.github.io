@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="ic_launcher_bg">#06101e</color>
-    <color name="splash_bg">#06101e</color>
-    <color name="accent_cyan">#00f2fe</color>
-    <color name="accent_emerald">#10b981</color>
+    <color name="ic_launcher_bg">#16110e</color>
+    <color name="splash_bg">#16110e</color>
+    <color name="accent_cyan">#d9804a</color>
+    <color name="accent_emerald">#e7d5c4</color>
 </resources>

@@ -4,8 +4,8 @@
   "description": "Clinical laboratory calculators, Westgard QC matrix, analyzer SOPs, NABL panic alerts, inventory, temperature logs, and printable forms.",
   "start_url": "./index.html",
   "display": "standalone",
-  "background_color": "#070b14",
-  "theme_color": "#070b14",
+  "background_color": "#16110e",
+  "theme_color": "#16110e",
   "orientation": "any",
   "icons": [
     {

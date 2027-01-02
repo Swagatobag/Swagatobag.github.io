@@ -13,9 +13,9 @@
   function syncChartsTheme(theme) {
     if (typeof window.Chart === 'undefined') return;
     const isLight = theme === 'light';
-    const tickColor = isLight ? '#475569' : '#94a3b8';
-    const gridColor = isLight ? 'rgba(15, 23, 42, 0.08)' : 'rgba(255, 255, 255, 0.06)';
-    const legendColor = isLight ? '#1e293b' : '#cbd5e1';
+    const tickColor = isLight ? '#6e5548' : '#a99484';
+    const gridColor = isLight ? 'rgba(62, 39, 28, 0.08)' : 'rgba(231, 213, 196, 0.08)';
+    const legendColor = isLight ? '#2c1e17' : '#decbb9';
 
     if (Chart.defaults) {
       Chart.defaults.color = tickColor;
@@ -41,7 +41,7 @@
   function applyTheme(theme) {
     document.documentElement.setAttribute('data-theme', theme);
     const metaTheme = document.querySelector('meta[name="theme-color"]');
-    if (metaTheme) metaTheme.setAttribute('content', theme === 'light' ? '#eff6fc' : '#091527');
+    if (metaTheme) metaTheme.setAttribute('content', theme === 'light' ? '#faf6f1' : '#16110e');
     document.querySelectorAll('[data-theme-toggle]').forEach((btn) => {
       const icon = btn.querySelector('i');
       if (icon) icon.className = theme === 'light' ? 'fa-solid fa-moon' : 'fa-solid fa-sun';

@@ -113,13 +113,13 @@ public class MainActivity extends Activity {
         setTheme(R.style.AppTheme);
         super.onCreate(savedInstanceState);
 
-        applySystemBars("#06101e", false);
+        applySystemBars("#16110e", false);
 
         FrameLayout root = new FrameLayout(this);
-        root.setBackgroundColor(Color.parseColor("#06101e"));
+        root.setBackgroundColor(Color.parseColor("#16110e"));
 
         webView = new WebView(this);
-        webView.setBackgroundColor(Color.parseColor("#071222"));
+        webView.setBackgroundColor(Color.parseColor("#16110e"));
         webView.setVerticalScrollBarEnabled(false);
         webView.setHorizontalScrollBarEnabled(false);
         webView.setOverScrollMode(View.OVER_SCROLL_NEVER);
@@ -212,7 +212,7 @@ public class MainActivity extends Activity {
 
     private FrameLayout buildSplashOverlay() {
         FrameLayout overlay = new FrameLayout(this);
-        overlay.setBackgroundColor(Color.parseColor("#06101e"));
+        overlay.setBackgroundColor(Color.parseColor("#16110e"));
         overlay.setClickable(true);
 
         ImageView bg = new ImageView(this);
@@ -229,13 +229,13 @@ public class MainActivity extends Activity {
         bottom.setPadding(padH, dp(24), padH, padBottom);
         GradientDrawable scrim = new GradientDrawable(
             GradientDrawable.Orientation.TOP_BOTTOM,
-            new int[]{Color.TRANSPARENT, Color.parseColor("#CC06101e"), Color.parseColor("#F506101e")}
+            new int[]{Color.TRANSPARENT, Color.parseColor("#CC16110e"), Color.parseColor("#F516110e")}
         );
         bottom.setBackground(scrim);
 
         TextView title = new TextView(this);
         title.setText("Lab Workspace");
-        title.setTextColor(Color.WHITE);
+        title.setTextColor(Color.parseColor("#faf4ee"));
         title.setTextSize(TypedValue.COMPLEX_UNIT_SP, 26);
         title.setTypeface(Typeface.create("sans-serif-medium", Typeface.BOLD));
         title.setLetterSpacing(0.02f);
@@ -243,14 +243,14 @@ public class MainActivity extends Activity {
 
         TextView sub = new TextView(this);
         sub.setText("Clinical Diagnostics · Offline Ready");
-        sub.setTextColor(Color.parseColor("#88E8F6"));
+        sub.setTextColor(Color.parseColor("#e7d5c4"));
         sub.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13);
         sub.setPadding(0, dp(4), 0, dp(20));
         bottom.addView(sub);
 
         ProgressBar bar = new ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal);
         bar.setIndeterminate(true);
-        bar.setIndeterminateTintList(ColorStateList.valueOf(Color.parseColor("#00f2fe")));
+        bar.setIndeterminateTintList(ColorStateList.valueOf(Color.parseColor("#d9804a")));
         LinearLayout.LayoutParams blp = new LinearLayout.LayoutParams(dp(180), dp(4));
         bottom.addView(bar, blp);
 
@@ -275,7 +275,7 @@ public class MainActivity extends Activity {
                     splashOverlay.setVisibility(View.GONE);
                     splashOverlay = null;
                 }
-                applySystemBars("#071222", false);
+                applySystemBars("#16110e", false);
             })
             .start();
     }
@@ -392,7 +392,7 @@ public class MainActivity extends Activity {
             // Sync Android status/nav bar color with Light/Dark theme toggle
             + "function syncBars(){"
             + "  var light=document.documentElement.getAttribute('data-theme')==='light';"
-            + "  if(window.AndroidBridge&&AndroidBridge.setTheme){AndroidBridge.setTheme(light?'#f2f6fb':'#071222',light);}"
+            + "  if(window.AndroidBridge&&AndroidBridge.setTheme){AndroidBridge.setTheme(light?'#faf6f1':'#16110e',light);}"
             + "}"
             + "syncBars();"
             + "try{new MutationObserver(syncBars).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});}catch(e){}"
